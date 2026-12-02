@@ -1,7 +1,7 @@
 //! Single-instance, DWM shadow, center, window size persist (parity C# DemarVpn).
 //! No WndProc subclass — it broke WindowMoveArea drag.
 
-use std::sync::atomic::{AtomicIsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicIsize, AtomicU32, Ordering};
 
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use slint::{PhysicalPosition, PhysicalSize, Window, WindowPosition, WindowSize};
@@ -38,6 +38,22 @@ pub const MAX_W: u32 = 1300;
 pub const MAX_H: u32 = 900;
 pub const DEF_W: u32 = 480;
 pub const DEF_H: u32 = 700;
+
+/// Last in-bounds size/pos — restore after Win11 top-snap / maximize (not clamp to MAX).
+static LAST_W: AtomicU32 = AtomicU32::new(DEF_W);
+static LAST_H: AtomicU32 = AtomicU32::new(DEF_H);
+static LAST_X: AtomicI32 = AtomicI32::new(0);
+static LAST_Y: AtomicI32 = AtomicI32::new(0);
+static HAS_POS: AtomicBool = AtomicBool::new(false);
+
+fn remember_bounds(window: &Window, w: u32, h: u32) {
+    LAST_W.store(w, Ordering::Relaxed);
+    LAST_H.store(h, Ordering::Relaxed);
+    let p = window.position();
+    LAST_X.store(p.x, Ordering::Relaxed);
+    LAST_Y.store(p.y, Ordering::Relaxed);
+    HAS_POS.store(true, Ordering::Relaxed);
+}
 
 fn window_size_path() -> std::path::PathBuf {
     demar_vpn_core::paths::data_dir().join("window_size")
@@ -249,6 +265,7 @@ pub fn apply_saved_size_and_center(window: &Window) {
     let (w, h) = load_window_size();
     window.set_size(WindowSize::Physical(PhysicalSize::new(w, h)));
     center_at(window, w, h);
+    remember_bounds(window, w, h);
 }
 
 /// Copy UTF-16 text to the Windows clipboard (snackbar / document copy).
@@ -338,20 +355,31 @@ pub fn open_url(url: &str) {
 pub fn enforce_size_limits(window: &Window) {
     let work = work_area();
     let (max_w, max_h) = clamp_size(MAX_W, MAX_H, work);
-    let snapped = window.is_maximized();
     let s = window.size();
     let ww = (work.right - work.left).max(0) as u32;
     let wh = (work.bottom - work.top).max(0) as u32;
-    let fills_monitor = s.width >= ww.saturating_sub(2) && s.height >= wh.saturating_sub(2);
+    let snap = window.is_maximized()
+        || (s.width >= ww.saturating_sub(2) && s.height >= wh.saturating_sub(2));
     let over = s.width > max_w || s.height > max_h;
-    if !snapped && !fills_monitor && !over {
+    if !snap && !over {
+        remember_bounds(window, s.width, s.height);
         return;
     }
     window.set_maximized(false);
-    let (w, h) = if over || fills_monitor {
-        clamp_size(s.width.min(max_w), s.height.min(max_h), work)
+    let (w, h) = if snap {
+        clamp_size(
+            LAST_W.load(Ordering::Relaxed),
+            LAST_H.load(Ordering::Relaxed),
+            work,
+        )
     } else {
-        load_window_size()
+        clamp_size(s.width.min(max_w), s.height.min(max_h), work)
     };
     window.set_size(WindowSize::Physical(PhysicalSize::new(w, h)));
+    if snap && HAS_POS.load(Ordering::Relaxed) {
+        window.set_position(WindowPosition::Physical(PhysicalPosition::new(
+            LAST_X.load(Ordering::Relaxed),
+            LAST_Y.load(Ordering::Relaxed),
+        )));
+    }
 }
