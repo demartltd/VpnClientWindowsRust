@@ -1,0 +1,163 @@
+import { DemarTheme } from "../theme.slint";
+import { BottomSheetChrome } from "./bottom_sheet.slint";
+import { DemarButton } from "./demar_button.slint";
+import { DemarField } from "./demar_field.slint";
+import { IconLinkChip } from "./icon_link_chip.slint";
+
+/// Email OTP + TOTP login/register — parity C# `LoginBottomSheet`.
+/// step: 0 email, 1 register confirm, 2 otp, 3 totp
+export component LoginSheetHost inherits Rectangle {
+    in-out property <int> step: 0;
+    in-out property <string> email: "";
+    in-out property <string> otp: "";
+    in-out property <string> totp: "";
+    in-out property <string> error: "";
+    in-out property <string> register-body: "";
+    in-out property <bool> busy: false;
+    callback dismissed;
+    callback email-continue;
+    callback register-confirm;
+    callback register-fix;
+    callback otp-submit;
+    callback totp-submit;
+    callback resend;
+    callback telegram;
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    BottomSheetChrome {
+        width: 100%;
+        height: 100%;
+        block-dismiss: root.busy;
+        dismissed => { root.dismissed(); }
+
+        VerticalLayout {
+            spacing: 12px;
+
+            Text {
+                text: root.step == 1 ? @tr("Account not found")
+                    : root.step == 2 ? @tr("Sent to")
+                    : root.step == 3 ? @tr("Authenticator code")
+                    : @tr("Sign in / Register");
+                color: DemarTheme.text;
+                font-size: 28px;
+                font-weight: 600;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+
+            if root.step == 2: Text {
+                text: root.email;
+                color: DemarTheme.text;
+                font-size: 14px;
+                opacity: 0.7;
+                horizontal-alignment: center;
+            }
+
+            if root.step == 1: Text {
+                text: root.register-body;
+                color: DemarTheme.text;
+                font-size: 14px;
+                opacity: 0.7;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+
+            if root.error != "": Text {
+                text: root.error;
+                color: DemarTheme.error;
+                font-size: 13px;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+
+            if root.step == 0: DemarField {
+                text <=> root.email;
+                enabled: !root.busy;
+                edited => { root.error = ""; }
+                accepted => { if !root.busy { root.email-continue(); } }
+            }
+
+            if root.step == 2: DemarField {
+                text <=> root.otp;
+                enabled: !root.busy;
+                centered: true;
+                size: 18px;
+                weight: 600;
+                edited => {
+                    root.error = "";
+                    if root.otp.character-count >= 6 {
+                        root.otp-submit();
+                    }
+                }
+                accepted => { if !root.busy { root.otp-submit(); } }
+            }
+
+            if root.step == 3: DemarField {
+                text <=> root.totp;
+                enabled: !root.busy;
+                centered: true;
+                size: 18px;
+                weight: 600;
+                edited => {
+                    root.error = "";
+                    if root.totp.character-count >= 6 {
+                        root.totp-submit();
+                    }
+                }
+                accepted => { if !root.busy { root.totp-submit(); } }
+            }
+
+            if root.step == 0: DemarButton {
+                stretch: true;
+                text: root.busy ? @tr("Loading…") : @tr("Continue");
+                clicked => { if !root.busy { root.email-continue(); } }
+            }
+
+            if root.step == 1: HorizontalLayout {
+                spacing: 10px;
+                DemarButton {
+                    stretch: true;
+                    text: @tr("Fix email");
+                    fill: DemarTheme.surface-high;
+                    label: DemarTheme.text;
+                    clicked => { if !root.busy { root.register-fix(); } }
+                }
+                DemarButton {
+                    stretch: true;
+                    text: @tr("Create account");
+                    clicked => { if !root.busy { root.register-confirm(); } }
+                }
+            }
+
+            if root.step == 2: DemarButton {
+                stretch: true;
+                text: root.busy ? @tr("Loading…") : @tr("Resend code");
+                fill: DemarTheme.surface-high;
+                label: DemarTheme.text;
+                clicked => { if !root.busy { root.resend(); } }
+            }
+
+            if root.step == 0: VerticalLayout {
+                spacing: 10px;
+                padding-top: 8px;
+                Text {
+                    text: "More Login Methods";
+                    color: DemarTheme.text;
+                    font-size: 13px;
+                    opacity: 0.7;
+                    horizontal-alignment: center;
+                }
+                HorizontalLayout {
+                    alignment: center;
+                    IconLinkChip {
+                        kind: 3;
+                        clicked => { if !root.busy { root.telegram(); } }
+                    }
+                }
+            }
+        }
+    }
+}

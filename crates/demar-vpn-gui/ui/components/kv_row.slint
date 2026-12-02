@@ -1,28 +1,45 @@
 import { DemarTheme } from "../theme.slint";
 import { CopyablePlain } from "./copyable.slint";
 
-export component KvRow inherits HorizontalLayout {
+/// Key/value row — value wraps inside the window (stretch + min-width: 0).
+export component KvRow inherits Rectangle {
     in property <string> key;
     in property <string> value;
     callback copy-fallback(string);
 
-    spacing: 12px;
-    padding-top: 8px;
-    padding-bottom: 8px;
-    alignment: start;
+    width: 100%;
+    height: row.preferred-height;
+    preferred-height: row.preferred-height;
 
-    Text {
-        width: 120px;
-        text: root.key;
-        color: DemarTheme.text-muted;
-        font-size: 13px;
-        vertical-alignment: top;
-        wrap: word-wrap;
-    }
+    row := HorizontalLayout {
+        width: 100%;
+        spacing: 12px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        alignment: start;
 
-    CopyablePlain {
-        text: root.value;
-        size: 13px;
-        copy-fallback(t) => { root.copy-fallback(t); }
+        Text {
+            width: 120px;
+            text: root.key;
+            color: DemarTheme.text-muted;
+            font-size: 13px;
+            vertical-alignment: top;
+            wrap: word-wrap;
+        }
+
+        // Bound width so CopyablePlain/TextInput wraps instead of growing past the window.
+        Rectangle {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            height: val.preferred-height;
+            preferred-height: val.preferred-height;
+
+            val := CopyablePlain {
+                width: 100%;
+                text: root.value;
+                size: 13px;
+                copy-fallback(t) => { root.copy-fallback(t); }
+            }
+        }
     }
 }

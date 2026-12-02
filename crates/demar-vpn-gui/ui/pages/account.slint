@@ -1,0 +1,354 @@
+import { DemarTheme } from "../theme.slint";
+import { DemarIcon } from "../components/demar_icon.slint";
+import { DemarButton } from "../components/demar_button.slint";
+import { ActionRow } from "../components/action_row.slint";
+
+/// Account tab — parity C# `AccountPage` (signed-out CTA / signed-in profile).
+export component AccountPage inherits Rectangle {
+    in property <bool> signed-in: false;
+    in property <bool> account-busy: false;
+    in property <string> username;
+    in property <string> user-id;
+    in property <string> plan-value;
+    in property <string> expires-value;
+    in property <bool> show-expires: false;
+    in property <string> purchase-label;
+    in property <string> traffic-subtitle;
+    /// < 0 hidden; 0..1 bar fill (parity C# TrafficRow.Progress)
+    in property <float> traffic-progress: -1;
+    in property <bool> traffic-danger: false;
+    callback sign-in-clicked;
+    callback copy-id;
+    callback purchase-clicked;
+    callback traffic-clicked;
+    callback family-clicked;
+    callback notify-clicked;
+    callback sign-out-clicked;
+
+    background: transparent;
+
+    if !root.signed-in: VerticalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 56px;
+        spacing: 16px;
+        alignment: center;
+
+        HorizontalLayout {
+            alignment: center;
+            DemarIcon {
+                width: 64px;
+                height: 64px;
+                name: DemarTheme.icon-account;
+                size: 64px;
+                fill: DemarTheme.primary;
+            }
+        }
+        Text {
+            text: @tr("Account");
+            color: DemarTheme.text;
+            font-size: 24px;
+            font-weight: 600;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: @tr("Sign in to manage subscription and profile");
+            color: DemarTheme.text;
+            font-size: 14px;
+            opacity: 0.7;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        DemarButton {
+            stretch: true;
+            text: @tr("Sign in");
+            clicked => { root.sign-in-clicked(); }
+        }
+    }
+
+    if root.signed-in: Flickable {
+        width: 100%;
+        height: 100%;
+        mouse-drag-pan-enabled: false;
+        content-width: parent.width;
+        content-height: body.preferred-height;
+
+        body := VerticalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-top: 56px;
+            padding-bottom: 20px;
+            spacing: 12px;
+            width: 100%;
+
+            // Header — C# SubCard Margin top 20 after ID (body spacing 12 + 8).
+            VerticalLayout {
+                spacing: 8px;
+                alignment: center;
+                padding-bottom: 8px;
+
+                HorizontalLayout {
+                    alignment: center;
+                    DemarIcon {
+                        width: 64px;
+                        height: 64px;
+                        name: DemarTheme.icon-account;
+                        size: 64px;
+                        fill: DemarTheme.primary;
+                    }
+                }
+                Text {
+                    text: root.username;
+                    color: DemarTheme.text;
+                    font-size: 24px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                }
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.copy-id(); }
+                    Text {
+                        text: root.user-id;
+                        color: DemarTheme.text;
+                        font-size: 13px;
+                        opacity: 0.7;
+                        horizontal-alignment: center;
+                    }
+                }
+            }
+
+            Rectangle {
+                border-radius: DemarTheme.corner-sm;
+                border-width: 1px;
+                border-color: DemarTheme.outline-variant;
+                background: transparent;
+
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 14px;
+
+                    if root.account-busy: Text {
+                        text: @tr("Loading…");
+                        color: DemarTheme.text;
+                        opacity: 0.7;
+                        horizontal-alignment: center;
+                    }
+
+                    if !root.account-busy: HorizontalLayout {
+                        spacing: 16px;
+                        Rectangle {
+                            width: 48px;
+                            height: 48px;
+                            border-radius: 10px;
+                            background: DemarTheme.primary-muted;
+                            DemarIcon {
+                                width: 100%;
+                                height: 100%;
+                                name: DemarTheme.icon-star;
+                                size: 26px;
+                                fill: DemarTheme.primary;
+                            }
+                        }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            spacing: 2px;
+                            Text {
+                                text: @tr("Plan");
+                                color: DemarTheme.text;
+                                font-size: 16px;
+                                font-weight: 600;
+                            }
+                            Text {
+                                text: root.plan-value;
+                                color: DemarTheme.text;
+                                font-size: 13px;
+                                opacity: 0.7;
+                            }
+                        }
+                    }
+
+                    if !root.account-busy && root.show-expires: HorizontalLayout {
+                        spacing: 16px;
+                        Rectangle {
+                            width: 48px;
+                            height: 48px;
+                            border-radius: 10px;
+                            background: DemarTheme.primary-muted;
+                            DemarIcon {
+                                width: 100%;
+                                height: 100%;
+                                name: DemarTheme.icon-calendar;
+                                size: 26px;
+                                fill: DemarTheme.primary;
+                            }
+                        }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            spacing: 2px;
+                            Text {
+                                text: @tr("Expires");
+                                color: DemarTheme.text;
+                                font-size: 16px;
+                                font-weight: 600;
+                            }
+                            Text {
+                                text: root.expires-value;
+                                color: DemarTheme.text;
+                                font-size: 13px;
+                                opacity: 0.7;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    if !root.account-busy: DemarButton {
+                        stretch: true;
+                        text: root.purchase-label;
+                        clicked => { root.purchase-clicked(); }
+                    }
+                }
+            }
+
+            ActionRow {
+                filled: true;
+                hoverable: false;
+                leading: DemarTheme.icon-traffic;
+                title: @tr("Traffic this month");
+                subtitle: root.traffic-subtitle;
+                progress: root.traffic-progress;
+                danger: root.traffic-danger;
+                clicked => { root.traffic-clicked(); }
+            }
+
+            // Family invites — parity C# AccountPage family card
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.family-clicked(); }
+                Rectangle {
+                    width: 100%;
+                    border-radius: DemarTheme.corner-sm;
+                    border-width: 1px;
+                    border-color: DemarTheme.outline-variant;
+                    background: transparent;
+
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 4px;
+
+                        Text {
+                            text: @tr("Add loved ones to family");
+                            color: DemarTheme.text;
+                            font-size: 15px;
+                            font-weight: 600;
+                            wrap: word-wrap;
+                        }
+                        Text {
+                            text: @tr("Your subscription can be used by four people");
+                            color: DemarTheme.text;
+                            font-size: 12px;
+                            opacity: 0.7;
+                            wrap: word-wrap;
+                        }
+
+                        Rectangle { height: 8px; }
+
+                        Rectangle {
+                            width: 100%;
+                            border-radius: DemarTheme.corner-sm;
+                            background: DemarTheme.surface-high;
+
+                            HorizontalLayout {
+                                width: 100%;
+                                padding: 12px;
+                                spacing: 12px;
+
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    min-width: 0px;
+                                    spacing: 8px;
+                                    Text {
+                                        text: @tr("1 free spot");
+                                        color: DemarTheme.text;
+                                        font-size: 12px;
+                                        opacity: 0.7;
+                                    }
+                                    // Slot size parity C# (36×36, icon 20).
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        alignment: start;
+                                        for _ in [0, 1, 2]: Rectangle {
+                                            width: 36px;
+                                            height: 36px;
+                                            border-radius: 18px;
+                                            clip: true;
+                                            background: #B8C8DA47;
+                                            DemarIcon {
+                                                width: 36px;
+                                                height: 36px;
+                                                name: DemarTheme.icon-account;
+                                                size: 20px;
+                                                fill: DemarTheme.secondary;
+                                            }
+                                        }
+                                        Rectangle {
+                                            width: 36px;
+                                            height: 36px;
+                                            border-radius: 18px;
+                                            border-width: 1.5px;
+                                            border-color: DemarTheme.outline;
+                                            opacity: 0.55;
+                                            background: transparent;
+                                        }
+                                    }
+                                }
+
+                                // Change chip pinned to the right.
+                                VerticalLayout {
+                                    alignment: center;
+                                    horizontal-stretch: 0;
+                                    Rectangle {
+                                        border-radius: 20px;
+                                        background: DemarTheme.primary-muted;
+                                        HorizontalLayout {
+                                            padding-left: 14px;
+                                            padding-right: 14px;
+                                            padding-top: 8px;
+                                            padding-bottom: 8px;
+                                            Text {
+                                                text: @tr("Change");
+                                                color: DemarTheme.primary;
+                                                font-size: 14px;
+                                                font-weight: 600;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            ActionRow {
+                filled: true;
+                hoverable: false;
+                leading: DemarTheme.icon-notify;
+                title: @tr("Notifications");
+                subtitle: @tr("Notification settings");
+                clicked => { root.notify-clicked(); }
+            }
+
+            ActionRow {
+                filled: true;
+                hoverable: false;
+                leading: DemarTheme.icon-logout;
+                title: @tr("Sign out");
+                subtitle: @tr("End session on this device");
+                clicked => { root.sign-out-clicked(); }
+            }
+        }
+    }
+}

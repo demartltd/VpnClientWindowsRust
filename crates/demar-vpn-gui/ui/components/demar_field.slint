@@ -1,0 +1,36 @@
+import { DemarTheme } from "../theme.slint";
+
+/// Single-line field — text vertically centered (parity C# DemarPlainTextBox).
+export component DemarField inherits Rectangle {
+    in-out property <string> text;
+    in property <bool> enabled: true;
+    in property <bool> centered: false;
+    in property <length> size: 15px;
+    in property <int> weight: 400;
+    callback edited;
+    callback accepted;
+
+    height: 52px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: DemarTheme.outline-variant;
+    background: DemarTheme.surface-high;
+    clip: true;
+
+    TextInput {
+        x: 16px;
+        y: 0px;
+        width: parent.width - 32px;
+        height: 100%;
+        text <=> root.text;
+        color: DemarTheme.text;
+        font-size: root.size;
+        font-weight: root.weight;
+        single-line: true;
+        enabled: root.enabled;
+        horizontal-alignment: root.centered ? center : left;
+        vertical-alignment: center;
+        edited => { root.edited(); }
+        accepted => { root.accepted(); }
+    }
+}

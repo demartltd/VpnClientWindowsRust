@@ -1,0 +1,87 @@
+import { DemarTheme } from "../theme.slint";
+import { DemarButton } from "./demar_button.slint";
+
+/// Unified confirm / message alert — parity C# `DemarDialog.ConfirmAsync`.
+export component ConfirmAlertHost inherits Rectangle {
+    in property <string> title;
+    in property <string> body;
+    in property <string> primary-text: @tr("OK");
+    in property <string> secondary-text: @tr("Cancel");
+    /// false = message-only (one OK button)
+    in property <bool> confirm: true;
+    callback primary-clicked;
+    callback secondary-clicked;
+    callback dismissed;
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        mouse-cursor: pointer;
+        clicked => { root.dismissed(); }
+        Rectangle {
+            width: 100%;
+            height: 100%;
+            background: DemarTheme.scrim;
+        }
+    }
+
+    Rectangle {
+        width: min(360px, parent.width - 48px);
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        height: col.preferred-height;
+        border-radius: DemarTheme.corner-lg;
+        background: DemarTheme.surface;
+        border-width: 1px;
+        border-color: DemarTheme.outline-variant;
+
+        // Absorb taps so scrim dismiss does not fire through the card.
+        TouchArea { width: 100%; height: 100%; }
+
+        col := VerticalLayout {
+            padding: 24px;
+            spacing: 16px;
+
+            Text {
+                text: root.title;
+                color: DemarTheme.text;
+                font-size: 20px;
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+            if root.body != "": Text {
+                text: root.body;
+                color: DemarTheme.text;
+                font-size: 14px;
+                opacity: 0.75;
+                wrap: word-wrap;
+            }
+
+            if root.confirm: HorizontalLayout {
+                spacing: 10px;
+                DemarButton {
+                    stretch: true;
+                    text: root.secondary-text;
+                    fill: DemarTheme.surface-high;
+                    label: DemarTheme.text;
+                    clicked => { root.secondary-clicked(); }
+                }
+                DemarButton {
+                    stretch: true;
+                    text: root.primary-text;
+                    clicked => { root.primary-clicked(); }
+                }
+            }
+
+            if !root.confirm: DemarButton {
+                stretch: true;
+                text: root.primary-text;
+                clicked => { root.primary-clicked(); }
+            }
+        }
+    }
+}

@@ -14,7 +14,7 @@
 
 Платформа: **Windows only** (Rust core + sing-box.exe subprocess; GUI = `demar-vpn-gui` / Slint).
 
-Стек (цель): `VpnController`, `SingBoxConfigBuilder`, `SingBoxProcessEngine` в `crates/demar-vpn-core`. Auth — auth API; servers — VPN API.
+Стек (цель): `VpnController`, `SingBoxConfigBuilder`, `SingBoxProcessEngine` в `crates/demar-vpn-core`. Auth — `auth_api` / `auth_repo` / `auth_session` (готово); account — `vpn_account`; servers — VPN API (ещё нет).
 
 Connect pipeline: `UplinkIpv4` (attempts=2) → DNS resolve success → config → subprocess (full stop before start) → diag `:10808` → `TunnelPathProbe` (poll CONNECT). Hysteria2 = QUIC/UDP — **без TCP preflight**; Trojan/VLESS — `preferResolvedDial` → `withResolvedUplink`.
 

@@ -1,0 +1,106 @@
+import { DemarTheme } from "../theme.slint";
+import { BottomSheetChrome } from "./bottom_sheet.slint";
+import { DemarToggle } from "./demar_toggle.slint";
+
+/// Notify toggles — parity C# `NotifyBottomSheet` (DemarCard rows, no title).
+export component NotifySheetHost inherits Rectangle {
+    in-out property <bool> news: true;
+    in-out property <bool> important: true;
+    in property <bool> loading: false;
+    in property <bool> busy: false;
+    callback dismissed;
+    callback news-toggled(bool);
+    callback important-toggled(bool);
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    BottomSheetChrome {
+        width: 100%;
+        height: 100%;
+        block-dismiss: root.busy;
+        dismissed => { root.dismissed(); }
+
+        VerticalLayout {
+            spacing: 8px;
+
+            if root.loading: Text {
+                text: @tr("Loading…");
+                color: DemarTheme.text;
+                opacity: 0.7;
+                horizontal-alignment: center;
+            }
+
+            if !root.loading: Rectangle {
+                border-radius: DemarTheme.corner-md;
+                background: DemarTheme.surface-high;
+                HorizontalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        spacing: 4px;
+                        Text {
+                            text: "News";
+                            color: DemarTheme.text;
+                            font-size: 15px;
+                            font-weight: 600;
+                            wrap: word-wrap;
+                        }
+                        Text {
+                            text: "Product updates and announcements.";
+                            color: DemarTheme.text;
+                            font-size: 12px;
+                            opacity: 0.7;
+                            wrap: word-wrap;
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        DemarToggle {
+                            checked <=> root.news;
+                            toggled(v) => { root.news-toggled(v); }
+                        }
+                    }
+                }
+            }
+
+            if !root.loading: Rectangle {
+                border-radius: DemarTheme.corner-md;
+                background: DemarTheme.surface-high;
+                HorizontalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        spacing: 4px;
+                        Text {
+                            text: "Important";
+                            color: DemarTheme.text;
+                            font-size: 15px;
+                            font-weight: 600;
+                            wrap: word-wrap;
+                        }
+                        Text {
+                            text: "Security alerts and critical account notices.";
+                            color: DemarTheme.text;
+                            font-size: 12px;
+                            opacity: 0.7;
+                            wrap: word-wrap;
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        DemarToggle {
+                            checked <=> root.important;
+                            toggled(v) => { root.important-toggled(v); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

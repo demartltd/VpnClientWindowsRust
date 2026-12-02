@@ -5,14 +5,19 @@ import { Snackbar } from "./components/snackbar.slint";
 import { InfoSheetHost } from "./components/info_sheets.slint";
 import { LanguageSheetHost, LangItem } from "./components/language_sheet.slint";
 import { DocumentsSheetHost } from "./components/documents_sheet.slint";
+import { LoginSheetHost } from "./components/login_sheet.slint";
+import { NotifySheetHost } from "./components/notify_sheet.slint";
+import { ConfirmAlertHost } from "./components/confirm_alert.slint";
+import { TrafficSheetHost, TrafficSlice } from "./components/traffic_sheet.slint";
 import { HomePage } from "./pages/home.slint";
 import { StubPage } from "./pages/stub_page.slint";
 import { SettingsPage } from "./pages/settings.slint";
 import { AppSettingsPage } from "./pages/app_settings.slint";
 import { DocumentPage, DocBlock } from "./pages/document.slint";
 import { ServiceMenuPage, DeviceKv } from "./pages/service_menu.slint";
+import { AccountPage } from "./pages/account.slint";
 
-export { DemarTheme, DeviceKv, DocBlock, LangItem }
+export { DemarTheme, DeviceKv, DocBlock, LangItem, TrafficSlice }
 
 export component AppWindow inherits Window {
     in-out property <string> app-title: "Demar VPN";
@@ -50,6 +55,8 @@ export component AppWindow inherits Window {
     in-out property <string> core-line: "sing-box - stub";
     in-out property <string> about-version;
     in-out property <string> about-core: "sing-box (stub)";
+    in-out property <string> latest-version: "—";
+    in-out property <bool> prefer-beta: false;
     in-out property <bool> journal-expanded: false;
     in-out property <int> journal-count: 0;
     in-out property <string> journal-text;
@@ -58,6 +65,47 @@ export component AppWindow inherits Window {
     /// -1 closed; 0 expiry 1 free 2 traffic 3 pay-ok 4 pay-fail
     in-out property <int> sheet-kind: -1;
     in-out property <string> sheet-highlight: "2 hours";
+
+    // Account / auth
+    in-out property <bool> signed-in: false;
+    in-out property <bool> account-busy: false;
+    in-out property <string> account-username;
+    in-out property <string> account-user-id;
+    in-out property <string> account-plan;
+    in-out property <string> account-expires;
+    in-out property <bool> account-show-expires: false;
+    in-out property <string> account-purchase-label;
+    in-out property <string> account-traffic-sub;
+    in-out property <float> account-traffic-progress: -1;
+    in-out property <bool> account-traffic-danger: false;
+    in-out property <bool> traffic-open: false;
+    in-out property <string> traffic-title;
+    in-out property <string> traffic-status;
+    in-out property <string> traffic-account;
+    in-out property <string> traffic-total;
+    in-out property <bool> traffic-loading: false;
+    in-out property <bool> traffic-has-data: false;
+    in-out property <[TrafficSlice]> traffic-slices;
+    in-out property <bool> login-open: false;
+    in-out property <int> login-step: 0;
+    in-out property <string> login-email: "";
+    in-out property <string> login-otp: "";
+    in-out property <string> login-totp: "";
+    in-out property <string> login-error: "";
+    in-out property <string> login-register-body: "";
+    in-out property <bool> login-busy: false;
+    in-out property <bool> notify-open: false;
+    in-out property <bool> notify-news: true;
+    in-out property <bool> notify-important: true;
+    in-out property <bool> notify-loading: false;
+    in-out property <bool> notify-busy: false;
+    /// Unified DemarDialog — 0 closed, 1+ kinds (1 = sign-out)
+    in-out property <int> alert-kind: 0;
+    in-out property <string> alert-title;
+    in-out property <string> alert-body;
+    in-out property <string> alert-primary;
+    in-out property <string> alert-secondary;
+    in-out property <bool> alert-confirm: true;
 
     callback connect-clicked;
     callback server-clicked;
@@ -83,6 +131,7 @@ export component AppWindow inherits Window {
     callback journal-expand;
     callback journal-clear;
     callback journal-share;
+    callback prefer-beta-toggled(bool);
     callback service-menu-back;
     callback service-refresh-egress;
     callback service-snack-demo(int);
@@ -91,6 +140,30 @@ export component AppWindow inherits Window {
     callback service-crash;
     callback sheet-dismissed;
     callback sheet-action;
+
+    callback account-sign-in;
+    callback account-copy-id;
+    callback account-purchase;
+    callback account-traffic;
+    callback traffic-dismissed;
+    callback traffic-increase;
+    callback account-family;
+    callback account-notify;
+    callback account-sign-out;
+    callback login-dismissed;
+    callback login-email-continue;
+    callback login-register-confirm;
+    callback login-register-fix;
+    callback login-otp-submit;
+    callback login-totp-submit;
+    callback login-resend;
+    callback login-telegram;
+    callback notify-dismissed;
+    callback notify-news-toggled(bool);
+    callback notify-important-toggled(bool);
+    callback alert-primary-clicked;
+    callback alert-secondary-clicked;
+    callback alert-dismissed;
 
     private property <bool> overlay-open:
         root.service-menu-open || root.app-settings-open || root.document-open;
@@ -101,6 +174,8 @@ export component AppWindow inherits Window {
         ? DemarTheme.toolbar-chrome-margin
         : DemarTheme.snackbar-bottom;
 
+    // Outer shell: no clip (keeps DWM drop-shadow). Rounding for pages/sheets/alerts
+    // comes from the inset `clip: true` host; window border is painted last on top.
     Rectangle {
         x: 0px;
         y: 0px;
@@ -109,7 +184,7 @@ export component AppWindow inherits Window {
         border-radius: DemarTheme.window-radius;
         background: DemarTheme.background;
 
-        Rectangle {
+        chrome := Rectangle {
             x: 1px;
             y: 1px;
             width: parent.width - 2px;
@@ -153,10 +228,27 @@ export component AppWindow inherits Window {
                         menu-soon => { root.menu-soon(); }
                         social-clicked(i) => { root.social-clicked(i); }
                     }
-                    if root.tab == 3: StubPage {
+                    if root.tab == 3: AccountPage {
                         width: 100%;
                         height: 100%;
-                        title: @tr("Account");
+                        signed-in: root.signed-in;
+                        account-busy: root.account-busy;
+                        username: root.account-username;
+                        user-id: root.account-user-id;
+                        plan-value: root.account-plan;
+                        expires-value: root.account-expires;
+                        show-expires: root.account-show-expires;
+                        purchase-label: root.account-purchase-label;
+                        traffic-subtitle: root.account-traffic-sub;
+                        traffic-progress: root.account-traffic-progress;
+                        traffic-danger: root.account-traffic-danger;
+                        sign-in-clicked => { root.account-sign-in(); }
+                        copy-id => { root.account-copy-id(); }
+                        purchase-clicked => { root.account-purchase(); }
+                        traffic-clicked => { root.account-traffic(); }
+                        family-clicked => { root.account-family(); }
+                        notify-clicked => { root.account-notify(); }
+                        sign-out-clicked => { root.account-sign-out(); }
                     }
                 }
 
@@ -166,12 +258,14 @@ export component AppWindow inherits Window {
                     journal-count: root.journal-count;
                     journal-text: root.journal-text;
                     language-display: root.language-display;
+                    prefer-beta: root.prefer-beta;
                     back-clicked => { root.app-settings-back(); }
                     language-clicked => { root.language-clicked(); }
                     journal-expand => { root.journal-expand(); }
                     journal-clear => { root.journal-clear(); }
                     journal-share => { root.journal-share(); }
                     row-soon => { root.menu-soon(); }
+                    prefer-beta-toggled(v) => { root.prefer-beta-toggled(v); }
                     copy-fallback(t) => { root.clipboard-ensure(t); }
                 }
 
@@ -179,6 +273,7 @@ export component AppWindow inherits Window {
                     vertical-stretch: 1;
                     about-version: root.about-version;
                     about-core: root.about-core;
+                    latest-version: root.latest-version;
                     device-busy: root.device-busy;
                     device-rows: root.device-rows;
                     back-clicked => { root.service-menu-back(); }
@@ -220,48 +315,117 @@ export component AppWindow inherits Window {
                     }
                 }
             }
+
+            if root.sheet-kind >= 0: InfoSheetHost {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                kind: root.sheet-kind;
+                highlight: root.sheet-highlight;
+                dismissed => { root.sheet-dismissed(); }
+                action => { root.sheet-action(); }
+            }
+
+            if root.language-open: LanguageSheetHost {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                items: root.language-items;
+                dismissed => { root.language-dismissed(); }
+                picked(tag) => { root.language-picked(tag); }
+            }
+
+            if root.documents-open: DocumentsSheetHost {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                dismissed => { root.documents-dismissed(); }
+                picked(i) => { root.document-picked(i); }
+            }
+
+            if root.login-open: LoginSheetHost {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                step <=> root.login-step;
+                email <=> root.login-email;
+                otp <=> root.login-otp;
+                totp <=> root.login-totp;
+                error <=> root.login-error;
+                register-body <=> root.login-register-body;
+                busy <=> root.login-busy;
+                dismissed => { root.login-dismissed(); }
+                email-continue => { root.login-email-continue(); }
+                register-confirm => { root.login-register-confirm(); }
+                register-fix => { root.login-register-fix(); }
+                otp-submit => { root.login-otp-submit(); }
+                totp-submit => { root.login-totp-submit(); }
+                resend => { root.login-resend(); }
+                telegram => { root.login-telegram(); }
+            }
+
+            if root.traffic-open: TrafficSheetHost {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                title: root.traffic-title;
+                status: root.traffic-status;
+                account-name: root.traffic-account;
+                total-label: root.traffic-total;
+                loading: root.traffic-loading;
+                has-data: root.traffic-has-data;
+                slices: root.traffic-slices;
+                dismissed => { root.traffic-dismissed(); }
+                increase-clicked => { root.traffic-increase(); }
+            }
+
+            if root.notify-open: NotifySheetHost {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                news <=> root.notify-news;
+                important <=> root.notify-important;
+                loading: root.notify-loading;
+                busy: root.notify-busy;
+                dismissed => { root.notify-dismissed(); }
+                news-toggled(v) => { root.notify-news-toggled(v); }
+                important-toggled(v) => { root.notify-important-toggled(v); }
+            }
+
+            if root.alert-kind > 0: ConfirmAlertHost {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                title: root.alert-title;
+                body: root.alert-body;
+                primary-text: root.alert-primary;
+                secondary-text: root.alert-secondary;
+                confirm: root.alert-confirm;
+                primary-clicked => { root.alert-primary-clicked(); }
+                secondary-clicked => { root.alert-secondary-clicked(); }
+                dismissed => { root.alert-dismissed(); }
+            }
+
+            if root.snack-open: Snackbar {
+                x: DemarTheme.toolbar-chrome-margin;
+                y: parent.height - root.snack-bottom - self.height;
+                width: root.snack-w;
+                text: root.snack-text;
+                kind: root.snack-kind;
+                dismissed => { root.snack-dismissed(); }
+                copy-tapped => { root.snack-copy(); }
+            }
+
         }
 
-        if root.sheet-kind >= 0: InfoSheetHost {
-            x: 0px;
-            y: 0px;
-            width: 100%;
-            height: 100%;
-            kind: root.sheet-kind;
-            highlight: root.sheet-highlight;
-            dismissed => { root.sheet-dismissed(); }
-            action => { root.sheet-action(); }
-        }
-
-        if root.language-open: LanguageSheetHost {
-            x: 0px;
-            y: 0px;
-            width: 100%;
-            height: 100%;
-            items: root.language-items;
-            dismissed => { root.language-dismissed(); }
-            picked(tag) => { root.language-picked(tag); }
-        }
-
-        if root.documents-open: DocumentsSheetHost {
-            x: 0px;
-            y: 0px;
-            width: 100%;
-            height: 100%;
-            dismissed => { root.documents-dismissed(); }
-            picked(i) => { root.document-picked(i); }
-        }
-
-        if root.snack-open: Snackbar {
-            x: DemarTheme.toolbar-chrome-margin;
-            y: parent.height - root.snack-bottom - self.height;
-            width: root.snack-w;
-            text: root.snack-text;
-            kind: root.snack-kind;
-            dismissed => { root.snack-dismissed(); }
-            copy-tapped => { root.snack-copy(); }
-        }
-
+        // Always last: window outline above scrims/sheets/alerts.
         Rectangle {
             x: 0px;
             y: 0px;

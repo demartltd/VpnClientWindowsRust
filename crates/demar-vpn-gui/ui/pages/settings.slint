@@ -25,7 +25,7 @@ export component SettingsPage inherits Rectangle {
             padding-left: 16px;
             padding-right: 16px;
             padding-top: 8px;
-            padding-bottom: 0px;
+            padding-bottom: 8px;
             spacing: 12px;
             width: 100%;
 
@@ -76,6 +76,7 @@ export component SettingsPage inherits Rectangle {
 
             ActionRow {
                 filled: true;
+                hoverable: false;
                 leading: DemarTheme.icon-settings;
                 title: @tr("App settings");
                 subtitle: @tr("Connection, diagnostics journal, and feature status");
@@ -83,6 +84,7 @@ export component SettingsPage inherits Rectangle {
             }
             ActionRow {
                 filled: true;
+                hoverable: false;
                 leading: DemarTheme.icon-info;
                 title: @tr("Support");
                 subtitle: @tr("Ask a question or get help with the app");
@@ -90,6 +92,7 @@ export component SettingsPage inherits Rectangle {
             }
             ActionRow {
                 filled: true;
+                hoverable: false;
                 leading: DemarTheme.icon-share;
                 title: @tr("Invite friends with a link");
                 subtitle: @tr("Get free premium");
@@ -97,6 +100,7 @@ export component SettingsPage inherits Rectangle {
             }
             ActionRow {
                 filled: true;
+                hoverable: false;
                 leading: DemarTheme.icon-promo;
                 title: @tr("Promo code");
                 subtitle: @tr("Activate a subscription promo code");
@@ -104,13 +108,15 @@ export component SettingsPage inherits Rectangle {
             }
             ActionRow {
                 filled: true;
+                hoverable: false;
                 leading: DemarTheme.icon-docs;
                 title: @tr("Documents");
                 subtitle: @tr("Terms of use and privacy");
                 clicked => { root.documents-clicked(); }
             }
 
-            Rectangle { height: 24px; }
+            // Small gap above the version hit-target (outside the button).
+            Rectangle { height: 8px; }
 
             HorizontalLayout {
                 alignment: center;
@@ -120,8 +126,8 @@ export component SettingsPage inherits Rectangle {
                         : vta.has-hover ? #FFFFFF14
                         : transparent;
                     VerticalLayout {
-                        padding-top: 8px;
-                        padding-bottom: 8px;
+                        padding-top: 4px;
+                        padding-bottom: 4px;
                         padding-left: 16px;
                         padding-right: 16px;
                         spacing: 2px;

@@ -18,6 +18,7 @@ export struct DeviceKv {
 export component ServiceMenuPage inherits Rectangle {
     in property <string> about-version;
     in property <string> about-core: "sing-box (stub)";
+    in property <string> latest-version: "—";
     in property <bool> device-busy: false;
     in property <[DeviceKv]> device-rows;
     callback back-clicked;
@@ -86,7 +87,7 @@ export component ServiceMenuPage inherits Rectangle {
                         KvRow { key: "Name"; value: "Demar VPN"; copy-fallback(t) => { root.copy-fallback(t); } }
                         KvRow { key: "Package"; value: "Remader.DemarVPN"; copy-fallback(t) => { root.copy-fallback(t); } }
                         KvRow { key: "Version"; value: root.about-version; copy-fallback(t) => { root.copy-fallback(t); } }
-                        KvRow { key: "Latest version"; value: "—"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "Latest version"; value: root.latest-version; copy-fallback(t) => { root.copy-fallback(t); } }
                         KvRow { key: "Platform"; value: "Windows"; copy-fallback(t) => { root.copy-fallback(t); } }
                         KvRow { key: "Core"; value: root.about-core; copy-fallback(t) => { root.copy-fallback(t); } }
                     }

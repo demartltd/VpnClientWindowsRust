@@ -159,6 +159,12 @@ pub fn is_ru() -> bool {
     tag().eq_ignore_ascii_case(RU)
 }
 
+/// Parity C# `LocaleStore.UsesSlavicPlurals` (ru / uk).
+pub fn uses_slavic_plurals() -> bool {
+    let t = tag();
+    t.eq_ignore_ascii_case(RU) || t.eq_ignore_ascii_case(UK)
+}
+
 pub fn default_currency() -> &'static str {
     if is_ru() { "RUB" } else { "EUR" }
 }

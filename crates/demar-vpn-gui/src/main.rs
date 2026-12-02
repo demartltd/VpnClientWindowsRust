@@ -2,6 +2,7 @@
 
 #![windows_subsystem = "windows"]
 
+mod auth_bridge;
 mod snackbar;
 mod win32;
 
@@ -239,6 +240,29 @@ fn main() -> Result<(), slint::PlatformError> {
     demar_vpn_core::app_log::init();
     demar_vpn_core::locale::init(&os_ui_culture());
 
+    let env = demar_vpn_core::env::DemarEnv::load(
+        std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(|d| d.to_path_buf()))
+            .unwrap_or_else(|| std::env::current_dir().unwrap_or_default()),
+    )
+    .or_else(|_| demar_vpn_core::env::DemarEnv::load(std::env::current_dir().unwrap_or_default()))
+    .unwrap_or_else(|e| {
+        demar_vpn_core::app_log::append(&format!("DemarEnv: {e}"));
+        eprintln!("{e}");
+        std::process::exit(1);
+    });
+    demar_vpn_core::http::init(env);
+    demar_vpn_core::windows_release::init_channel();
+    demar_vpn_core::auth_session::load();
+    demar_vpn_core::protocol::ensure_registered(
+        std::env::current_exe()
+            .ok()
+            .and_then(|p| p.into_os_string().into_string().ok())
+            .unwrap_or_default()
+            .as_str(),
+    );
+
     let ui = AppWindow::new()?;
     apply_locale_ui(&ui);
 
@@ -249,10 +273,28 @@ fn main() -> Result<(), slint::PlatformError> {
     ui.set_version_line(format!("Demar VPN - {name} - Windows").into());
     ui.set_core_line("sing-box - stub".into());
     ui.set_about_version(ver.into());
+    ui.set_prefer_beta(demar_vpn_core::windows_release::prefer_beta());
+    ui.set_account_purchase_label(demar_vpn_core::i18n::t("Buy subscription").into());
     ui.set_journal_count(demar_vpn_core::app_log::snapshot().len() as i32);
     ui.set_journal_text(SharedString::default());
+    auth_bridge::apply_account_ui(&ui);
 
     let snacks = snackbar::Snackbar::new(ui.as_weak());
+    auth_bridge::wire(&ui, snacks.clone());
+    auth_bridge::bootstrap_async(ui.as_weak());
+
+    // Cold-start protocol argv + staged handoff from second instance.
+    {
+        let args: Vec<String> = std::env::args().skip(1).collect();
+        if let Some(uri) =
+            demar_vpn_core::protocol::find_demar_uri(args.iter().map(String::as_str))
+        {
+            auth_bridge::handle_handoff(ui.as_weak(), &uri);
+        } else {
+            auth_bridge::poll_pending_handoff(ui.as_weak());
+        }
+    }
+    std::mem::forget(auth_bridge::start_handoff_poll(ui.as_weak()));
 
     {
         let ui_weak = ui.as_weak();
@@ -444,6 +486,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     ui.set_service_menu_open(true);
                     demar_vpn_core::app_log::append("[ui] service menu open");
                     load_device_async(ui.as_weak());
+                    auth_bridge::check_version_async(ui.as_weak());
                 }
             }
         });
@@ -526,7 +569,12 @@ fn main() -> Result<(), slint::PlatformError> {
         let ui_weak = ui.as_weak();
         ui.on_service_info_sheet(move |i| {
             if let Some(ui) = ui_weak.upgrade() {
-                open_info_sheet(&ui, i);
+                // Service menu "Traffic" → real traffic sheet (parity C#).
+                if i == 2 {
+                    auth_bridge::open_traffic_sheet(&ui);
+                } else {
+                    open_info_sheet(&ui, i);
+                }
             }
         });
     }
@@ -587,6 +635,21 @@ fn main() -> Result<(), slint::PlatformError> {
     win32::clear_maximize_box(ui.window());
     win32::apply_saved_size_and_center(ui.window());
     win32::apply_dwm_shadow(ui.window());
+    // Re-apply once the HWND is fully mapped — first call can race composition.
+    {
+        let ui_weak = ui.as_weak();
+        let t = Timer::default();
+        t.start(
+            slint::TimerMode::SingleShot,
+            Duration::from_millis(100),
+            move || {
+                if let Some(ui) = ui_weak.upgrade() {
+                    win32::apply_dwm_shadow(ui.window());
+                }
+            },
+        );
+        std::mem::forget(t);
+    }
 
     let ui_weak = ui.as_weak();
     let guard = Timer::default();

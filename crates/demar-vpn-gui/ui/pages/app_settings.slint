@@ -11,12 +11,14 @@ export component AppSettingsPage inherits Rectangle {
     in property <int> journal-count: 0;
     in property <string> journal-text;
     in property <string> language-display;
+    in-out property <bool> prefer-beta: false;
     callback back-clicked;
     callback language-clicked;
     callback journal-expand;
     callback journal-clear;
     callback journal-share;
     callback row-soon;
+    callback prefer-beta-toggled(bool);
     callback copy-fallback(string);
 
     background: transparent;
@@ -68,6 +70,7 @@ export component AppSettingsPage inherits Rectangle {
 
                 ActionRow {
                     filled: true;
+                    hoverable: false;
                     leading: DemarTheme.icon-language;
                     title: @tr("Language");
                     subtitle: root.language-display;
@@ -75,6 +78,7 @@ export component AppSettingsPage inherits Rectangle {
                 }
                 ActionRow {
                     filled: true;
+                    hoverable: false;
                     leading: DemarTheme.icon-shield;
                     title: "Routing";
                     subtitle: @tr("Apps and sites excluded from the VPN tunnel");
@@ -136,7 +140,10 @@ export component AppSettingsPage inherits Rectangle {
                                     wrap: word-wrap;
                                 }
                             }
-                            DemarToggle { }
+                            DemarToggle {
+                                checked <=> root.prefer-beta;
+                                toggled(v) => { root.prefer-beta-toggled(v); }
+                            }
                         }
                     }
                 }

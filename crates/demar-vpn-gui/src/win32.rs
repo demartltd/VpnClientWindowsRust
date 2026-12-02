@@ -54,6 +54,12 @@ impl Drop for InstanceGuard {
 pub fn claim_or_activate() -> InstanceGuard {
     let handle = unsafe { CreateMutexW(None, false, MUTEX_NAME) }.expect("CreateMutexW");
     if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
+        let args: Vec<String> = std::env::args().skip(1).collect();
+        if let Some(uri) =
+            demar_vpn_core::protocol::find_demar_uri(args.iter().map(String::as_str))
+        {
+            demar_vpn_core::protocol::write_pending_uri(&uri);
+        }
         if let Some(hwnd) = find_peer_hwnd() {
             let mut pid = 0u32;
             unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid)) };

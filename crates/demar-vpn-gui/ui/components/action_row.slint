@@ -8,19 +8,28 @@ export component ActionRow inherits Rectangle {
     in property <string> leading: DemarTheme.icon-settings;
     in property <bool> filled: false;
     in property <bool> outlined: false;
+    /// Nav rows — no hover wash.
+    in property <bool> hoverable: true;
+    /// 0..1 usage; < 0 hides the bar (parity C# SettingsActionButton.Progress).
+    in property <float> progress: -1;
+    in property <bool> danger: false;
     callback clicked;
 
-    // Unified row height everywhere (Settings filled + ServiceMenu outlined).
-    height: 88px;
+    private property <bool> show-bar: root.progress >= 0;
+    width: 100%;
+    // Grow when progress bar + larger traffic subtitle.
+    height: root.show-bar ? 112px : 88px;
     border-radius: DemarTheme.corner-md;
     border-width: root.outlined ? 1px : 0px;
     border-color: DemarTheme.outline-variant;
     background: ta.pressed ? (root.filled || root.outlined ? #323C48 : #FFFFFF14)
-        : root.filled ? (ta.has-hover ? #2E3845 : DemarTheme.surface-high)
-        : root.outlined ? (ta.has-hover ? DemarTheme.surface-high : transparent)
-        : (ta.has-hover ? DemarTheme.surface-high : transparent);
+        : root.filled ? (root.hoverable && ta.has-hover ? #2E3845 : DemarTheme.surface-high)
+        : root.outlined ? (root.hoverable && ta.has-hover ? DemarTheme.surface-high : transparent)
+        : (root.hoverable && ta.has-hover ? DemarTheme.surface-high : transparent);
 
     HorizontalLayout {
+        width: 100%;
+        height: 100%;
         padding-left: 16px;
         padding-right: 16px;
         spacing: 14px;
@@ -30,14 +39,15 @@ export component ActionRow inherits Rectangle {
             height: 44px;
             y: (parent.height - self.height) / 2;
             border-radius: DemarTheme.corner-sm;
-            background: root.filled || root.outlined ? #2A4A6E55 : DemarTheme.surface-high;
+            background: root.danger ? #FFB4AB1A
+                : root.filled || root.outlined ? #2A4A6E55 : DemarTheme.surface-high;
 
             DemarIcon {
                 width: 100%;
                 height: 100%;
                 name: root.leading;
                 size: 22px;
-                fill: DemarTheme.primary;
+                fill: root.danger ? DemarTheme.error : DemarTheme.primary;
             }
         }
 
@@ -45,8 +55,10 @@ export component ActionRow inherits Rectangle {
             horizontal-stretch: 1;
             alignment: center;
             spacing: 4px;
+            min-width: 0px;
 
             Text {
+                width: 100%;
                 text: root.title;
                 color: DemarTheme.text;
                 font-size: 15px;
@@ -55,11 +67,30 @@ export component ActionRow inherits Rectangle {
             }
 
             if root.subtitle != "": Text {
+                width: 100%;
                 text: root.subtitle;
                 color: DemarTheme.text;
-                font-size: 12px;
+                font-size: root.show-bar ? 14px : 12px;
+                font-weight: root.show-bar ? 500 : 400;
                 opacity: 0.7;
-                overflow: elide;
+                wrap: word-wrap;
+            }
+
+            if root.show-bar: Rectangle {
+                width: 100%;
+                height: 4px;
+                border-radius: 2px;
+                background: root.danger ? #FFB4AB33 : DemarTheme.primary-muted;
+                clip: true;
+
+                Rectangle {
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width * max(0, min(1, root.progress));
+                    height: 100%;
+                    border-radius: 2px;
+                    background: root.danger ? DemarTheme.error : DemarTheme.primary;
+                }
             }
         }
 

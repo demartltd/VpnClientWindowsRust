@@ -9,8 +9,9 @@ export component CopyablePlain inherits Rectangle {
     callback copy-fallback(string);
 
     horizontal-stretch: 1;
+    min-width: 0px;
     width: 100%;
-    // Propagate text height so parent Flickable can scroll.
+    // Height follows wrapped TextInput (width must be parent-bounded).
     height: ti.preferred-height;
     preferred-height: ti.preferred-height;
 
