@@ -10,9 +10,16 @@ component ServiceCard inherits Rectangle {
     @children
 }
 
+export struct DeviceKv {
+    key: string,
+    value: string,
+}
+
 export component ServiceMenuPage inherits Rectangle {
     in property <string> about-version;
     in property <string> about-core: "sing-box (stub)";
+    in property <bool> device-busy: false;
+    in property <[DeviceKv]> device-rows;
     callback back-clicked;
     callback refresh-egress;
     callback snack-demo(int);
@@ -134,7 +141,21 @@ export component ServiceMenuPage inherits Rectangle {
                             font-size: 15px;
                             font-weight: 600;
                         }
-                        KvRow { key: "Status"; value: "…"; }
+                        if root.device-busy: HorizontalLayout {
+                            padding-top: 8px;
+                            padding-bottom: 8px;
+                            Text {
+                                text: "Loading…";
+                                color: DemarTheme.text-muted;
+                                font-size: 13px;
+                            }
+                        }
+                        if !root.device-busy: VerticalLayout {
+                            for row in root.device-rows: KvRow {
+                                key: row.key;
+                                value: row.value;
+                            }
+                        }
                     }
                 }
 

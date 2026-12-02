@@ -14,21 +14,23 @@ demar_vpn_windows_rust/
 ├── LICENSE                        # GPLv3 + Demar trademark rider
 ├── readme.md / readme-core.md / filestree.md
 ├── crates/
-│   ├── demar-vpn-core/            # lib: version, env, paths, AppLog, vpn stubs
+│   ├── demar-vpn-core/            # lib: version, env, paths, AppLog, device, vpn stubs
 │   │   └── src/
 │   │       ├── paths.rs           # %LOCALAPPDATA%\DemarVpn (+ demar/, log)
-│   │       └── app_log.rs         # 512-line journal (parity C# AppLog)
+│   │       ├── app_log.rs         # 512-line journal (parity C# AppLog)
+│   │       └── device.rs          # DeviceIdentity KV + fingerprint (parity C#)
 │   └── demar-vpn-gui/             # bin demar-vpn-gui — Slint dark Demar MVP
 │       ├── build.rs               # slint_build::compile(ui/app.slint)
 │       ├── src/
-│       │   ├── main.rs            # shell wiring (VPN stub, ServiceMenu)
+│       │   ├── main.rs            # shell wiring (VPN stub, ServiceMenu, sheets)
 │       │   ├── snackbar.rs        # SnackBar service (3s/6s, truncate, log)
 │       │   └── win32.rs           # single-instance, DWM, clipboard, size persist
 │       └── ui/
-│           ├── app.slint          # frameless Window + title bar + shell + overlay
+│           ├── app.slint          # frameless Window + title bar + shell + overlays
 │           ├── theme.slint        # DemarTheme (bg MCU + toolbar XAML tokens)
 │           ├── fonts/             # Material Icons Outlined + Filled (.otf/.ttf)
-│           ├── components/        # title_bar, toolbar, demar_icon, snackbar, …
+│           ├── components/        # title_bar, toolbar, demar_*, snackbar,
+│           │                      # bottom_sheet, info_sheets, …
 │           └── pages/             # home, settings, app_settings, service_menu, stub
 ├── assets/
 │   ├── singbox/                   # bundled_version.txt + README (binaries via fetch)

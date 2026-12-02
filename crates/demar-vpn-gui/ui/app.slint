@@ -2,13 +2,14 @@ import { DemarTheme } from "./theme.slint";
 import { FloatingToolbar } from "./components/floating_toolbar.slint";
 import { TitleBar } from "./components/title_bar.slint";
 import { Snackbar } from "./components/snackbar.slint";
+import { InfoSheetHost } from "./components/info_sheets.slint";
 import { HomePage } from "./pages/home.slint";
 import { StubPage } from "./pages/stub_page.slint";
 import { SettingsPage } from "./pages/settings.slint";
 import { AppSettingsPage } from "./pages/app_settings.slint";
-import { ServiceMenuPage } from "./pages/service_menu.slint";
+import { ServiceMenuPage, DeviceKv } from "./pages/service_menu.slint";
 
-export { DemarTheme }
+export { DemarTheme, DeviceKv }
 
 export component AppWindow inherits Window {
     in-out property <string> app-title: "Demar VPN";
@@ -40,6 +41,11 @@ export component AppWindow inherits Window {
     in-out property <bool> journal-expanded: false;
     in-out property <int> journal-count: 0;
     in-out property <string> journal-text;
+    in-out property <bool> device-busy: false;
+    in-out property <[DeviceKv]> device-rows;
+    /// -1 closed; 0 expiry 1 free 2 traffic 3 pay-ok 4 pay-fail
+    in-out property <int> sheet-kind: -1;
+    in-out property <string> sheet-highlight: "2 hours";
 
     callback connect-clicked;
     callback server-clicked;
@@ -61,6 +67,8 @@ export component AppWindow inherits Window {
     callback service-info-sheet(int);
     callback service-restart-core;
     callback service-crash;
+    callback sheet-dismissed;
+    callback sheet-action;
 
     private property <bool> overlay-open: root.service-menu-open || root.app-settings-open;
     private property <length> snack-w: root.width >= DemarTheme.toolbar-wide-breakpoint
@@ -145,6 +153,8 @@ export component AppWindow inherits Window {
                     vertical-stretch: 1;
                     about-version: root.about-version;
                     about-core: root.about-core;
+                    device-busy: root.device-busy;
+                    device-rows: root.device-rows;
                     back-clicked => { root.service-menu-back(); }
                     refresh-egress => { root.service-refresh-egress(); }
                     snack-demo(k) => { root.service-snack-demo(k); }
@@ -174,6 +184,17 @@ export component AppWindow inherits Window {
                     }
                 }
             }
+        }
+
+        if root.sheet-kind >= 0: InfoSheetHost {
+            x: 0px;
+            y: 0px;
+            width: 100%;
+            height: 100%;
+            kind: root.sheet-kind;
+            highlight: root.sheet-highlight;
+            dismissed => { root.sheet-dismissed(); }
+            action => { root.sheet-action(); }
         }
 
         if root.snack-open: Snackbar {

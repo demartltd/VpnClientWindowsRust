@@ -1,0 +1,73 @@
+import { DemarTheme } from "../theme.slint";
+
+/// Scrim + bottom panel + handle. Body via `@children`. Slide-up on create; dismiss = remove host.
+export component BottomSheetChrome inherits Rectangle {
+    in property <bool> block-dismiss: false;
+    callback dismissed;
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        mouse-cursor: pointer;
+        clicked => {
+            if !root.block-dismiss {
+                root.dismissed();
+            }
+        }
+        Rectangle {
+            width: 100%;
+            height: 100%;
+            background: DemarTheme.scrim;
+        }
+    }
+
+    sheet := Rectangle {
+        property <length> slide: DemarTheme.sheet-slide-from;
+        width: 100%;
+        height: body-col.preferred-height;
+        y: root.height - self.height + self.slide;
+        background: DemarTheme.background;
+        border-top-left-radius: DemarTheme.corner-sheet;
+        border-top-right-radius: DemarTheme.corner-sheet;
+        animate slide { duration: 280ms; easing: ease-out; }
+
+        // Absorb taps so scrim dismiss does not fire through the panel.
+        TouchArea { width: 100%; height: 100%; }
+
+        // Kick enter animation on first frame (parity C# 360→0).
+        Timer {
+            interval: 1ms;
+            running: true;
+            triggered => {
+                sheet.slide = 0px;
+                self.running = false;
+            }
+        }
+
+        body-col := VerticalLayout {
+            padding-left: 24px;
+            padding-right: 24px;
+            padding-bottom: 28px;
+            spacing: 12px;
+
+            Rectangle {
+                height: 33px;
+                Rectangle {
+                    x: (parent.width - 36px) / 2;
+                    y: 20px;
+                    width: 36px;
+                    height: 5px;
+                    border-radius: 2.5px;
+                    background: DemarTheme.outline-variant;
+                    opacity: 0.6;
+                }
+            }
+
+            @children
+        }
+    }
+}

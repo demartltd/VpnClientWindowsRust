@@ -1,4 +1,4 @@
-//! Demar VPN GUI (Slint) — shell, AppLog, SnackBar, ServiceMenu, App settings / Journal.
+//! Demar VPN GUI (Slint) — shell, AppLog, SnackBar, ServiceMenu, sheets, App settings / Journal.
 
 #![windows_subsystem = "windows"]
 
@@ -7,9 +7,10 @@ mod win32;
 
 use std::cell::Cell;
 use std::sync::Arc;
+use std::thread;
 use std::time::{Duration, Instant};
 
-use slint::{SharedString, Timer};
+use slint::{ModelRc, SharedString, Timer, VecModel};
 
 slint::include_modules!();
 
@@ -33,6 +34,42 @@ fn apply_journal(ui: &AppWindow, expanded: bool) {
     } else {
         ui.set_journal_text(SharedString::default());
     }
+}
+
+fn device_model(rows: Vec<(String, String)>) -> ModelRc<DeviceKv> {
+    let items: Vec<DeviceKv> = rows
+        .into_iter()
+        .map(|(key, value)| DeviceKv {
+            key: key.into(),
+            value: value.into(),
+        })
+        .collect();
+    ModelRc::new(VecModel::from(items))
+}
+
+fn open_info_sheet(ui: &AppWindow, kind: i32) {
+    let highlight = match kind {
+        1 => "500 MB",
+        _ => "2 hours",
+    };
+    ui.set_sheet_highlight(highlight.into());
+    ui.set_sheet_kind(kind);
+}
+
+fn load_device_async(ui_weak: slint::Weak<AppWindow>) {
+    if let Some(ui) = ui_weak.upgrade() {
+        ui.set_device_busy(true);
+        ui.set_device_rows(ModelRc::new(VecModel::<DeviceKv>::default()));
+    }
+    thread::spawn(move || {
+        let rows = demar_vpn_core::device::load(false);
+        let _ = slint::invoke_from_event_loop(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_device_rows(device_model(rows));
+                ui.set_device_busy(false);
+            }
+        });
+    });
 }
 
 fn main() -> Result<(), slint::PlatformError> {
@@ -146,6 +183,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     ui.set_app_settings_open(false);
                     ui.set_service_menu_open(true);
                     demar_vpn_core::app_log::append("[ui] service menu open");
+                    load_device_async(ui.as_weak());
                 }
             }
         });
@@ -198,6 +236,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let ui_weak = ui.as_weak();
         ui.on_service_menu_back(move || {
             if let Some(ui) = ui_weak.upgrade() {
+                ui.set_sheet_kind(-1);
                 ui.set_service_menu_open(false);
             }
         });
@@ -222,8 +261,30 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
     {
+        let ui_weak = ui.as_weak();
+        ui.on_service_info_sheet(move |i| {
+            if let Some(ui) = ui_weak.upgrade() {
+                open_info_sheet(&ui, i);
+            }
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_sheet_dismissed(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_sheet_kind(-1);
+            }
+        });
+    }
+    {
         let snacks = snacks.clone();
-        ui.on_service_info_sheet(move |_| snacks.borrow_mut().show_soon());
+        let ui_weak = ui.as_weak();
+        ui.on_sheet_action(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_sheet_kind(-1);
+            }
+            snacks.borrow_mut().show_soon();
+        });
     }
     {
         let snacks = snacks.clone();

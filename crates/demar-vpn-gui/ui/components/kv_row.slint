@@ -7,21 +7,26 @@ export component KvRow inherits HorizontalLayout {
     spacing: 12px;
     padding-top: 8px;
     padding-bottom: 8px;
+    alignment: start;
 
     Text {
         width: 120px;
         text: root.key;
         color: DemarTheme.text-muted;
         font-size: 13px;
-        vertical-alignment: center;
+        vertical-alignment: top;
+        wrap: word-wrap;
     }
 
-    Text {
+    // TextInput: wrap + mouse selection (Slint 1.19 Text has no `selectable`).
+    TextInput {
         horizontal-stretch: 1;
         text: root.value;
         color: DemarTheme.text;
         font-size: 13px;
-        vertical-alignment: center;
-        overflow: elide;
+        read-only: true;
+        single-line: false;
+        wrap: word-wrap;
+        text-cursor-width: 0px;
     }
 }
