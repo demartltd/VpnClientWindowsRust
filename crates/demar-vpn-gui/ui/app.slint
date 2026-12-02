@@ -4,10 +4,12 @@ import { TitleBar } from "./components/title_bar.slint";
 import { Snackbar } from "./components/snackbar.slint";
 import { HomePage } from "./pages/home.slint";
 import { StubPage } from "./pages/stub_page.slint";
+import { SettingsPage } from "./pages/settings.slint";
+import { AppSettingsPage } from "./pages/app_settings.slint";
+import { ServiceMenuPage } from "./pages/service_menu.slint";
 
 export { DemarTheme }
 
-// z-order (later): content → overlay → sheets → snackbar
 export component AppWindow inherits Window {
     in-out property <string> app-title: "Demar VPN";
     title: root.app-title;
@@ -19,7 +21,6 @@ export component AppWindow inherits Window {
     min-height: 620px;
     max-width: 1300px;
     max-height: 900px;
-    // Transparent corners — opaque HWND + Slint radius caused black corner dots vs DWM.
     background: transparent;
 
     in-out property <int> tab: 0;
@@ -30,27 +31,61 @@ export component AppWindow inherits Window {
     in-out property <bool> snack-open: false;
     in-out property <string> snack-text;
     in-out property <int> snack-kind: 0;
+    in-out property <bool> service-menu-open: false;
+    in-out property <bool> app-settings-open: false;
+    in-out property <string> version-line;
+    in-out property <string> core-line: "sing-box - stub";
+    in-out property <string> about-version;
+    in-out property <string> about-core: "sing-box (stub)";
+    in-out property <bool> journal-expanded: false;
+    in-out property <int> journal-count: 0;
+    in-out property <string> journal-text;
 
     callback connect-clicked;
     callback server-clicked;
     callback snack-dismissed;
+    callback snack-copy;
     callback tab-changed(int);
     callback minimize-clicked;
     callback close-clicked;
+    callback version-tapped;
+    callback app-settings-clicked;
+    callback app-settings-back;
+    callback menu-soon;
+    callback journal-expand;
+    callback journal-clear;
+    callback journal-share;
+    callback service-menu-back;
+    callback service-refresh-egress;
+    callback service-snack-demo(int);
+    callback service-info-sheet(int);
+    callback service-restart-core;
+    callback service-crash;
 
-    // Radius + border on shell (no clip here — clip on inner avoids border/AA black dots).
+    private property <bool> overlay-open: root.service-menu-open || root.app-settings-open;
+    private property <length> snack-w: root.width >= DemarTheme.toolbar-wide-breakpoint
+        ? DemarTheme.toolbar-tab-width * 3
+        : root.width - DemarTheme.toolbar-chrome-margin * 2;
+    private property <length> snack-bottom: root.overlay-open
+        ? DemarTheme.toolbar-chrome-margin
+        : DemarTheme.snackbar-bottom;
+
+    // Fill only — border is a separate topmost stroke so overlays can't paint over it.
     Rectangle {
+        x: 0px;
+        y: 0px;
         width: 100%;
         height: 100%;
         border-radius: DemarTheme.window-radius;
-        border-width: 1px;
-        border-color: #FFFFFF14;
         background: DemarTheme.background;
 
+        // Inset 1px: clipped content never covers the stroke AA.
         Rectangle {
-            width: 100%;
-            height: 100%;
-            border-radius: DemarTheme.window-radius;
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            border-radius: max(0px, DemarTheme.window-radius - 1px);
             clip: true;
             background: transparent;
 
@@ -60,9 +95,8 @@ export component AppWindow inherits Window {
                     close-clicked => { root.close-clicked(); }
                 }
 
-                Rectangle {
+                if !root.overlay-open: Rectangle {
                     vertical-stretch: 1;
-                    clip: true;
 
                     if root.tab == 0: HomePage {
                         width: 100%;
@@ -79,10 +113,14 @@ export component AppWindow inherits Window {
                         height: 100%;
                         title: "Servers";
                     }
-                    if root.tab == 2: StubPage {
+                    if root.tab == 2: SettingsPage {
                         width: 100%;
                         height: 100%;
-                        title: "Settings";
+                        version-line: root.version-line;
+                        core-line: root.core-line;
+                        version-tapped => { root.version-tapped(); }
+                        app-settings-clicked => { root.app-settings-clicked(); }
+                        menu-soon => { root.menu-soon(); }
                     }
                     if root.tab == 3: StubPage {
                         width: 100%;
@@ -91,29 +129,73 @@ export component AppWindow inherits Window {
                     }
                 }
 
-                VerticalLayout {
-                    padding-left: DemarTheme.toolbar-chrome-margin;
-                    padding-right: DemarTheme.toolbar-chrome-margin;
-                    padding-bottom: DemarTheme.toolbar-chrome-margin;
-                    spacing: 8px;
+                if root.app-settings-open: AppSettingsPage {
+                    vertical-stretch: 1;
+                    journal-expanded: root.journal-expanded;
+                    journal-count: root.journal-count;
+                    journal-text: root.journal-text;
+                    back-clicked => { root.app-settings-back(); }
+                    journal-expand => { root.journal-expand(); }
+                    journal-clear => { root.journal-clear(); }
+                    journal-share => { root.journal-share(); }
+                    row-soon => { root.menu-soon(); }
+                }
 
-                    Snackbar {
-                        open: root.snack-open;
-                        text: root.snack-text;
-                        kind: root.snack-kind;
-                        dismissed => { root.snack-dismissed(); }
-                    }
+                if root.service-menu-open: ServiceMenuPage {
+                    vertical-stretch: 1;
+                    about-version: root.about-version;
+                    about-core: root.about-core;
+                    back-clicked => { root.service-menu-back(); }
+                    refresh-egress => { root.service-refresh-egress(); }
+                    snack-demo(k) => { root.service-snack-demo(k); }
+                    info-sheet(i) => { root.service-info-sheet(i); }
+                    restart-core => { root.service-restart-core(); }
+                    crash-app => { root.service-crash(); }
+                }
 
-                    FloatingToolbar {
-                        selected: root.tab;
-                        wide: root.width >= DemarTheme.toolbar-wide-breakpoint;
-                        tab-changed(i) => {
-                            root.tab = i;
-                            root.tab-changed(i);
+                // BottomChrome band: solid bg + top pad so page rows don't sit flush on the pills (C# margin 16).
+                if !root.overlay-open: Rectangle {
+                    background: DemarTheme.background;
+
+                    VerticalLayout {
+                        padding-top: DemarTheme.toolbar-chrome-margin;
+                        padding-left: DemarTheme.toolbar-chrome-margin;
+                        padding-right: DemarTheme.toolbar-chrome-margin;
+                        padding-bottom: DemarTheme.toolbar-chrome-margin;
+
+                        FloatingToolbar {
+                            selected: root.tab;
+                            wide: root.width >= DemarTheme.toolbar-wide-breakpoint;
+                            tab-changed(i) => {
+                                root.tab = i;
+                                root.tab-changed(i);
+                            }
                         }
                     }
                 }
             }
+        }
+
+        if root.snack-open: Snackbar {
+            x: DemarTheme.toolbar-chrome-margin;
+            y: parent.height - root.snack-bottom - self.height;
+            width: root.snack-w;
+            text: root.snack-text;
+            kind: root.snack-kind;
+            dismissed => { root.snack-dismissed(); }
+            copy-tapped => { root.snack-copy(); }
+        }
+
+        // Stroke last — always above content/overlays/snackbar.
+        Rectangle {
+            x: 0px;
+            y: 0px;
+            width: 100%;
+            height: 100%;
+            border-radius: DemarTheme.window-radius;
+            border-width: 1px;
+            border-color: #FFFFFF14;
+            background: transparent;
         }
     }
 }

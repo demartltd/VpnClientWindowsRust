@@ -15,15 +15,16 @@ export component StubPage inherits Rectangle {
 
         Text {
             text: root.title;
-            color: DemarTheme.on-primary-container;
+            color: DemarTheme.text;
             font-size: 24px;
             font-weight: 700;
         }
 
         Text {
             text: "Coming soon";
-            color: DemarTheme.secondary;
+            color: DemarTheme.text;
             font-size: 14px;
+            opacity: 0.7;
         }
 
         Rectangle {
@@ -40,7 +41,7 @@ export component StubPage inherits Rectangle {
             spacing: 12px;
             Text {
                 text: "Sample toggle";
-                color: DemarTheme.on-primary-container;
+                color: DemarTheme.text;
                 font-size: 14px;
                 vertical-alignment: center;
                 horizontal-stretch: 1;

@@ -1,39 +1,71 @@
 import { DemarTheme } from "../theme.slint";
+import { DemarIcon } from "./demar_icon.slint";
 
+// Overlay host — never participates in layout flow (parent sets x/y/width).
 export component Snackbar inherits Rectangle {
-    in property <bool> open: false;
     in property <string> text;
     // 0 info, 1 success, 2 warning, 3 error
     in property <int> kind: 0;
     callback dismissed;
+    callback copy-tapped;
 
-    height: root.open ? 48px : 0px;
-    border-radius: DemarTheme.corner-md;
-    background: DemarTheme.surface-high;
-    border-width: 1px;
-    border-color: root.kind == 3 ? DemarTheme.error
+    private property <color> kind-bg:
+        root.kind == 1 ? #1E3D2F
+        : root.kind == 2 ? #3A3020
+        : root.kind == 3 ? #4A2328
+        : #2A4A6E;
+    private property <color> kind-fg:
+        root.kind == 1 ? DemarTheme.success
         : root.kind == 2 ? DemarTheme.warning
-        : root.kind == 1 ? DemarTheme.success
-        : DemarTheme.outline-variant;
-    clip: true;
-    animate height { duration: 140ms; easing: ease-out; }
+        : root.kind == 3 ? DemarTheme.error
+        : DemarTheme.primary;
+    private property <string> kind-icon:
+        root.kind == 1 ? DemarTheme.icon-check
+        : root.kind == 2 ? DemarTheme.icon-warning
+        : root.kind == 3 ? DemarTheme.icon-error
+        : DemarTheme.icon-info;
+
+    height: 56px;
+    border-radius: DemarTheme.corner-sm;
+    background: root.kind-bg;
 
     HorizontalLayout {
-        padding-left: 12px;
-        padding-right: 12px;
-        spacing: 8px;
+        padding-left: 14px;
+        padding-right: 10px;
+        spacing: 10px;
 
-        Text {
+        TouchArea {
             horizontal-stretch: 1;
-            text: root.text;
-            color: DemarTheme.on-primary-container;
-            font-size: 13px;
-            vertical-alignment: center;
-            overflow: elide;
+            mouse-cursor: pointer;
+            clicked => { root.copy-tapped(); }
+
+            HorizontalLayout {
+                spacing: 10px;
+
+                DemarIcon {
+                    width: 22px;
+                    height: 22px;
+                    y: (parent.height - self.height) / 2;
+                    name: root.kind-icon;
+                    size: 20px;
+                    fill: root.kind-fg;
+                    active: true;
+                }
+
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.text;
+                    color: #E8EEF4;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
         }
 
         TouchArea {
-            width: 28px;
+            width: 32px;
+            mouse-cursor: pointer;
             clicked => { root.dismissed(); }
 
             Text {

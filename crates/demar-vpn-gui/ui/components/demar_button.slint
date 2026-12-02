@@ -1,0 +1,41 @@
+import { DemarTheme } from "../theme.slint";
+
+/// Recolorable accent button — set `fill` / `label` (defaults = primary).
+export component DemarButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> stretch: false;
+    in property <bool> compact: false;
+    in property <color> fill: DemarTheme.primary-container;
+    in property <color> label: DemarTheme.on-primary-container;
+    callback clicked;
+
+    min-width: root.compact ? 64px : 88px;
+    height: root.compact ? 36px : 48px;
+    // Tighter than corner-sm (12) — compact 36px pills looked too round.
+    border-radius: 8px;
+    background: ta.pressed ? root.fill.darker(12%)
+        : ta.has-hover ? root.fill.brighter(10%)
+        : root.fill;
+    horizontal-stretch: root.stretch ? 1 : 0;
+
+    HorizontalLayout {
+        padding-left: root.compact ? 12px : 16px;
+        padding-right: root.compact ? 12px : 16px;
+        alignment: center;
+
+        Text {
+            text: root.text;
+            color: root.label;
+            font-size: root.compact ? 13px : 14px;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}

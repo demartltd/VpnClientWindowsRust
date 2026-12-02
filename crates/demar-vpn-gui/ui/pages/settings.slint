@@ -1,0 +1,119 @@
+import { DemarTheme } from "../theme.slint";
+import { ActionRow } from "../components/action_row.slint";
+
+export component SettingsPage inherits Rectangle {
+    in property <string> version-line;
+    in property <string> core-line;
+    callback version-tapped;
+    callback app-settings-clicked;
+    callback menu-soon;
+
+    background: transparent;
+
+    Flickable {
+        width: 100%;
+        height: 100%;
+        mouse-drag-pan-enabled: false;
+        content-width: parent.width;
+        content-height: body.preferred-height;
+
+        body := VerticalLayout {
+            padding: 16px;
+            spacing: 12px;
+            width: 100%;
+
+            Text {
+                text: "Settings";
+                color: DemarTheme.text;
+                font-size: 24px;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+            Text {
+                text: "Connection and app settings";
+                color: DemarTheme.text;
+                font-size: 14px;
+                opacity: 0.7;
+                horizontal-alignment: center;
+            }
+
+            Rectangle { height: 8px; }
+
+            ActionRow {
+                filled: true;
+                leading: DemarTheme.icon-settings;
+                title: "App settings";
+                subtitle: "Connection, diagnostics journal, and feature status";
+                clicked => { root.app-settings-clicked(); }
+            }
+            ActionRow {
+                filled: true;
+                leading: DemarTheme.icon-info;
+                title: "Support";
+                subtitle: "Ask a question or get help with the app";
+                clicked => { root.menu-soon(); }
+            }
+            ActionRow {
+                filled: true;
+                leading: DemarTheme.icon-share;
+                title: "Invite friends with a link";
+                subtitle: "Get free premium";
+                clicked => { root.menu-soon(); }
+            }
+            ActionRow {
+                filled: true;
+                leading: DemarTheme.icon-promo;
+                title: "Promo code";
+                subtitle: "Activate a subscription promo code";
+                clicked => { root.menu-soon(); }
+            }
+            ActionRow {
+                filled: true;
+                leading: DemarTheme.icon-docs;
+                title: "Documents";
+                subtitle: "Terms of use and privacy";
+                clicked => { root.menu-soon(); }
+            }
+
+            Rectangle { height: 24px; }
+
+            // Shrink-wrapped version footer (no full-width stretch)
+            HorizontalLayout {
+                alignment: center;
+                Rectangle {
+                    border-radius: DemarTheme.corner-sm;
+                    background: vta.pressed ? #FFFFFF22
+                        : vta.has-hover ? #FFFFFF14
+                        : transparent;
+                    VerticalLayout {
+                        padding-top: 8px;
+                        padding-bottom: 8px;
+                        padding-left: 16px;
+                        padding-right: 16px;
+                        spacing: 2px;
+                        alignment: center;
+
+                        Text {
+                            text: root.version-line;
+                            color: DemarTheme.text-muted;
+                            font-size: 12px;
+                            opacity: vta.pressed ? 0.85 : 0.55;
+                            horizontal-alignment: center;
+                        }
+                        Text {
+                            text: root.core-line;
+                            color: DemarTheme.text-muted;
+                            font-size: 12px;
+                            opacity: vta.pressed ? 0.85 : 0.55;
+                            horizontal-alignment: center;
+                        }
+                    }
+                    vta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.version-tapped(); }
+                    }
+                }
+            }
+        }
+    }
+}

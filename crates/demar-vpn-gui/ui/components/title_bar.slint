@@ -10,7 +10,6 @@ component CaptionButton inherits Rectangle {
     height: 100%;
     background: transparent;
 
-    // Nudge glyph down a couple px inside a taller title bar.
     Text {
         y: 2px;
         width: 100%;
@@ -18,7 +17,9 @@ component CaptionButton inherits Rectangle {
         text: root.glyph;
         font-family: "Material Icons";
         font-size: root.icon-size;
-        color: touch.has-hover ? white : DemarTheme.secondary;
+        color: touch.pressed ? white
+            : touch.has-hover ? white
+            : DemarTheme.secondary;
         horizontal-alignment: center;
         vertical-alignment: center;
     }
@@ -34,7 +35,7 @@ export component TitleBar inherits Rectangle {
     callback close-clicked;
 
     height: DemarTheme.title-bar-height;
-    background: DemarTheme.background;
+    background: transparent;
 
     HorizontalLayout {
         spacing: 0px;

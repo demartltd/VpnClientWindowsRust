@@ -1,0 +1,233 @@
+import { DemarTheme } from "../theme.slint";
+import { DemarIcon } from "../components/demar_icon.slint";
+import { DemarButton } from "../components/demar_button.slint";
+import { KvRow } from "../components/kv_row.slint";
+import { ActionRow } from "../components/action_row.slint";
+
+component ServiceCard inherits Rectangle {
+    border-radius: DemarTheme.corner-md;
+    background: DemarTheme.surface-high;
+    @children
+}
+
+export component ServiceMenuPage inherits Rectangle {
+    in property <string> about-version;
+    in property <string> about-core: "sing-box (stub)";
+    callback back-clicked;
+    callback refresh-egress;
+    callback snack-demo(int);
+    callback info-sheet(int);
+    callback restart-core;
+    callback crash-app;
+
+    // Transparent — shell fill shows through; avoids painting over window border AA.
+    background: transparent;
+
+    VerticalLayout {
+        HorizontalLayout {
+            padding-left: 8px;
+            padding-right: 16px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+            height: 48px;
+            spacing: 4px;
+
+            TouchArea {
+                width: 40px;
+                mouse-cursor: pointer;
+                clicked => { root.back-clicked(); }
+                DemarIcon {
+                    width: 100%;
+                    height: 100%;
+                    name: DemarTheme.icon-back;
+                    size: 22px;
+                    fill: DemarTheme.text;
+                }
+            }
+
+            Text {
+                text: "Service menu";
+                color: DemarTheme.text;
+                font-size: 18px;
+                font-weight: 600;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+        }
+
+        Flickable {
+            mouse-drag-pan-enabled: false;
+            content-width: parent.width;
+            content-height: body.preferred-height;
+
+            body := VerticalLayout {
+                padding: 16px;
+                spacing: 12px;
+                width: 100%;
+
+                ServiceCard {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 4px;
+                        Text {
+                            text: "About";
+                            color: DemarTheme.text;
+                            font-size: 15px;
+                            font-weight: 600;
+                        }
+                        KvRow { key: "Name"; value: "Demar VPN"; }
+                        KvRow { key: "Package"; value: "Remader.DemarVPN"; }
+                        KvRow { key: "Version"; value: root.about-version; }
+                        KvRow { key: "Latest version"; value: "—"; }
+                        KvRow { key: "Platform"; value: "Windows"; }
+                        KvRow { key: "Core"; value: root.about-core; }
+                    }
+                }
+
+                ServiceCard {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 4px;
+                        HorizontalLayout {
+                            Text {
+                                text: "Internet";
+                                color: DemarTheme.text;
+                                font-size: 15px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                                horizontal-stretch: 1;
+                            }
+                            TouchArea {
+                                width: 36px;
+                                height: 36px;
+                                mouse-cursor: pointer;
+                                clicked => { root.refresh-egress(); }
+                                DemarIcon {
+                                    width: 100%;
+                                    height: 100%;
+                                    name: DemarTheme.icon-refresh;
+                                    size: 20px;
+                                    fill: DemarTheme.primary;
+                                }
+                            }
+                        }
+                        KvRow { key: "Route"; value: "…"; }
+                        KvRow { key: "IP"; value: "…"; }
+                        KvRow { key: "Country"; value: "…"; }
+                        KvRow { key: "github.com"; value: "…"; }
+                        KvRow { key: "bing.com"; value: "…"; }
+                        KvRow { key: "ya.ru"; value: "…"; }
+                        KvRow { key: "vk.ru"; value: "…"; }
+                        KvRow { key: "x.com"; value: "…"; }
+                        KvRow { key: "bbc.com"; value: "…"; }
+                        KvRow { key: "www.gov.cn"; value: "…"; }
+                    }
+                }
+
+                ServiceCard {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 4px;
+                        Text {
+                            text: "Device";
+                            color: DemarTheme.text;
+                            font-size: 15px;
+                            font-weight: 600;
+                        }
+                        KvRow { key: "Status"; value: "…"; }
+                    }
+                }
+
+                ServiceCard {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 8px;
+                        Text {
+                            text: "Snack bar";
+                            color: DemarTheme.text;
+                            font-size: 15px;
+                            font-weight: 600;
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            DemarButton { compact: true; text: "Info"; clicked => { root.snack-demo(0); } }
+                            DemarButton { compact: true; text: "OK"; clicked => { root.snack-demo(1); } }
+                            DemarButton { compact: true; text: "Warn"; clicked => { root.snack-demo(2); } }
+                            DemarButton { compact: true; text: "Err"; clicked => { root.snack-demo(3); } }
+                        }
+                    }
+                }
+
+                ServiceCard {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 8px;
+                        Text {
+                            text: "Info sheets";
+                            color: DemarTheme.text;
+                            font-size: 15px;
+                            font-weight: 600;
+                        }
+                        ActionRow {
+                            outlined: true;
+                            title: "Subscription expiry";
+                            subtitle: "Preview alert";
+                            clicked => { root.info-sheet(0); }
+                        }
+                        ActionRow {
+                            outlined: true;
+                            title: "Free traffic";
+                            subtitle: "Preview alert";
+                            clicked => { root.info-sheet(1); }
+                        }
+                        ActionRow {
+                            outlined: true;
+                            title: "Traffic";
+                            subtitle: "Open traffic sheet";
+                            clicked => { root.info-sheet(2); }
+                        }
+                        ActionRow {
+                            outlined: true;
+                            title: "Pay ok";
+                            subtitle: "Preview result";
+                            clicked => { root.info-sheet(3); }
+                        }
+                        ActionRow {
+                            outlined: true;
+                            title: "Pay fail";
+                            subtitle: "Preview result";
+                            clicked => { root.info-sheet(4); }
+                        }
+                    }
+                }
+
+                ServiceCard {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 8px;
+                        Text {
+                            text: "Debug";
+                            color: DemarTheme.text;
+                            font-size: 15px;
+                            font-weight: 600;
+                        }
+                        DemarButton {
+                            stretch: true;
+                            width: 100%;
+                            text: "Restart Sing-box";
+                            clicked => { root.restart-core(); }
+                        }
+                        DemarButton {
+                            stretch: true;
+                            width: 100%;
+                            text: "Crash app";
+                            fill: #5C2B2E;
+                            label: #FFB4AB;
+                            clicked => { root.crash-app(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

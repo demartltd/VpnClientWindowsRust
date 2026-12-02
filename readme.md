@@ -8,7 +8,7 @@ Platform: **Windows only** (x64). Android/iOS/macOS are out of scope.
 
 Core: **sing-box latest** (**Hysteria2 + Trojan + VLESS Reality**). Docs: https://sing-box.sagernet.org/
 
-**UI:** Slint, **dark theme only**, seed `#3A6EA5` (DemarTheme tokens; WinUI fallback parity). MVP: shell + Home connect stub + unified components. VPN pipeline not wired yet.
+**UI:** Slint, **dark theme only**, seed `#3A6EA5` (DemarTheme tokens; WinUI fallback parity). MVP: shell + Home connect stub + SnackBar + ServiceMenu (3 taps on Settings version) + unified components. VPN pipeline not wired yet.
 
 Layout: `filestree.md` · core: `readme-core.md`
 
@@ -57,10 +57,14 @@ Artifact: `target/debug/demar-vpn-gui.exe` or `target/release/demar-vpn-gui.exe`
 
 ## Debug
 
-Journal (when app logging lands): `%LOCALAPPDATA%\DemarVpn\demar\demar_app.log`
+Journal: `%LOCALAPPDATA%\DemarVpn\demar\demar_app.log` (same path as C# `AppLog`).
 
 ```powershell
 pwsh scripts/journal.ps1
 ```
+
+Journal: Settings → App settings → Show journal / Clear / Share.
+
+ServiceMenu: Settings → tap version footer 3× within 2s.
 
 Tests: `cargo test`

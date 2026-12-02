@@ -1,7 +1,6 @@
 //! Single-instance, DWM shadow, center, window size persist (parity C# DemarVpn).
 //! No WndProc subclass — it broke WindowMoveArea drag.
 
-use std::path::PathBuf;
 use std::sync::atomic::{AtomicIsize, Ordering};
 
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
@@ -11,9 +10,14 @@ use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS
 use windows::Win32::Graphics::Dwm::{
     DwmExtendFrameIntoClientArea, DwmSetWindowAttribute, DWMNCRP_ENABLED, DWMWA_NCRENDERING_POLICY,
 };
+use windows::Win32::System::DataExchange::{
+    CloseClipboard, EmptyClipboard, OpenClipboard, SetClipboardData,
+};
+use windows::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE};
 use windows::Win32::System::Threading::{
     AttachThreadInput, CreateMutexW, GetCurrentProcessId, GetCurrentThreadId,
 };
+use windows::Win32::System::Ole::CF_UNICODETEXT;
 use windows::Win32::UI::Controls::MARGINS;
 use windows::Win32::UI::WindowsAndMessaging::{
     AllowSetForegroundWindow, EnumWindows, GetForegroundWindow, GetWindow, GetWindowLongPtrW,
@@ -33,14 +37,8 @@ pub const MAX_H: u32 = 900;
 pub const DEF_W: u32 = 480;
 pub const DEF_H: u32 = 700;
 
-/// `%LOCALAPPDATA%\DemarVpn` — same root as C# client.
-pub fn data_dir() -> PathBuf {
-    let base = std::env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA");
-    PathBuf::from(base).join("DemarVpn")
-}
-
-fn window_size_path() -> PathBuf {
-    data_dir().join("window_size")
+fn window_size_path() -> std::path::PathBuf {
+    demar_vpn_core::paths::data_dir().join("window_size")
 }
 
 pub struct InstanceGuard(windows::Win32::Foundation::HANDLE);
@@ -234,7 +232,7 @@ pub fn save_window_size(window: &Window) {
         return;
     }
     let (w, h) = clamp_size(s.width, s.height, work);
-    let _ = std::fs::create_dir_all(data_dir());
+    let _ = std::fs::create_dir_all(demar_vpn_core::paths::data_dir());
     let _ = std::fs::write(window_size_path(), format!("{w},{h}"));
 }
 
@@ -246,6 +244,27 @@ pub fn apply_saved_size_and_center(window: &Window) {
 }
 
 /// Undo Win11 top-snap / maximize without WndProc. Safe for WindowMoveArea.
+/// Copy UTF-16 text to the Windows clipboard (snackbar tap-to-copy).
+pub fn set_clipboard_text(text: &str) {
+    let mut wide: Vec<u16> = text.encode_utf16().collect();
+    wide.push(0);
+    let bytes = wide.len() * 2;
+    unsafe {
+        let _ = OpenClipboard(None);
+        let _ = EmptyClipboard();
+        if let Ok(h) = GlobalAlloc(GMEM_MOVEABLE, bytes) {
+            let ptr = GlobalLock(h);
+            if !ptr.is_null() {
+                std::ptr::copy_nonoverlapping(wide.as_ptr(), ptr as *mut u16, wide.len());
+                let _ = GlobalUnlock(h);
+                let handle = windows::Win32::Foundation::HANDLE(h.0);
+                let _ = SetClipboardData(CF_UNICODETEXT.0 as u32, Some(handle));
+            }
+        }
+        let _ = CloseClipboard();
+    }
+}
+
 pub fn enforce_size_limits(window: &Window) {
     let work = work_area();
     let (max_w, max_h) = clamp_size(MAX_W, MAX_H, work);

@@ -924,6 +924,9 @@ checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 [[package]]
 name = "demar-vpn-core"
 version = "1.0.45"
+dependencies = [
+ "chrono",
+]
 
 [[package]]
 name = "demar-vpn-gui"

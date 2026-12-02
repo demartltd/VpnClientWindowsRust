@@ -10,7 +10,10 @@ export component ConnectButton inherits Rectangle {
     width: root.connected ? 116px : 200px;
     height: root.width;
     border-radius: root.width / 2;
-    background: root.connected ? DemarTheme.primary-container : DemarTheme.surface-high;
+    background: ta.pressed
+        ? (root.connected ? #24466A : #2A3340)
+        : root.connected ? (ta.has-hover ? #355A82 : DemarTheme.primary-container)
+        : (ta.has-hover ? #2E3845 : DemarTheme.surface-high);
     animate width { duration: 180ms; easing: ease-out; }
     animate height { duration: 180ms; easing: ease-out; }
 
@@ -33,7 +36,7 @@ export component ConnectButton inherits Rectangle {
         fill: root.connected ? DemarTheme.on-primary-container : DemarTheme.primary;
     }
 
-    TouchArea {
+    ta := TouchArea {
         enabled: !root.busy;
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
