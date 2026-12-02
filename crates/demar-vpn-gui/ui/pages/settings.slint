@@ -8,6 +8,7 @@ export component SettingsPage inherits Rectangle {
     in property <string> core-line;
     callback version-tapped;
     callback app-settings-clicked;
+    callback documents-clicked;
     callback menu-soon;
     callback social-clicked(int);
 
@@ -106,7 +107,7 @@ export component SettingsPage inherits Rectangle {
                 leading: DemarTheme.icon-docs;
                 title: @tr("Documents");
                 subtitle: @tr("Terms of use and privacy");
-                clicked => { root.menu-soon(); }
+                clicked => { root.documents-clicked(); }
             }
 
             Rectangle { height: 24px; }

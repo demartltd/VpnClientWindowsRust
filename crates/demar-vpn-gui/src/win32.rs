@@ -6,12 +6,14 @@ use std::sync::atomic::{AtomicIsize, Ordering};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use slint::{PhysicalPosition, PhysicalSize, Window, WindowPosition, WindowSize};
 use windows::core::{BOOL, PCWSTR};
-use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HWND, LPARAM, RECT};
+use windows::Win32::Foundation::{
+    CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HGLOBAL, HWND, LPARAM, RECT,
+};
 use windows::Win32::Graphics::Dwm::{
     DwmExtendFrameIntoClientArea, DwmSetWindowAttribute, DWMNCRP_ENABLED, DWMWA_NCRENDERING_POLICY,
 };
 use windows::Win32::System::DataExchange::{
-    CloseClipboard, EmptyClipboard, OpenClipboard, SetClipboardData,
+    CloseClipboard, EmptyClipboard, GetClipboardData, OpenClipboard, SetClipboardData,
 };
 use windows::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE};
 use windows::Win32::System::Threading::{
@@ -243,8 +245,7 @@ pub fn apply_saved_size_and_center(window: &Window) {
     center_at(window, w, h);
 }
 
-/// Undo Win11 top-snap / maximize without WndProc. Safe for WindowMoveArea.
-/// Copy UTF-16 text to the Windows clipboard (snackbar tap-to-copy).
+/// Copy UTF-16 text to the Windows clipboard (snackbar / document copy).
 pub fn set_clipboard_text(text: &str) {
     let mut wide: Vec<u16> = text.encode_utf16().collect();
     wide.push(0);
@@ -262,6 +263,43 @@ pub fn set_clipboard_text(text: &str) {
             }
         }
         let _ = CloseClipboard();
+    }
+}
+
+/// Read UTF-16 text from the Windows clipboard (empty if none / unavailable).
+pub fn get_clipboard_text() -> String {
+    unsafe {
+        if OpenClipboard(None).is_err() {
+            return String::new();
+        }
+        let handle = GetClipboardData(CF_UNICODETEXT.0 as u32);
+        let text = match handle {
+            Ok(h) if !h.is_invalid() => {
+                let hg = HGLOBAL(h.0);
+                let ptr = GlobalLock(hg);
+                if ptr.is_null() {
+                    String::new()
+                } else {
+                    let slice = std::slice::from_raw_parts(ptr as *const u16, 1_048_576);
+                    let len = slice.iter().position(|&c| c == 0).unwrap_or(0);
+                    let s = String::from_utf16_lossy(&slice[..len]);
+                    let _ = GlobalUnlock(hg);
+                    s
+                }
+            }
+            _ => String::new(),
+        };
+        let _ = CloseClipboard();
+        text
+    }
+}
+
+/// After Slint `StyledText.copy()`, push via Win32 (fallback to `plain` if selection empty).
+pub fn ensure_clipboard_text(plain: &str) {
+    let got = get_clipboard_text();
+    let text = if got.trim().is_empty() { plain } else { got.as_str() };
+    if !text.is_empty() {
+        set_clipboard_text(text);
     }
 }
 

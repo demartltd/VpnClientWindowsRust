@@ -22,11 +22,12 @@ demar_vpn_windows_rust/
 │   │       ├── device.rs          # DeviceIdentity KV + fingerprint (parity C#)
 │   │       ├── locale.rs          # LocaleStore → locale file (13 tags)
 │   │       ├── i18n.rs            # Catalog::t from JSON
+│   │       ├── legal.rs           # ToS/PP URLs, HTTPS fetch+cache, MD normalize
 │   │       └── social.rs          # SocialLinks URLs
 │   └── demar-vpn-gui/             # bin demar-vpn-gui — Slint dark Demar MVP
 │       ├── build.rs               # slint_build + bundled translations
 │       ├── src/
-│       │   ├── main.rs            # shell wiring (VPN stub, locale, sheets)
+│       │   ├── main.rs            # shell wiring (VPN stub, locale, sheets, docs)
 │       │   ├── snackbar.rs        # SnackBar service (3s/6s, truncate, log)
 │       │   └── win32.rs           # single-instance, DWM, clipboard, open_url, size
 │       └── ui/
@@ -37,8 +38,9 @@ demar_vpn_windows_rust/
 │           ├── flags/             # language picker PNGs (parity C# Assets/Flags)
 │           ├── components/        # title_bar, toolbar, demar_*, snackbar,
 │           │                      # bottom_sheet, info_sheets, icon_link_chip,
-│           │                      # language_sheet, …
-│           └── pages/             # home, settings, app_settings, service_menu, stub
+│           │                      # language_sheet, documents_sheet, copyable, …
+│           └── pages/             # home, settings, app_settings, document,
+│                                  # service_menu, stub
 ├── assets/
 │   ├── singbox/                   # bundled_version.txt + README (binaries via fetch)
 │   └── rule-sets/                 # *.srs synced on build (gitignore)

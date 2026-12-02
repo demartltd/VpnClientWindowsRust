@@ -26,6 +26,7 @@ export component ServiceMenuPage inherits Rectangle {
     callback info-sheet(int);
     callback restart-core;
     callback crash-app;
+    callback copy-fallback(string);
 
     // Transparent — shell fill shows through; avoids painting over window border AA.
     background: transparent;
@@ -82,12 +83,12 @@ export component ServiceMenuPage inherits Rectangle {
                             font-size: 15px;
                             font-weight: 600;
                         }
-                        KvRow { key: "Name"; value: "Demar VPN"; }
-                        KvRow { key: "Package"; value: "Remader.DemarVPN"; }
-                        KvRow { key: "Version"; value: root.about-version; }
-                        KvRow { key: "Latest version"; value: "—"; }
-                        KvRow { key: "Platform"; value: "Windows"; }
-                        KvRow { key: "Core"; value: root.about-core; }
+                        KvRow { key: "Name"; value: "Demar VPN"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "Package"; value: "Remader.DemarVPN"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "Version"; value: root.about-version; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "Latest version"; value: "—"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "Platform"; value: "Windows"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "Core"; value: root.about-core; copy-fallback(t) => { root.copy-fallback(t); } }
                     }
                 }
 
@@ -118,16 +119,16 @@ export component ServiceMenuPage inherits Rectangle {
                                 }
                             }
                         }
-                        KvRow { key: "Route"; value: "…"; }
-                        KvRow { key: "IP"; value: "…"; }
-                        KvRow { key: "Country"; value: "…"; }
-                        KvRow { key: "github.com"; value: "…"; }
-                        KvRow { key: "bing.com"; value: "…"; }
-                        KvRow { key: "ya.ru"; value: "…"; }
-                        KvRow { key: "vk.ru"; value: "…"; }
-                        KvRow { key: "x.com"; value: "…"; }
-                        KvRow { key: "bbc.com"; value: "…"; }
-                        KvRow { key: "www.gov.cn"; value: "…"; }
+                        KvRow { key: "Route"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "IP"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "Country"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "github.com"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "bing.com"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "ya.ru"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "vk.ru"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "x.com"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "bbc.com"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "www.gov.cn"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
                     }
                 }
 
@@ -154,6 +155,7 @@ export component ServiceMenuPage inherits Rectangle {
                             for row in root.device-rows: KvRow {
                                 key: row.key;
                                 value: row.value;
+                                copy-fallback(t) => { root.copy-fallback(t); }
                             }
                         }
                     }

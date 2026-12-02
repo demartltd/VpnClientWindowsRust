@@ -3,6 +3,7 @@ import { DemarIcon } from "../components/demar_icon.slint";
 import { DemarButton } from "../components/demar_button.slint";
 import { ActionRow } from "../components/action_row.slint";
 import { DemarToggle } from "../components/demar_toggle.slint";
+import { CopyablePlain } from "../components/copyable.slint";
 
 /// Overlay: language / TUN / startup / beta stubs + Journal (parity AppSettingsPage).
 export component AppSettingsPage inherits Rectangle {
@@ -16,6 +17,7 @@ export component AppSettingsPage inherits Rectangle {
     callback journal-clear;
     callback journal-share;
     callback row-soon;
+    callback copy-fallback(string);
 
     background: transparent;
 
@@ -206,22 +208,16 @@ export component AppSettingsPage inherits Rectangle {
                                 height: 100%;
                                 mouse-drag-pan-enabled: false;
                                 content-width: self.width;
-                                content-height: max(self.height, journal-input.preferred-height + 16px);
+                                content-height: max(self.height, journal-body.preferred-height + 16px);
 
-                                journal-input := TextInput {
+                                journal-body := CopyablePlain {
                                     x: 8px;
                                     y: 8px;
                                     width: parent.width - 16px;
-                                    single-line: false;
-                                    read-only: true;
-                                    wrap: word-wrap;
                                     text: root.journal-text;
-                                    color: DemarTheme.text;
-                                    selection-background-color: DemarTheme.primary-container;
-                                    selection-foreground-color: DemarTheme.text;
+                                    size: 12px;
                                     font-family: "Consolas";
-                                    font-size: 12px;
-                                    text-cursor-width: 0px;
+                                    copy-fallback(t) => { root.copy-fallback(t); }
                                 }
                             }
                         }

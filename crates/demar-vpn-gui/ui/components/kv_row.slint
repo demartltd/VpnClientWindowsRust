@@ -1,8 +1,10 @@
 import { DemarTheme } from "../theme.slint";
+import { CopyablePlain } from "./copyable.slint";
 
 export component KvRow inherits HorizontalLayout {
     in property <string> key;
     in property <string> value;
+    callback copy-fallback(string);
 
     spacing: 12px;
     padding-top: 8px;
@@ -18,15 +20,9 @@ export component KvRow inherits HorizontalLayout {
         wrap: word-wrap;
     }
 
-    // TextInput: wrap + mouse selection (Slint 1.19 Text has no `selectable`).
-    TextInput {
-        horizontal-stretch: 1;
+    CopyablePlain {
         text: root.value;
-        color: DemarTheme.text;
-        font-size: 13px;
-        read-only: true;
-        single-line: false;
-        wrap: word-wrap;
-        text-cursor-width: 0px;
+        size: 13px;
+        copy-fallback(t) => { root.copy-fallback(t); }
     }
 }

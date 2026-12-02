@@ -1,0 +1,40 @@
+import { DemarTheme } from "../theme.slint";
+import { BottomSheetChrome } from "./bottom_sheet.slint";
+import { ActionRow } from "./action_row.slint";
+
+/// Documents picker — parity C# `DocumentsBottomSheet` (Terms / Privacy).
+export component DocumentsSheetHost inherits Rectangle {
+    callback dismissed;
+    callback picked(int);
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    BottomSheetChrome {
+        width: 100%;
+        height: 100%;
+        pad-h: 16px;
+        pad-bottom: 16px;
+        dismissed => { root.dismissed(); }
+
+        VerticalLayout {
+            spacing: 12px;
+
+            ActionRow {
+                filled: true;
+                leading: DemarTheme.icon-docs;
+                title: @tr("Terms of use");
+                subtitle: @tr("Rules for using the service");
+                clicked => { root.picked(0); }
+            }
+            ActionRow {
+                filled: true;
+                leading: DemarTheme.icon-lock;
+                title: @tr("Privacy");
+                subtitle: @tr("How data is handled");
+                clicked => { root.picked(1); }
+            }
+        }
+    }
+}

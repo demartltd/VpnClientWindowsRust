@@ -4,13 +4,15 @@ import { TitleBar } from "./components/title_bar.slint";
 import { Snackbar } from "./components/snackbar.slint";
 import { InfoSheetHost } from "./components/info_sheets.slint";
 import { LanguageSheetHost, LangItem } from "./components/language_sheet.slint";
+import { DocumentsSheetHost } from "./components/documents_sheet.slint";
 import { HomePage } from "./pages/home.slint";
 import { StubPage } from "./pages/stub_page.slint";
 import { SettingsPage } from "./pages/settings.slint";
 import { AppSettingsPage } from "./pages/app_settings.slint";
+import { DocumentPage, DocBlock } from "./pages/document.slint";
 import { ServiceMenuPage, DeviceKv } from "./pages/service_menu.slint";
 
-export { DemarTheme, DeviceKv, LangItem }
+export { DemarTheme, DeviceKv, DocBlock, LangItem }
 
 export component AppWindow inherits Window {
     in-out property <string> app-title: "Demar VPN";
@@ -36,6 +38,12 @@ export component AppWindow inherits Window {
     in-out property <bool> service-menu-open: false;
     in-out property <bool> app-settings-open: false;
     in-out property <bool> language-open: false;
+    in-out property <bool> documents-open: false;
+    in-out property <bool> document-open: false;
+    in-out property <string> document-title;
+    /// 0 loading, 1 ready, 2 error
+    in-out property <int> document-state: 0;
+    in-out property <[DocBlock]> document-blocks;
     in-out property <string> language-display;
     in-out property <[LangItem]> language-items;
     in-out property <string> version-line;
@@ -61,6 +69,12 @@ export component AppWindow inherits Window {
     callback version-tapped;
     callback app-settings-clicked;
     callback app-settings-back;
+    callback documents-clicked;
+    callback documents-dismissed;
+    callback document-picked(int);
+    callback document-back;
+    callback document-link(string);
+    callback clipboard-ensure(string);
     callback menu-soon;
     callback social-clicked(int);
     callback language-clicked;
@@ -78,7 +92,8 @@ export component AppWindow inherits Window {
     callback sheet-dismissed;
     callback sheet-action;
 
-    private property <bool> overlay-open: root.service-menu-open || root.app-settings-open;
+    private property <bool> overlay-open:
+        root.service-menu-open || root.app-settings-open || root.document-open;
     private property <length> snack-w: root.width >= DemarTheme.toolbar-wide-breakpoint
         ? DemarTheme.toolbar-tab-width * 3
         : root.width - DemarTheme.toolbar-chrome-margin * 2;
@@ -134,6 +149,7 @@ export component AppWindow inherits Window {
                         core-line: root.core-line;
                         version-tapped => { root.version-tapped(); }
                         app-settings-clicked => { root.app-settings-clicked(); }
+                        documents-clicked => { root.documents-clicked(); }
                         menu-soon => { root.menu-soon(); }
                         social-clicked(i) => { root.social-clicked(i); }
                     }
@@ -156,6 +172,7 @@ export component AppWindow inherits Window {
                     journal-clear => { root.journal-clear(); }
                     journal-share => { root.journal-share(); }
                     row-soon => { root.menu-soon(); }
+                    copy-fallback(t) => { root.clipboard-ensure(t); }
                 }
 
                 if root.service-menu-open: ServiceMenuPage {
@@ -170,6 +187,17 @@ export component AppWindow inherits Window {
                     info-sheet(i) => { root.service-info-sheet(i); }
                     restart-core => { root.service-restart-core(); }
                     crash-app => { root.service-crash(); }
+                    copy-fallback(t) => { root.clipboard-ensure(t); }
+                }
+
+                if root.document-open: DocumentPage {
+                    vertical-stretch: 1;
+                    title: root.document-title;
+                    state: root.document-state;
+                    blocks: root.document-blocks;
+                    back-clicked => { root.document-back(); }
+                    link-clicked(url) => { root.document-link(url); }
+                    copy-fallback(t) => { root.clipboard-ensure(t); }
                 }
 
                 if !root.overlay-open: Rectangle {
@@ -213,6 +241,15 @@ export component AppWindow inherits Window {
             items: root.language-items;
             dismissed => { root.language-dismissed(); }
             picked(tag) => { root.language-picked(tag); }
+        }
+
+        if root.documents-open: DocumentsSheetHost {
+            x: 0px;
+            y: 0px;
+            width: 100%;
+            height: 100%;
+            dismissed => { root.documents-dismissed(); }
+            picked(i) => { root.document-picked(i); }
         }
 
         if root.snack-open: Snackbar {

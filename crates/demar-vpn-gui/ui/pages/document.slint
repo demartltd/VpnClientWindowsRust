@@ -1,0 +1,160 @@
+import { DemarTheme } from "../theme.slint";
+import { DemarIcon } from "../components/demar_icon.slint";
+import { CopyableMd } from "../components/copyable.slint";
+
+/// kind: 0 text, 1 table row, 2 rule, 3 h1, 4 h2, 5 h3
+export struct DocBlock {
+    kind: int,
+    body: styled-text,
+    body2: styled-text,
+    plain: string,
+    plain2: string,
+    header: bool,
+}
+
+/// Overlay document viewer — loading spinner until MD is ready (silent retry in Rust).
+export component DocumentPage inherits Rectangle {
+    in property <string> title;
+    /// 0 loading, 1 ready
+    in property <int> state: 0;
+    in property <[DocBlock]> blocks;
+    callback back-clicked;
+    callback link-clicked(string);
+    callback copy-fallback(string);
+
+    background: transparent;
+
+    VerticalLayout {
+        HorizontalLayout {
+            padding-left: 8px;
+            padding-right: 16px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+            height: 48px;
+            spacing: 4px;
+
+            TouchArea {
+                width: 40px;
+                mouse-cursor: pointer;
+                clicked => { root.back-clicked(); }
+                DemarIcon {
+                    width: 100%;
+                    height: 100%;
+                    name: DemarTheme.icon-back;
+                    size: 22px;
+                    fill: DemarTheme.text;
+                }
+            }
+            Text {
+                text: root.title;
+                color: DemarTheme.text;
+                font-size: 18px;
+                font-weight: 600;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+            }
+        }
+
+        if root.state == 0: Rectangle {
+            vertical-stretch: 1;
+            Text {
+                text: "…";
+                color: DemarTheme.text-muted;
+                font-size: 28px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                width: 100%;
+                height: 100%;
+            }
+        }
+
+        if root.state == 1: Flickable {
+            vertical-stretch: 1;
+            mouse-drag-pan-enabled: false;
+            content-width: self.width;
+            content-height: col.preferred-height;
+
+            col := VerticalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-top: 8px;
+                padding-bottom: 18px;
+                spacing: 0px;
+                width: 100%;
+
+                for block in root.blocks: VerticalLayout {
+                    width: 100%;
+                    padding-top: block.kind == 3 || block.kind == 4 ? 16px
+                        : block.kind == 5 ? 8px
+                        : block.kind == 2 ? 12px
+                        : 0px;
+                    padding-bottom: block.kind == 0 ? 10px
+                        : block.kind == 2 ? 12px
+                        : block.kind >= 3 ? 8px
+                        : 0px;
+
+                    if block.kind == 0: CopyableMd {
+                        md: block.body;
+                        plain: block.plain;
+                        size: 14px;
+                        link-clicked(url) => { root.link-clicked(url); }
+                        copy-fallback(t) => { root.copy-fallback(t); }
+                    }
+
+                    if block.kind == 2: Rectangle {
+                        height: 1px;
+                        width: 100%;
+                        background: DemarTheme.outline-variant;
+                    }
+
+                    if block.kind >= 3: CopyableMd {
+                        md: block.body;
+                        plain: block.plain;
+                        size: block.kind == 3 ? 22px
+                            : block.kind == 4 ? 18px
+                            : 16px;
+                        link-clicked(url) => { root.link-clicked(url); }
+                        copy-fallback(t) => { root.copy-fallback(t); }
+                    }
+
+                    if block.kind == 1: HorizontalLayout {
+                        width: 100%;
+                        spacing: 0px;
+
+                        Rectangle {
+                            width: 34%;
+                            border-width: 1px;
+                            border-color: DemarTheme.outline-variant;
+                            background: block.header ? DemarTheme.surface-high : transparent;
+                            VerticalLayout {
+                                padding: 8px;
+                                CopyableMd {
+                                    md: block.body;
+                                    plain: block.plain;
+                                    size: 14px;
+                                    copy-fallback(t) => { root.copy-fallback(t); }
+                                }
+                            }
+                        }
+                        Rectangle {
+                            width: 66%;
+                            border-width: 1px;
+                            border-color: DemarTheme.outline-variant;
+                            background: block.header ? DemarTheme.surface-high : transparent;
+                            VerticalLayout {
+                                padding: 8px;
+                                CopyableMd {
+                                    md: block.body2;
+                                    plain: block.plain2;
+                                    size: 14px;
+                                    copy-fallback(t) => { root.copy-fallback(t); }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
