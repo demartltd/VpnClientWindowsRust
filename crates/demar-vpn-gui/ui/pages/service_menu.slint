@@ -3,12 +3,8 @@ import { DemarIcon } from "../components/demar_icon.slint";
 import { DemarButton } from "../components/demar_button.slint";
 import { KvRow } from "../components/kv_row.slint";
 import { ActionRow } from "../components/action_row.slint";
-
-component ServiceCard inherits Rectangle {
-    border-radius: DemarTheme.corner-md;
-    background: DemarTheme.surface-high;
-    @children
-}
+import { OverlayHeader } from "../components/overlay_header.slint";
+import { DemarCard } from "../components/demar_card.slint";
 
 export struct DeviceKv {
     key: string,
@@ -17,7 +13,7 @@ export struct DeviceKv {
 
 export component ServiceMenuPage inherits Rectangle {
     in property <string> about-version;
-    in property <string> about-core: "sing-box (stub)";
+    in property <string> about-core: @tr("sing-box — not bundled");
     in property <string> latest-version: "—";
     in property <bool> device-busy: false;
     in property <[DeviceKv]> device-rows;
@@ -33,35 +29,9 @@ export component ServiceMenuPage inherits Rectangle {
     background: transparent;
 
     VerticalLayout {
-        HorizontalLayout {
-            padding-left: 8px;
-            padding-right: 16px;
-            padding-top: 8px;
-            padding-bottom: 8px;
-            height: 48px;
-            spacing: 4px;
-
-            TouchArea {
-                width: 40px;
-                mouse-cursor: pointer;
-                clicked => { root.back-clicked(); }
-                DemarIcon {
-                    width: 100%;
-                    height: 100%;
-                    name: DemarTheme.icon-back;
-                    size: 22px;
-                    fill: DemarTheme.text;
-                }
-            }
-
-            Text {
-                text: "Service menu";
-                color: DemarTheme.text;
-                font-size: 18px;
-                font-weight: 600;
-                vertical-alignment: center;
-                horizontal-stretch: 1;
-            }
+        OverlayHeader {
+            title: "Service menu";
+            back-clicked => { root.back-clicked(); }
         }
 
         Flickable {
@@ -74,7 +44,7 @@ export component ServiceMenuPage inherits Rectangle {
                 spacing: 12px;
                 width: 100%;
 
-                ServiceCard {
+                DemarCard {
                     VerticalLayout {
                         padding: 16px;
                         spacing: 4px;
@@ -93,7 +63,7 @@ export component ServiceMenuPage inherits Rectangle {
                     }
                 }
 
-                ServiceCard {
+                DemarCard {
                     VerticalLayout {
                         padding: 16px;
                         spacing: 4px;
@@ -133,7 +103,7 @@ export component ServiceMenuPage inherits Rectangle {
                     }
                 }
 
-                ServiceCard {
+                DemarCard {
                     VerticalLayout {
                         padding: 16px;
                         spacing: 4px;
@@ -147,7 +117,7 @@ export component ServiceMenuPage inherits Rectangle {
                             padding-top: 8px;
                             padding-bottom: 8px;
                             Text {
-                                text: "Loading…";
+                                text: @tr("Loading…");
                                 color: DemarTheme.text-muted;
                                 font-size: 13px;
                             }
@@ -162,7 +132,7 @@ export component ServiceMenuPage inherits Rectangle {
                     }
                 }
 
-                ServiceCard {
+                DemarCard {
                     VerticalLayout {
                         padding: 16px;
                         spacing: 8px;
@@ -182,7 +152,7 @@ export component ServiceMenuPage inherits Rectangle {
                     }
                 }
 
-                ServiceCard {
+                DemarCard {
                     VerticalLayout {
                         padding: 16px;
                         spacing: 8px;
@@ -225,7 +195,7 @@ export component ServiceMenuPage inherits Rectangle {
                     }
                 }
 
-                ServiceCard {
+                DemarCard {
                     VerticalLayout {
                         padding: 16px;
                         spacing: 8px;
@@ -245,8 +215,8 @@ export component ServiceMenuPage inherits Rectangle {
                             stretch: true;
                             width: 100%;
                             text: "Crash app";
-                            fill: #5C2B2E;
-                            label: #FFB4AB;
+                            fill: DemarTheme.crash-bg;
+                            label: DemarTheme.error;
                             clicked => { root.crash-app(); }
                         }
                     }

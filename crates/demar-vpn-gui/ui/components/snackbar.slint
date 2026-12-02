@@ -10,10 +10,10 @@ export component Snackbar inherits Rectangle {
     callback copy-tapped;
 
     private property <color> kind-bg:
-        root.kind == 1 ? #1E3D2F
-        : root.kind == 2 ? #3A3020
-        : root.kind == 3 ? #4A2328
-        : #2A4A6E;
+        root.kind == 1 ? DemarTheme.snack-success-bg
+        : root.kind == 2 ? DemarTheme.snack-warning-bg
+        : root.kind == 3 ? DemarTheme.snack-error-bg
+        : DemarTheme.snack-info-bg;
     private property <color> kind-fg:
         root.kind == 1 ? DemarTheme.success
         : root.kind == 2 ? DemarTheme.warning
@@ -55,7 +55,7 @@ export component Snackbar inherits Rectangle {
                 Text {
                     horizontal-stretch: 1;
                     text: root.text;
-                    color: #E8EEF4;
+                    color: DemarTheme.snack-text;
                     font-size: 13px;
                     vertical-alignment: center;
                     overflow: elide;

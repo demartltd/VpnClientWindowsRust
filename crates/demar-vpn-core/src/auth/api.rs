@@ -2,7 +2,7 @@
 
 use serde_json::{json, Map, Value};
 
-use crate::http::{self, AuthError};
+use crate::http::{self, ApiError};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionExchange {
@@ -29,7 +29,7 @@ pub fn telegram_oauth_start_url() -> String {
     )
 }
 
-pub fn send_email(email: &str, purpose: &str) -> Result<(), AuthError> {
+pub fn send_email(email: &str, purpose: &str) -> Result<(), ApiError> {
     http::post_json(
         &format!(
             "{}/auth/mobile/email/send",
@@ -40,7 +40,7 @@ pub fn send_email(email: &str, purpose: &str) -> Result<(), AuthError> {
     Ok(())
 }
 
-pub fn confirm_email(email: &str, code: &str) -> Result<EmailConfirmResult, AuthError> {
+pub fn confirm_email(email: &str, code: &str) -> Result<EmailConfirmResult, ApiError> {
     let json = http::post_json(
         &format!(
             "{}/auth/mobile/email/confirm",
@@ -50,24 +50,15 @@ pub fn confirm_email(email: &str, code: &str) -> Result<EmailConfirmResult, Auth
     )?;
     if http::opt_bool(&json, "requiresTotp", false) {
         let challenge_token = http::opt_str(&json, "challengeToken")
-            .ok_or_else(|| AuthError {
-                message: "Missing challengeToken".into(),
-                status: 0,
-                hint: None,
-                retry_after: None,
-            })?;
+            .ok_or_else(|| ApiError::missing("challengeToken"))?;
         return Ok(EmailConfirmResult::NeedsTotp { challenge_token });
     }
-    let exchange_code = http::opt_str(&json, "exchangeCode").ok_or_else(|| AuthError {
-        message: "Missing exchangeCode".into(),
-        status: 0,
-        hint: None,
-        retry_after: None,
-    })?;
+    let exchange_code = http::opt_str(&json, "exchangeCode")
+        .ok_or_else(|| ApiError::missing("exchangeCode"))?;
     Ok(EmailConfirmResult::Ready { exchange_code })
 }
 
-pub fn verify_totp(challenge_token: &str, code: &str) -> Result<String, AuthError> {
+pub fn verify_totp(challenge_token: &str, code: &str) -> Result<String, ApiError> {
     let json = http::post_json(
         &format!(
             "{}/auth/mobile/totp/verify",
@@ -75,15 +66,10 @@ pub fn verify_totp(challenge_token: &str, code: &str) -> Result<String, AuthErro
         ),
         &json!({ "challengeToken": challenge_token, "code": code }),
     )?;
-    http::opt_str(&json, "exchangeCode").ok_or_else(|| AuthError {
-        message: "Missing exchangeCode".into(),
-        status: 0,
-        hint: None,
-        retry_after: None,
-    })
+    http::opt_str(&json, "exchangeCode").ok_or_else(|| ApiError::missing("exchangeCode"))
 }
 
-pub fn exchange_session(code: &str) -> Result<SessionExchange, AuthError> {
+pub fn exchange_session(code: &str) -> Result<SessionExchange, ApiError> {
     let json = http::post_json(
         &format!(
             "{}/auth/mobile/session/exchange",
@@ -94,7 +80,7 @@ pub fn exchange_session(code: &str) -> Result<SessionExchange, AuthError> {
     parse_session(&json)
 }
 
-pub fn check_session(user_id: &str, login_at: &str) -> Result<SessionExchange, AuthError> {
+pub fn check_session(user_id: &str, login_at: &str) -> Result<SessionExchange, ApiError> {
     let json = http::post_json(
         &format!(
             "{}/auth/mobile/session/check",
@@ -105,7 +91,7 @@ pub fn check_session(user_id: &str, login_at: &str) -> Result<SessionExchange, A
     parse_session(&json)
 }
 
-pub fn logout_session(user_id: &str, login_at: &str) -> Result<(), AuthError> {
+pub fn logout_session(user_id: &str, login_at: &str) -> Result<(), ApiError> {
     http::post_json(
         &format!(
             "{}/auth/mobile/session/logout",
@@ -116,7 +102,7 @@ pub fn logout_session(user_id: &str, login_at: &str) -> Result<(), AuthError> {
     Ok(())
 }
 
-pub fn session_from_client_token(token: &str) -> Result<SessionExchange, AuthError> {
+pub fn session_from_client_token(token: &str) -> Result<SessionExchange, ApiError> {
     let json = http::get_json(
         &format!(
             "{}/api/auth/client/me",
@@ -124,24 +110,12 @@ pub fn session_from_client_token(token: &str) -> Result<SessionExchange, AuthErr
         ),
         Some(token),
     )?;
-    let login_at = http::opt_str(&json, "loginAt").ok_or_else(|| AuthError {
-        message: "Missing loginAt".into(),
-        status: 0,
-        hint: None,
-        retry_after: None,
-    })?;
-    let profile = json.get("profile").and_then(Value::as_object).ok_or_else(|| AuthError {
-        message: "Missing profile".into(),
-        status: 0,
-        hint: None,
-        retry_after: None,
-    })?;
-    let user_id = http::opt_str(profile, "id").ok_or_else(|| AuthError {
-        message: "Missing userId".into(),
-        status: 0,
-        hint: None,
-        retry_after: None,
-    })?;
+    let login_at = http::opt_str(&json, "loginAt").ok_or_else(|| ApiError::missing("loginAt"))?;
+    let profile = json
+        .get("profile")
+        .and_then(Value::as_object)
+        .ok_or_else(|| ApiError::missing("profile"))?;
+    let user_id = http::opt_str(profile, "id").ok_or_else(|| ApiError::missing("userId"))?;
     let username = http::opt_str(profile, "username");
     let (vpn_subscription, vpn_expires_at) = match profile.get("vpn").and_then(Value::as_object) {
         Some(vpn) => (
@@ -159,19 +133,9 @@ pub fn session_from_client_token(token: &str) -> Result<SessionExchange, AuthErr
     })
 }
 
-pub fn parse_session(json: &Map<String, Value>) -> Result<SessionExchange, AuthError> {
-    let user_id = http::opt_str(json, "userId").ok_or_else(|| AuthError {
-        message: "Missing userId".into(),
-        status: 0,
-        hint: None,
-        retry_after: None,
-    })?;
-    let login_at = http::opt_str(json, "loginAt").ok_or_else(|| AuthError {
-        message: "Missing loginAt".into(),
-        status: 0,
-        hint: None,
-        retry_after: None,
-    })?;
+pub fn parse_session(json: &Map<String, Value>) -> Result<SessionExchange, ApiError> {
+    let user_id = http::opt_str(json, "userId").ok_or_else(|| ApiError::missing("userId"))?;
+    let login_at = http::opt_str(json, "loginAt").ok_or_else(|| ApiError::missing("loginAt"))?;
     Ok(SessionExchange {
         user_id,
         login_at,

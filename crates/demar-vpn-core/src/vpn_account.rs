@@ -7,7 +7,7 @@ use serde_json::{json, Map, Value};
 use crate::app_log;
 use crate::auth_repo;
 use crate::auth_session;
-use crate::http::{self, AuthError};
+use crate::http::{self, ApiError};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct VpnAccount {
@@ -78,18 +78,18 @@ fn session_body(user_id: &str, login_at: &str) -> Value {
     json!({ "userId": user_id, "loginAt": login_at })
 }
 
-fn post(path: &str, body: Value) -> Result<Map<String, Value>, AuthError> {
+fn post(path: &str, body: Value) -> Result<Map<String, Value>, ApiError> {
     http::post_json(
         &format!("{}{path}", http::vpn_base().trim_end_matches('/')),
         &body,
     )
 }
 
-pub fn fetch_account(user_id: &str, login_at: &str) -> Result<VpnAccount, AuthError> {
+pub fn fetch_account(user_id: &str, login_at: &str) -> Result<VpnAccount, ApiError> {
     Ok(parse_account(&post("/vpn/account", session_body(user_id, login_at))?))
 }
 
-pub fn fetch_traffic(user_id: &str, login_at: &str) -> Result<VpnTraffic, AuthError> {
+pub fn fetch_traffic(user_id: &str, login_at: &str) -> Result<VpnTraffic, ApiError> {
     Ok(parse_traffic(&post("/vpn/traffic", session_body(user_id, login_at))?))
 }
 
@@ -98,7 +98,7 @@ pub fn update_notify(
     login_at: &str,
     notify_news: Option<bool>,
     notify_important: Option<bool>,
-) -> Result<(bool, bool), AuthError> {
+) -> Result<(bool, bool), ApiError> {
     let mut body = session_body(user_id, login_at);
     if let Some(obj) = body.as_object_mut() {
         if let Some(v) = notify_news {
@@ -199,25 +199,7 @@ pub fn format_expires(iso: Option<&str>, is_free: bool) -> Option<String> {
 }
 
 fn in_days(days: i32) -> String {
-    let key = if !crate::locale::uses_slavic_plurals() {
-        if days == 1 {
-            "{0} day"
-        } else {
-            "{0} days"
-        }
-    } else {
-        let n = days.unsigned_abs() % 100;
-        let n1 = n % 10;
-        if (11..=14).contains(&n) {
-            "{0} days"
-        } else if n1 == 1 {
-            "{0} day"
-        } else if (2..=4).contains(&n1) {
-            "{0} days_few"
-        } else {
-            "{0} days"
-        }
-    };
+    let key = crate::locale::plural_key(days, "{0} day", "{0} days_few", "{0} days");
     crate::i18n::t(key).replace("{0}", &days.to_string())
 }
 
@@ -275,7 +257,7 @@ pub fn refresh() -> bool {
     let account = fetch_account(&session.user_id, &session.login_at);
     let traffic = fetch_traffic(&session.user_id, &session.login_at);
 
-    let mut err: Option<AuthError> = None;
+    let mut err: Option<ApiError> = None;
     let account_ok = match account {
         Ok(a) => Some(a),
         Err(e) => {

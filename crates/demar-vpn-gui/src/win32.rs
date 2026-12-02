@@ -55,10 +55,6 @@ fn remember_bounds(window: &Window, w: u32, h: u32) {
     HAS_POS.store(true, Ordering::Relaxed);
 }
 
-fn window_size_path() -> std::path::PathBuf {
-    demar_vpn_core::paths::data_dir().join("window_size")
-}
-
 pub struct InstanceGuard(windows::Win32::Foundation::HANDLE);
 
 impl Drop for InstanceGuard {
@@ -232,12 +228,14 @@ fn center_at(window: &Window, w: u32, h: u32) {
 /// Load `%LOCALAPPDATA%\DemarVpn\window_size` (`W,H`) — same file as C#.
 pub fn load_window_size() -> (u32, u32) {
     let work = work_area();
-    let raw = std::fs::read_to_string(window_size_path()).ok().and_then(|s| {
-        let mut p = s.trim().split(',');
-        let w: u32 = p.next()?.parse().ok()?;
-        let h: u32 = p.next()?.parse().ok()?;
-        (w > 0 && h > 0).then_some((w, h))
-    });
+    let raw = demar_vpn_core::paths::read_text(&demar_vpn_core::paths::window_size_path())
+        .ok()
+        .and_then(|s| {
+            let mut p = s.trim().split(',');
+            let w: u32 = p.next()?.parse().ok()?;
+            let h: u32 = p.next()?.parse().ok()?;
+            (w > 0 && h > 0).then_some((w, h))
+        });
     let (w, h) = raw.unwrap_or((DEF_W, DEF_H));
     clamp_size(w, h, work)
 }
@@ -256,8 +254,10 @@ pub fn save_window_size(window: &Window) {
         return;
     }
     let (w, h) = clamp_size(s.width, s.height, work);
-    let _ = std::fs::create_dir_all(demar_vpn_core::paths::data_dir());
-    let _ = std::fs::write(window_size_path(), format!("{w},{h}"));
+    let _ = demar_vpn_core::paths::write_text(
+        &demar_vpn_core::paths::window_size_path(),
+        format!("{w},{h}"),
+    );
 }
 
 pub fn apply_saved_size_and_center(window: &Window) {

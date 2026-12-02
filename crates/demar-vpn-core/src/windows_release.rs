@@ -1,6 +1,5 @@
 //! Windows release metadata — parity C# `WindowsReleaseApi` + `UpdateChannelStore`.
 
-use std::fs;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde_json::{Map, Value};
@@ -25,7 +24,7 @@ pub fn prefer_beta() -> bool {
 }
 
 pub fn init_channel() {
-    if let Ok(raw) = fs::read_to_string(paths::prefer_beta_path()) {
+    if let Ok(raw) = paths::read_text(&paths::prefer_beta_path()) {
         let t = raw.trim();
         if t == "1" || t.eq_ignore_ascii_case("true") {
             PREFER_BETA.store(true, Ordering::SeqCst);
@@ -35,19 +34,16 @@ pub fn init_channel() {
 
 pub fn set_prefer_beta(prefer: bool) {
     PREFER_BETA.store(prefer, Ordering::SeqCst);
-    let path = paths::prefer_beta_path();
-    if let Some(parent) = path.parent() {
-        let _ = fs::create_dir_all(parent);
-    }
-    let _ = fs::write(path, if prefer { "1" } else { "0" });
+    let _ = paths::write_text(
+        &paths::prefer_beta_path(),
+        if prefer { "1" } else { "0" },
+    );
 }
 
-pub fn download_url() -> String {
-    format!("{}/windows/download", http::vpn_base().trim_end_matches('/'))
-}
-
-pub fn beta_url() -> String {
-    format!("{}/windows/beta", http::vpn_base().trim_end_matches('/'))
+fn asset_url(kind: &str) -> String {
+    http::try_vpn_base()
+        .map(|b| format!("{}/windows/{kind}", b.trim_end_matches('/')))
+        .unwrap_or_else(|| format!("https://vpn.invalid/windows/{kind}"))
 }
 
 pub fn fetch(prefer_beta: bool) -> Option<WindowsRelease> {
@@ -62,20 +58,14 @@ pub fn fetch(prefer_beta: bool) -> Option<WindowsRelease> {
 }
 
 pub fn parse(json: &Map<String, Value>, prefer_beta: bool) -> Option<WindowsRelease> {
-    let stable_url = http::try_vpn_base()
-        .map(|b| format!("{}/windows/download", b.trim_end_matches('/')))
-        .unwrap_or_else(|| "https://vpn.invalid/windows/download".into());
-    let beta_dl = http::try_vpn_base()
-        .map(|b| format!("{}/windows/beta", b.trim_end_matches('/')))
-        .unwrap_or_else(|| "https://vpn.invalid/windows/beta".into());
-    let stable = release_from(json, &stable_url)?;
+    let stable = release_from(json, &asset_url("download"))?;
     if !prefer_beta {
         return Some(stable);
     }
     let Some(Value::Object(beta_obj)) = json.get("beta") else {
         return Some(stable);
     };
-    let Some(beta) = release_from(beta_obj, &beta_dl) else {
+    let Some(beta) = release_from(beta_obj, &asset_url("beta")) else {
         return Some(stable);
     };
     if is_newer(&beta.version, &stable.version) {

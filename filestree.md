@@ -17,50 +17,51 @@ demar_vpn_windows_rust/
 │   ├── demar-vpn-core/            # lib: version, env, paths, AppLog, device, auth, account
 │   │   ├── locales/               # *.json string tables (EN keys, parity C# Locales)
 │   │   └── src/
-│   │       ├── paths.rs           # %LOCALAPPDATA%\DemarVpn (+ session, prefer_beta, handoff)
-│   │       ├── http.rs            # DemarHttp (ureq) + AuthError
-│   │       ├── auth_api.rs        # mobile email/TOTP/session + Telegram OAuth URL
-│   │       ├── auth_session.rs    # demar_auth_session.json (PascalCase, C# parity)
-│   │       ├── auth_repo.rs       # send/confirm/exchange/check/logout orchestration
+│   │       ├── paths.rs           # %LOCALAPPDATA%\DemarVpn (+ helpers)
+│   │       ├── http.rs            # DemarHttp (ureq) + ApiError
+│   │       ├── auth/              # api / repo / session
 │   │       ├── vpn_account.rs     # /vpn/account|traffic|notify + AccountStore
-│   │       ├── subscription_alert.rs # upsell highlight + cooldown (parity C#)
+│   │       ├── subscription_alert.rs
 │   │       ├── windows_release.rs # GET /windows/version + prefer_beta
-│   │       ├── protocol.rs        # demarvpn:// registry + oauth handoff parse
-│   │       ├── app_log.rs         # 512-line journal (parity C# AppLog)
-│   │       ├── device.rs          # DeviceIdentity KV + fingerprint (parity C#)
-│   │       ├── locale.rs          # LocaleStore → locale file (13 tags)
+│   │       ├── protocol.rs        # demarvpn:// + oauth handoff
+│   │       ├── app_log.rs         # 512-line journal
+│   │       ├── device.rs          # DeviceIdentity
+│   │       ├── locale.rs          # LocaleStore + plurals
 │   │       ├── i18n.rs            # Catalog::t from JSON
-│   │       ├── legal.rs           # ToS/PP URLs, HTTPS fetch+cache, MD normalize
-│   │       └── social.rs          # SocialLinks URLs
+│   │       ├── legal.rs           # ToS/PP
+│   │       └── social.rs          # SocialLinks
 │   └── demar-vpn-gui/             # bin demar-vpn-gui — Slint dark Demar MVP
-│       ├── build.rs               # slint_build + bundled translations
+│       ├── build.rs
 │       ├── src/
-│       │   ├── main.rs            # shell wiring (auth bootstrap, locale, sheets, docs)
-│       │   ├── auth_bridge.rs     # Account/login/notify/version ↔ core
-│       │   ├── snackbar.rs        # SnackBar service (3s/6s, truncate, log)
-│       │   └── win32.rs           # single-instance (+ oauth handoff), DWM, clipboard
+│       │   ├── main.rs            # init + thin shell wire
+│       │   ├── auth_bridge.rs     # login / session / notify / handoff
+│       │   ├── traffic_bridge.rs  # traffic sheet + donut
+│       │   ├── docs_bridge.rs     # legal documents
+│       │   ├── journal_bridge.rs  # AppLog journal UI
+│       │   ├── settings_bridge.rs # language / service menu / beta / startup
+│       │   ├── ui_spawn.rs        # bg → UI helper
+│       │   ├── snackbar.rs
+│       │   └── win32.rs
 │       └── ui/
-│           ├── app.slint          # frameless Window + title bar + shell + overlays
-│           ├── theme.slint        # DemarTheme (bg MCU + toolbar XAML tokens)
-│           ├── translations/      # <lang>/LC_MESSAGES/demar-vpn-gui.po
-│           ├── fonts/             # Material Icons (+ optional fa-brands)
-│           ├── flags/             # language picker PNGs (parity C# Assets/Flags)
-│           ├── components/        # title_bar, toolbar, demar_*, snackbar,
-│           │                      # bottom_sheet, info_sheets, login_sheet,
-│           │                      # notify_sheet, language_sheet, documents_sheet, …
+│           ├── app.slint
+│           ├── theme.slint
+│           ├── translations/
+│           ├── fonts/             # Material Icons
+│           ├── flags/
+│           ├── components/        # overlay_header, demar_card, settings_toggle_row, …
 │           └── pages/             # home, settings, app_settings, document,
 │                                  # service_menu, account, stub
 ├── assets/
-│   ├── singbox/                   # bundled_version.txt + README (binaries via fetch)
-│   └── rule-sets/                 # *.srs synced on build (gitignore)
-├── native/bin/                    # sing-box.exe, wintun.dll, libcronet.dll (gitignore)
+│   ├── singbox/
+│   └── rule-sets/
+├── native/bin/                    # gitignore
 └── scripts/
-    ├── journal.ps1                # AppLog journal (parity adb/journal.sh)
-    ├── sync_locales.ps1           # C# Locales → JSON + .po
+    ├── journal.ps1
+    ├── sync_locales.ps1
     └── for_builds/
-        ├── build_windows.ps1      # cargo build/test (+ sync / release)
-        ├── singbox-fetch.ps1      # official zip + wintun + cronet → native/bin
-        └── sync_rulesets.ps1      # ads + geosite/geoip RU/IR/CN → assets/rule-sets/
+        ├── build_windows.ps1
+        ├── singbox-fetch.ps1
+        └── sync_rulesets.ps1
 ```
 
 ## Version

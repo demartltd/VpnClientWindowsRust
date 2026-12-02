@@ -67,11 +67,9 @@ impl Snackbar {
     pub fn show_success(&mut self, text: impl Into<String>) {
         self.show(Kind::Success, text);
     }
-    #[allow(dead_code)]
     pub fn show_warning(&mut self, text: impl Into<String>) {
         self.show(Kind::Warning, text);
     }
-    #[allow(dead_code)]
     pub fn show_error(&mut self, text: impl Into<String>) {
         self.show(Kind::Error, text);
     }

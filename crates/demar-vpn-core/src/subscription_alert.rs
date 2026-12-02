@@ -25,16 +25,8 @@ fn now_ms() -> i64 {
         .unwrap_or(0)
 }
 
-fn expiry_path() -> std::path::PathBuf {
-    paths::data_dir().join("sub_alert_expiry_at")
-}
-
-fn traffic_path() -> std::path::PathBuf {
-    paths::data_dir().join("sub_alert_traffic_at")
-}
-
 fn read_at(path: &std::path::Path) -> i64 {
-    std::fs::read_to_string(path)
+    paths::read_text(path)
         .ok()
         .and_then(|s| s.trim().parse().ok())
         .unwrap_or(0)
@@ -46,24 +38,23 @@ fn can_show(path: &std::path::Path, cooldown_ms: i64, now: Option<i64>) -> bool 
 }
 
 fn mark_shown(path: &std::path::Path, now: Option<i64>) {
-    let _ = std::fs::create_dir_all(paths::data_dir());
-    let _ = std::fs::write(path, now.unwrap_or_else(now_ms).to_string());
+    let _ = paths::write_text(path, now.unwrap_or_else(now_ms).to_string());
 }
 
 pub fn can_show_expiry() -> bool {
-    can_show(&expiry_path(), EXPIRY_COOLDOWN_MS, None)
+    can_show(&paths::sub_alert_expiry_path(), EXPIRY_COOLDOWN_MS, None)
 }
 
 pub fn mark_expiry_shown() {
-    mark_shown(&expiry_path(), None);
+    mark_shown(&paths::sub_alert_expiry_path(), None);
 }
 
 pub fn can_show_traffic() -> bool {
-    can_show(&traffic_path(), TRAFFIC_COOLDOWN_MS, None)
+    can_show(&paths::sub_alert_traffic_path(), TRAFFIC_COOLDOWN_MS, None)
 }
 
 pub fn mark_traffic_shown() {
-    mark_shown(&traffic_path(), None);
+    mark_shown(&paths::sub_alert_traffic_path(), None);
 }
 
 pub fn millis_until_expiry(expires_at_iso: &str, now_ms: Option<i64>) -> Option<i64> {
@@ -100,29 +91,12 @@ pub fn remaining_time(ms: i64) -> (bool, i32) {
     }
 }
 
-fn pick_plural(n: i32, one: &'static str, few: &'static str, many: &'static str) -> &'static str {
-    if !locale::uses_slavic_plurals() {
-        return if n == 1 { one } else { many };
-    }
-    let m100 = n.unsigned_abs() % 100;
-    let m10 = m100 % 10;
-    if (11..=14).contains(&m100) {
-        many
-    } else if m10 == 1 {
-        one
-    } else if (2..=4).contains(&m10) {
-        few
-    } else {
-        many
-    }
-}
-
 pub fn format_remaining(ms: i64) -> String {
     let (hours, amount) = remaining_time(ms);
     let key = if hours {
-        pick_plural(amount, "{0} hour", "{0} hours_few", "{0} hours")
+        locale::plural_key(amount, "{0} hour", "{0} hours_few", "{0} hours")
     } else {
-        pick_plural(amount, "{0} minute", "{0} minutes_few", "{0} minutes")
+        locale::plural_key(amount, "{0} minute", "{0} minutes_few", "{0} minutes")
     };
     i18n::t(key).replace("{0}", &amount.to_string())
 }

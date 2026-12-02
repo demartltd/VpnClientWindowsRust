@@ -47,20 +47,12 @@ const META: &[Meta] = &[
 
 static TAG: Mutex<String> = Mutex::new(String::new());
 
-fn locale_path() -> std::path::PathBuf {
-    paths::data_dir().join("locale")
-}
-
 fn meta_of(tag: &str) -> Option<&'static Meta> {
     META.iter().find(|m| m.tag.eq_ignore_ascii_case(tag))
 }
 
 fn meta_name(tag: &str) -> &'static str {
     meta_of(tag).map(|m| m.name).unwrap_or(EN)
-}
-
-pub fn flag_code_of(tag: &str) -> &'static str {
-    meta_of(tag).map(|m| m.flag_code).unwrap_or("us")
 }
 
 fn is_zh_hans(n: &str) -> bool {
@@ -155,18 +147,28 @@ pub fn display_name() -> &'static str {
     display_name_of(&t)
 }
 
-pub fn is_ru() -> bool {
-    tag().eq_ignore_ascii_case(RU)
-}
-
 /// Parity C# `LocaleStore.UsesSlavicPlurals` (ru / uk).
 pub fn uses_slavic_plurals() -> bool {
     let t = tag();
     t.eq_ignore_ascii_case(RU) || t.eq_ignore_ascii_case(UK)
 }
 
-pub fn default_currency() -> &'static str {
-    if is_ru() { "RUB" } else { "EUR" }
+/// Pick one/few/many catalog key for count `n` (English: one vs many).
+pub fn plural_key(n: i32, one: &'static str, few: &'static str, many: &'static str) -> &'static str {
+    if !uses_slavic_plurals() {
+        return if n == 1 { one } else { many };
+    }
+    let m100 = n.unsigned_abs() % 100;
+    let m10 = m100 % 10;
+    if (11..=14).contains(&m100) {
+        many
+    } else if m10 == 1 {
+        one
+    } else if (2..=4).contains(&m10) {
+        few
+    } else {
+        many
+    }
 }
 
 /// `(tag, display_name, flag_country_code)` — PNG via C# `CountryFlags`.
@@ -184,19 +186,14 @@ pub fn languages() -> Vec<(String, String, String)> {
 
 fn apply(next: &'static str, persist: bool) {
     *TAG.lock().unwrap() = next.to_string();
-    if !persist {
-        return;
+    if persist {
+        let _ = paths::write_text(&paths::locale_path(), next);
     }
-    let path = locale_path();
-    if let Some(parent) = path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    let _ = std::fs::write(&path, next);
 }
 
 /// First launch: OS UI culture if supported; else en. Writes file when nothing saved matched.
 pub fn init(ui_culture: &str) {
-    let saved = std::fs::read_to_string(locale_path())
+    let saved = paths::read_text(&paths::locale_path())
         .ok()
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty());

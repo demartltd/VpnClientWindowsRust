@@ -52,11 +52,12 @@ export component AppWindow inherits Window {
     in-out property <string> language-display;
     in-out property <[LangItem]> language-items;
     in-out property <string> version-line;
-    in-out property <string> core-line: "sing-box - stub";
+    in-out property <string> core-line: @tr("sing-box — not bundled");
     in-out property <string> about-version;
     in-out property <string> about-core: "sing-box (stub)";
     in-out property <string> latest-version: "—";
     in-out property <bool> prefer-beta: false;
+    in-out property <bool> startup-enabled: false;
     in-out property <bool> journal-expanded: false;
     in-out property <int> journal-count: 0;
     in-out property <string> journal-text;
@@ -111,7 +112,6 @@ export component AppWindow inherits Window {
     callback server-clicked;
     callback snack-dismissed;
     callback snack-copy;
-    callback tab-changed(int);
     callback minimize-clicked;
     callback close-clicked;
     callback version-tapped;
@@ -132,6 +132,7 @@ export component AppWindow inherits Window {
     callback journal-clear;
     callback journal-share;
     callback prefer-beta-toggled(bool);
+    callback startup-toggled(bool);
     callback service-menu-back;
     callback service-refresh-egress;
     callback service-snack-demo(int);
@@ -258,7 +259,8 @@ export component AppWindow inherits Window {
                     journal-count: root.journal-count;
                     journal-text: root.journal-text;
                     language-display: root.language-display;
-                    prefer-beta: root.prefer-beta;
+                    prefer-beta <=> root.prefer-beta;
+                    startup-enabled <=> root.startup-enabled;
                     back-clicked => { root.app-settings-back(); }
                     language-clicked => { root.language-clicked(); }
                     journal-expand => { root.journal-expand(); }
@@ -266,6 +268,7 @@ export component AppWindow inherits Window {
                     journal-share => { root.journal-share(); }
                     row-soon => { root.menu-soon(); }
                     prefer-beta-toggled(v) => { root.prefer-beta-toggled(v); }
+                    startup-toggled(v) => { root.startup-toggled(v); }
                     copy-fallback(t) => { root.clipboard-ensure(t); }
                 }
 
@@ -309,7 +312,6 @@ export component AppWindow inherits Window {
                             wide: root.width >= DemarTheme.toolbar-wide-breakpoint;
                             tab-changed(i) => {
                                 root.tab = i;
-                                root.tab-changed(i);
                             }
                         }
                     }
@@ -433,7 +435,7 @@ export component AppWindow inherits Window {
             height: 100%;
             border-radius: DemarTheme.window-radius;
             border-width: 1px;
-            border-color: #FFFFFF14;
+            border-color: DemarTheme.window-border;
             background: transparent;
         }
     }

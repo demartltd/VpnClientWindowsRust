@@ -16,35 +16,28 @@ fn en_table() -> &'static Table {
     T.get_or_init(|| parse(include_str!("../locales/en.json")))
 }
 
-fn table_for(tag: &str) -> Option<&'static Table> {
-    static RU: OnceLock<Table> = OnceLock::new();
-    static UK: OnceLock<Table> = OnceLock::new();
-    static TR: OnceLock<Table> = OnceLock::new();
-    static UZ: OnceLock<Table> = OnceLock::new();
-    static ZH_HANS: OnceLock<Table> = OnceLock::new();
-    static ZH_HANT: OnceLock<Table> = OnceLock::new();
-    static KO: OnceLock<Table> = OnceLock::new();
-    static JA: OnceLock<Table> = OnceLock::new();
-    static ES: OnceLock<Table> = OnceLock::new();
-    static DE: OnceLock<Table> = OnceLock::new();
-    static FR: OnceLock<Table> = OnceLock::new();
-    static HI: OnceLock<Table> = OnceLock::new();
+macro_rules! locked_table {
+    ($raw:expr) => {{
+        static T: OnceLock<Table> = OnceLock::new();
+        T.get_or_init(|| parse($raw))
+    }};
+}
 
-    let t = tag.to_ascii_lowercase();
-    Some(match t.as_str() {
+fn table_for(tag: &str) -> Option<&'static Table> {
+    Some(match tag.to_ascii_lowercase().as_str() {
         "en" => return None,
-        "ru" => RU.get_or_init(|| parse(include_str!("../locales/ru.json"))),
-        "uk" => UK.get_or_init(|| parse(include_str!("../locales/uk.json"))),
-        "tr" => TR.get_or_init(|| parse(include_str!("../locales/tr.json"))),
-        "uz" => UZ.get_or_init(|| parse(include_str!("../locales/uz.json"))),
-        "zh-hans" => ZH_HANS.get_or_init(|| parse(include_str!("../locales/zh-Hans.json"))),
-        "zh-hant" => ZH_HANT.get_or_init(|| parse(include_str!("../locales/zh-Hant.json"))),
-        "ko" => KO.get_or_init(|| parse(include_str!("../locales/ko.json"))),
-        "ja" => JA.get_or_init(|| parse(include_str!("../locales/ja.json"))),
-        "es" => ES.get_or_init(|| parse(include_str!("../locales/es.json"))),
-        "de" => DE.get_or_init(|| parse(include_str!("../locales/de.json"))),
-        "fr" => FR.get_or_init(|| parse(include_str!("../locales/fr.json"))),
-        "hi" => HI.get_or_init(|| parse(include_str!("../locales/hi.json"))),
+        "ru" => locked_table!(include_str!("../locales/ru.json")),
+        "uk" => locked_table!(include_str!("../locales/uk.json")),
+        "tr" => locked_table!(include_str!("../locales/tr.json")),
+        "uz" => locked_table!(include_str!("../locales/uz.json")),
+        "zh-hans" => locked_table!(include_str!("../locales/zh-Hans.json")),
+        "zh-hant" => locked_table!(include_str!("../locales/zh-Hant.json")),
+        "ko" => locked_table!(include_str!("../locales/ko.json")),
+        "ja" => locked_table!(include_str!("../locales/ja.json")),
+        "es" => locked_table!(include_str!("../locales/es.json")),
+        "de" => locked_table!(include_str!("../locales/de.json")),
+        "fr" => locked_table!(include_str!("../locales/fr.json")),
+        "hi" => locked_table!(include_str!("../locales/hi.json")),
         _ => return None,
     })
 }
@@ -93,7 +86,6 @@ mod tests {
     #[test]
     fn follows_locale_tag() {
         locale::set("en");
-        // set may no-op if already en after apply in other tests; force via match path
         let _ = locale::set("ru");
         if locale::tag() == RU {
             assert_eq!(t("Journal"), "Журнал");

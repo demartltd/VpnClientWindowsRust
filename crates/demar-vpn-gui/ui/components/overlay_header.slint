@@ -1,0 +1,36 @@
+import { DemarTheme } from "../theme.slint";
+import { DemarIcon } from "./demar_icon.slint";
+
+/// Shared back + title chrome for overlay pages.
+export component OverlayHeader inherits HorizontalLayout {
+    in property <string> title;
+    callback back-clicked;
+
+    padding-left: 8px;
+    padding-right: 16px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    height: 48px;
+    spacing: 4px;
+
+    TouchArea {
+        width: 40px;
+        mouse-cursor: pointer;
+        clicked => { root.back-clicked(); }
+        DemarIcon {
+            width: 100%;
+            height: 100%;
+            name: DemarTheme.icon-back;
+            size: 22px;
+            fill: DemarTheme.text;
+        }
+    }
+    Text {
+        text: root.title;
+        color: DemarTheme.text;
+        font-size: 18px;
+        font-weight: 600;
+        vertical-alignment: center;
+        horizontal-stretch: 1;
+    }
+}

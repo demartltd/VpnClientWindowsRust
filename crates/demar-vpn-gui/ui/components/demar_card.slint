@@ -1,0 +1,8 @@
+import { DemarTheme } from "../theme.slint";
+
+/// Surface-high rounded card shell.
+export component DemarCard inherits Rectangle {
+    border-radius: DemarTheme.corner-md;
+    background: DemarTheme.surface-high;
+    @children
+}

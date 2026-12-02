@@ -75,6 +75,6 @@ Runtime в `native/bin/`: `sing-box.exe`, `wintun.dll`, `libcronet.dll`.
 | `crates/demar-vpn-core/src/domain/vpn/` | timeouts; later profiles / connect plan |
 | `crates/demar-vpn-core/src/version.rs` | `version.properties` |
 | `crates/demar-vpn-core/src/env.rs` | `.env` API bases |
-| `crates/demar-vpn-cli/` | thin CLI |
+| `crates/demar-vpn-gui/` | Slint shell (`demar-vpn-gui`) |
 
 Синхронизировать TAGS / pipeline с [demar_vpn_android/readme-core.md](../demar_vpn_android/readme-core.md) и C# `demar_vpn_windows`.

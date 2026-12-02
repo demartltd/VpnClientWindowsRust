@@ -1,6 +1,5 @@
 // Background = MCU TonalSpot dark; surface/toolbar tokens = prior XAML fallback (better pill contrast).
 export global DemarTheme {
-    out property <color> seed: #3A6EA5;
     out property <color> background: #1A1C1E;
     out property <color> surface: #1A222C;
     out property <color> surface-high: #252E3A;
@@ -10,19 +9,38 @@ export global DemarTheme {
     out property <color> on-primary-container: #D8E8F8;
     // Slint = #RRGGBBAA. Android chips: primary @ 10%.
     out property <color> primary-muted: #A5C8FF1A;
+    out property <color> primary-chip: #2A4A6E55;
+    out property <color> primary-selected: #A5C8FF2E;
+    out property <color> primary-press: #A5C8FF28;
     // WinUI TextFillColorPrimary / muted gray for titles & subtitles (not blue-tinted on-*).
     out property <color> text: #FFFFFF;
     out property <color> text-muted: #B3B3B3;
     out property <color> secondary: #B8C8DA;
     out property <color> tertiary: #C8B8E8;
-    out property <color> on-tertiary: #3D2A5C;
     out property <color> error: #FFB4AB;
     out property <color> success: #81C784;
     out property <color> warning: #FFB74D;
     out property <color> outline: #B8C8DA;
     out property <color> outline-variant: #4A5564;
     out property <color> scrim: #000000CC;
+    out property <color> press-overlay: #FFFFFF14;
+    out property <color> hover-wash: #2E3845;
+    out property <color> press-wash: #323C48;
+    out property <color> danger-muted: #FFB4AB1A;
+    out property <color> danger-bar: #FFB4AB33;
+    out property <color> connect-pressed-on: #24466A;
+    out property <color> connect-hover-on: #355A82;
+    out property <color> connect-pressed-off: #2A3340;
+    out property <color> snack-info-bg: #2A4A6E;
+    out property <color> snack-success-bg: #1E3D2F;
+    out property <color> snack-warning-bg: #3A3020;
+    out property <color> snack-error-bg: #4A2328;
+    out property <color> snack-text: #E8EEF4;
+    out property <color> crash-bg: #5C2B2E;
+    out property <color> window-border: #FFFFFF14;
+    out property <color> avatar-wash: #B8C8DA47;
 
+    out property <length> corner-xs: 8px;
     out property <length> corner-sm: 12px;
     out property <length> corner-md: 14px;
     out property <length> corner-lg: 16px;

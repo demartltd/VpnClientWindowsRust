@@ -11,23 +11,32 @@ use crate::env::DemarEnv;
 use crate::version;
 
 pub const CLIENT_ID: &str = "demar-vpn";
-const CONNECT_MS: u64 = 15_000;
-const READ_MS: u64 = 25_000;
+const HTTP_CONNECT_MS: u64 = 15_000;
+const HTTP_READ_MS: u64 = 25_000;
 
 static ENV: OnceLock<DemarEnv> = OnceLock::new();
 static AGENT: OnceLock<Agent> = OnceLock::new();
 
 #[derive(Debug, Clone)]
-pub struct AuthError {
+pub struct ApiError {
     pub message: String,
     pub status: u16,
     pub hint: Option<String>,
     pub retry_after: Option<i32>,
 }
 
-impl AuthError {
+impl ApiError {
     pub fn is_session_invalid(&self) -> bool {
         self.status == 401
+    }
+
+    pub fn missing(field: &str) -> Self {
+        Self {
+            message: format!("Missing {field}"),
+            status: 0,
+            hint: None,
+            retry_after: None,
+        }
     }
 
     pub fn network() -> Self {
@@ -49,19 +58,19 @@ impl AuthError {
     }
 }
 
-impl std::fmt::Display for AuthError {
+impl std::fmt::Display for ApiError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.message)
     }
 }
 
-impl std::error::Error for AuthError {}
+impl std::error::Error for ApiError {}
 
 pub fn init(env: DemarEnv) {
     let _ = ENV.set(env);
     let _ = AGENT.set(
         Agent::config_builder()
-            .timeout_global(Some(Duration::from_millis(CONNECT_MS + READ_MS)))
+            .timeout_global(Some(Duration::from_millis(HTTP_CONNECT_MS + HTTP_READ_MS)))
             .http_status_as_error(false)
             .build()
             .new_agent(),
@@ -122,7 +131,7 @@ fn agent() -> &'static Agent {
     AGENT.get().expect("DemarHttp::init")
 }
 
-pub fn post_json(url: &str, body: &Value) -> Result<Map<String, Value>, AuthError> {
+pub fn post_json(url: &str, body: &Value) -> Result<Map<String, Value>, ApiError> {
     let req = agent()
         .post(url)
         .header("Accept", "application/json")
@@ -131,7 +140,7 @@ pub fn post_json(url: &str, body: &Value) -> Result<Map<String, Value>, AuthErro
     finish(req.send_json(body))
 }
 
-pub fn get_json(url: &str, bearer: Option<&str>) -> Result<Map<String, Value>, AuthError> {
+pub fn get_json(url: &str, bearer: Option<&str>) -> Result<Map<String, Value>, ApiError> {
     let mut req = agent()
         .get(url)
         .header("Accept", "application/json")
@@ -143,16 +152,16 @@ pub fn get_json(url: &str, bearer: Option<&str>) -> Result<Map<String, Value>, A
     finish(req.call())
 }
 
-fn finish(result: Result<ureq::http::Response<ureq::Body>, ureq::Error>) -> Result<Map<String, Value>, AuthError> {
+fn finish(result: Result<ureq::http::Response<ureq::Body>, ureq::Error>) -> Result<Map<String, Value>, ApiError> {
     let mut resp = match result {
         Ok(r) => r,
         Err(ureq::Error::Timeout(_)) => {
             app_log::append("auth http: timeout");
-            return Err(AuthError::network());
+            return Err(ApiError::network());
         }
         Err(e) => {
             app_log::append(&format!("auth http: network — {e}"));
-            return Err(AuthError::network());
+            return Err(ApiError::network());
         }
     };
 
@@ -160,7 +169,7 @@ fn finish(result: Result<ureq::http::Response<ureq::Body>, ureq::Error>) -> Resu
     let raw = resp
         .body_mut()
         .read_to_string()
-        .map_err(|_| AuthError::generic())?;
+        .map_err(|_| ApiError::generic())?;
     let json = parse_object(&raw);
     if !(200..300).contains(&status) {
         let message = opt_str(&json, "error").unwrap_or_else(|| format!("HTTP {status}"));
@@ -170,7 +179,7 @@ fn finish(result: Result<ureq::http::Response<ureq::Body>, ureq::Error>) -> Resu
             "auth http: {status} {message} hint={}",
             hint.as_deref().unwrap_or("-")
         ));
-        return Err(AuthError {
+        return Err(ApiError {
             message,
             status,
             hint,

@@ -1,9 +1,6 @@
 import { DemarTheme } from "../theme.slint";
-import { KvRow } from "../components/kv_row.slint";
-import { DemarToggle } from "../components/demar_toggle.slint";
-import { ActionRow } from "../components/action_row.slint";
 
-// Placeholder tab content — also showcases unified primitives.
+/// Placeholder tab (Servers) until VPN list is wired.
 export component StubPage inherits Rectangle {
     in property <string> title: "Soon";
 
@@ -25,34 +22,6 @@ export component StubPage inherits Rectangle {
             color: DemarTheme.text;
             font-size: 14px;
             opacity: 0.7;
-        }
-
-        Rectangle {
-            height: 1px;
-            background: DemarTheme.outline-variant;
-        }
-
-        KvRow {
-            key: "Status";
-            value: "Stub";
-        }
-
-        HorizontalLayout {
-            spacing: 12px;
-            Text {
-                text: "Sample toggle";
-                color: DemarTheme.text;
-                font-size: 14px;
-                vertical-alignment: center;
-                horizontal-stretch: 1;
-            }
-            DemarToggle { }
-        }
-
-        ActionRow {
-            title: "Sample action";
-            subtitle: "Unified row primitive";
-            leading: DemarTheme.icon-settings;
         }
     }
 }

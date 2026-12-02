@@ -1,9 +1,9 @@
 //! Auth orchestration — parity C# `AuthRepository`.
 
 use crate::app_log;
-use crate::auth_api::{self, EmailConfirmResult, SessionExchange};
-use crate::auth_session::{self, AuthSessionData};
-use crate::http::AuthError;
+use super::api::{self as auth_api, EmailConfirmResult};
+use super::session::{self as auth_session, AuthSessionData};
+use crate::http::ApiError;
 
 pub fn session() -> Option<AuthSessionData> {
     auth_session::current()
@@ -35,13 +35,13 @@ pub fn refresh_session() -> bool {
     }
 }
 
-pub fn send_email(email: &str, purpose: &str) -> Result<(), AuthError> {
+pub fn send_email(email: &str, purpose: &str) -> Result<(), ApiError> {
     auth_api::send_email(&email.trim().to_ascii_lowercase(), purpose)?;
     app_log::append(&format!("auth: email OTP sent ({purpose})"));
     Ok(())
 }
 
-pub fn confirm_email(email: &str, code: &str) -> Result<EmailConfirmResult, AuthError> {
+pub fn confirm_email(email: &str, code: &str) -> Result<EmailConfirmResult, ApiError> {
     let result =
         auth_api::confirm_email(&email.trim().to_ascii_lowercase(), code.trim())?;
     if let EmailConfirmResult::Ready { exchange_code } = &result {
@@ -50,19 +50,19 @@ pub fn confirm_email(email: &str, code: &str) -> Result<EmailConfirmResult, Auth
     Ok(result)
 }
 
-pub fn verify_totp(challenge_token: &str, code: &str) -> Result<(), AuthError> {
+pub fn verify_totp(challenge_token: &str, code: &str) -> Result<(), ApiError> {
     let exchange_code = auth_api::verify_totp(challenge_token, code.trim())?;
     complete_exchange(&exchange_code)
 }
 
-pub fn complete_exchange(code: &str) -> Result<(), AuthError> {
+pub fn complete_exchange(code: &str) -> Result<(), ApiError> {
     let exchange = auth_api::exchange_session(code.trim())?;
     auth_session::save(&exchange);
     app_log::append(&format!("auth: signed in as {}", exchange.user_id));
     Ok(())
 }
 
-pub fn complete_client_token(token: &str) -> Result<(), AuthError> {
+pub fn complete_client_token(token: &str) -> Result<(), ApiError> {
     let exchange = auth_api::session_from_client_token(token.trim())?;
     auth_session::save(&exchange);
     app_log::append(&format!(
@@ -88,8 +88,4 @@ pub fn update_vpn_profile(vpn_subscription: Option<String>, vpn_expires_at: Opti
 pub fn clear_local() {
     auth_session::clear();
     app_log::append("auth: signed out");
-}
-
-pub fn save_exchange(exchange: &SessionExchange) {
-    auth_session::save(exchange);
 }

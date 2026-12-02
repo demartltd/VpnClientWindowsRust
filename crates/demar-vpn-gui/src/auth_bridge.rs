@@ -8,16 +8,22 @@ use std::thread;
 use std::time::Duration;
 
 use demar_vpn_core::auth_api::EmailConfirmResult;
-use demar_vpn_core::http::AuthError;
+use demar_vpn_core::http::ApiError;
 use demar_vpn_core::protocol::AuthHandoff;
 use demar_vpn_core::{
     auth_repo, auth_session, i18n, protocol, subscription_alert, vpn_account, windows_release,
 };
-use slint::{ComponentHandle, ModelRc, SharedString, Timer, TimerMode, VecModel, Weak};
+use slint::{ComponentHandle, SharedString, Timer, TimerMode, Weak};
 
-use crate::snackbar::Snackbar;
+use crate::snackbar::{Kind as SnackKind, Snackbar};
+use crate::traffic_bridge;
+use crate::ui_spawn;
 use crate::win32;
-use crate::{AppWindow, TrafficSlice};
+use crate::AppWindow;
+
+thread_local! {
+    static SNACKS: RefCell<Option<Rc<RefCell<Snackbar>>>> = const { RefCell::new(None) };
+}
 
 static REGISTERING: AtomicBool = AtomicBool::new(false);
 static CHALLENGE: Mutex<Option<String>> = Mutex::new(None);
@@ -27,116 +33,22 @@ fn suppress_notify(on: bool) {
     NOTIFY_SUPPRESS.store(on, Ordering::SeqCst);
 }
 
-fn flash_snack(ui: &AppWindow, kind: i32, text: impl Into<SharedString>) {
-    ui.set_snack_kind(kind);
-    ui.set_snack_text(text.into());
-    ui.set_snack_open(true);
-    let secs = if kind == 3 { 6 } else { 3 };
-    let ui_weak = ui.as_weak();
-    let t = Timer::default();
-    t.start(
-        TimerMode::SingleShot,
-        Duration::from_secs(secs),
-        move || {
-            if let Some(ui) = ui_weak.upgrade() {
-                ui.set_snack_open(false);
+fn show_snack(kind: SnackKind, text: impl Into<String>) {
+    SNACKS.with(|slot| {
+        if let Some(s) = slot.borrow().as_ref() {
+            let mut s = s.borrow_mut();
+            match kind {
+                SnackKind::Info => s.show_info(text),
+                SnackKind::Success => s.show_success(text),
+                SnackKind::Warning => s.show_warning(text),
+                SnackKind::Error => s.show_error(text),
             }
-        },
-    );
-    std::mem::forget(t);
+        }
+    });
 }
 
 pub fn looks_like_email(email: &str) -> bool {
     email.contains('@') && email.contains('.') && email.len() >= 5
-}
-
-/// Filled annular sector — avoids stroked-arc join artifacts in Slint Path.
-/// Desktop 192px, ring thickness ≈18% (parity mobile stroke ratio).
-fn donut_sector(start_deg: f64, sweep_deg: f64) -> String {
-    const SIZE: f64 = 192.0;
-    const STROKE: f64 = 34.0;
-    const CX: f64 = SIZE / 2.0;
-    const CY: f64 = SIZE / 2.0;
-    let r_out = SIZE / 2.0 - 1.0;
-    let r_in = r_out - STROKE;
-    // Tiny overlap so neighboring fills share a seam without hairlines.
-    let sweep = (sweep_deg + 0.35).clamp(0.5, 359.99);
-    let polar = |r: f64, deg: f64| {
-        let rad = deg.to_radians();
-        (CX + r * rad.cos(), CY + r * rad.sin())
-    };
-    let (ox0, oy0) = polar(r_out, start_deg);
-    let (ox1, oy1) = polar(r_out, start_deg + sweep);
-    let (ix1, iy1) = polar(r_in, start_deg + sweep);
-    let (ix0, iy0) = polar(r_in, start_deg);
-    let large = if sweep > 180.0 { 1 } else { 0 };
-    format!(
-        "M {ox0:.3},{oy0:.3} A {r_out},{r_out} 0 {large} 1 {ox1:.3},{oy1:.3} \
-         L {ix1:.3},{iy1:.3} A {r_in},{r_in} 0 {large} 0 {ix0:.3},{iy0:.3} Z"
-    )
-}
-
-fn bind_traffic_sheet(ui: &AppWindow) {
-    let loading = vpn_account::loading();
-    let Some(traffic) = vpn_account::traffic() else {
-        ui.set_traffic_has_data(false);
-        ui.set_traffic_loading(loading);
-        ui.set_traffic_status(
-            if loading {
-                i18n::t("Loading…")
-            } else {
-                i18n::t("Traffic unavailable")
-            }
-            .into(),
-        );
-        ui.set_traffic_slices(ModelRc::new(VecModel::<TrafficSlice>::default()));
-        return;
-    };
-
-    let remaining = (traffic.limit_bytes - traffic.total).max(0);
-    let title = i18n::t("Traffic remaining: {0}")
-        .replace("{0}", &vpn_account::format_bytes(remaining));
-    let other = i18n::t("Other");
-    let slices_src = vpn_account::pie_slices(&traffic.servers, &other);
-    let sum: i64 = slices_src.iter().map(|(_, b)| *b).sum::<i64>().max(1);
-    let mut start = -90.0_f64;
-    let mut items = Vec::new();
-    for (i, (name, bytes)) in slices_src.into_iter().enumerate() {
-        let sweep = bytes as f64 / sum as f64 * 360.0;
-        // Legend shows every PieSlices entry (parity C#); arc only when drawable.
-        let arc = if bytes > 0 && sweep > 0.01 {
-            donut_sector(start, sweep)
-        } else {
-            String::new()
-        };
-        items.push(TrafficSlice {
-            name: name.into(),
-            bytes: vpn_account::format_bytes(bytes).into(),
-            share: bytes as f32 / sum as f32,
-            color: (i % 6) as i32,
-            arc: arc.into(),
-        });
-        start += sweep;
-    }
-
-    ui.set_traffic_has_data(true);
-    ui.set_traffic_loading(false);
-    ui.set_traffic_title(title.into());
-    ui.set_traffic_account(
-        auth_session::current()
-            .map(|s| s.username)
-            .unwrap_or_default()
-            .into(),
-    );
-    ui.set_traffic_total(vpn_account::format_bytes(traffic.total).into());
-    ui.set_traffic_status(SharedString::default());
-    ui.set_traffic_slices(ModelRc::new(VecModel::from(items)));
-}
-
-/// Open traffic bottom sheet (Account + Service menu).
-pub fn open_traffic_sheet(ui: &AppWindow) {
-    bind_traffic_sheet(ui);
-    ui.set_traffic_open(true);
 }
 
 /// Open subscription info sheet with real highlight — parity C# `OpenSubscriptionAlert`.
@@ -244,53 +156,54 @@ pub fn apply_account_ui(ui: &AppWindow) {
 }
 
 pub fn refresh_account_async(ui_weak: Weak<AppWindow>) {
-    thread::spawn(move || {
-        let _ = vpn_account::refresh();
-        let signed_out = !auth_repo::is_signed_in();
-        let _ = slint::invoke_from_event_loop(move || {
-            let Some(ui) = ui_weak.upgrade() else { return };
+    ui_spawn::spawn_bg(
+        ui_weak,
+        || {
+            let _ = vpn_account::refresh();
+            !auth_repo::is_signed_in()
+        },
+        |ui, signed_out| {
             suppress_notify(true);
-            apply_account_ui(&ui);
+            apply_account_ui(ui);
             suppress_notify(false);
             if signed_out {
-                flash_snack(&ui, 0, i18n::t("Signed out"));
+                show_snack(SnackKind::Info, i18n::t("Signed out"));
             }
-        });
-    });
+        },
+    );
 }
 
 pub fn bootstrap_async(ui_weak: Weak<AppWindow>) {
-    thread::spawn(move || {
-        let ok = if auth_session::current().is_some() {
-            auth_repo::refresh_session()
-        } else {
-            false
-        };
-        if ok {
-            let _ = vpn_account::refresh();
-        } else if auth_session::current().is_none() {
-            vpn_account::clear();
-        }
-        let latest = windows_release::fetch_latest_label();
-        let _ = slint::invoke_from_event_loop(move || {
-            let Some(ui) = ui_weak.upgrade() else { return };
+    ui_spawn::spawn_bg(
+        ui_weak,
+        || {
+            let ok = if auth_session::current().is_some() {
+                auth_repo::refresh_session()
+            } else {
+                false
+            };
+            if ok {
+                let _ = vpn_account::refresh();
+            } else if auth_session::current().is_none() {
+                vpn_account::clear();
+            }
+            windows_release::fetch_latest_label()
+        },
+        |ui, latest| {
             suppress_notify(true);
-            apply_account_ui(&ui);
+            apply_account_ui(ui);
             ui.set_latest_version(latest.into());
             suppress_notify(false);
-        });
-    });
+        },
+    );
 }
 
 pub fn check_version_async(ui_weak: Weak<AppWindow>) {
-    thread::spawn(move || {
-        let latest = windows_release::fetch_latest_label();
-        let _ = slint::invoke_from_event_loop(move || {
-            if let Some(ui) = ui_weak.upgrade() {
-                ui.set_latest_version(latest.into());
-            }
-        });
-    });
+    ui_spawn::spawn_bg(
+        ui_weak,
+        windows_release::fetch_latest_label,
+        |ui, latest| ui.set_latest_version(latest.into()),
+    );
 }
 
 pub fn reset_login(ui: &AppWindow) {
@@ -316,7 +229,7 @@ fn finish_signed_in(ui: &AppWindow) {
     suppress_notify(true);
     apply_account_ui(ui);
     suppress_notify(false);
-    flash_snack(ui, 1, i18n::t("Signed in"));
+    show_snack(SnackKind::Success, i18n::t("Signed in"));
     refresh_account_async(ui.as_weak());
 }
 
@@ -329,7 +242,7 @@ pub enum AuthBg {
 
 pub fn run_auth_bg(
     ui_weak: Weak<AppWindow>,
-    work: impl FnOnce() -> Result<AuthBg, AuthError> + Send + 'static,
+    work: impl FnOnce() -> Result<AuthBg, ApiError> + Send + 'static,
 ) {
     if let Some(ui) = ui_weak.upgrade() {
         ui.set_login_busy(true);
@@ -412,6 +325,7 @@ pub fn poll_pending_handoff(ui_weak: Weak<AppWindow>) {
 }
 
 pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
+    SNACKS.with(|slot| *slot.borrow_mut() = Some(snacks.clone()));
     {
         let ui_weak = ui.as_weak();
         ui.on_account_sign_in(move || {
@@ -434,31 +348,7 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         let snacks = snacks.clone();
         ui.on_account_purchase(move || snacks.borrow_mut().show_soon());
     }
-    {
-        let ui_weak = ui.as_weak();
-        ui.on_account_traffic(move || {
-            let Some(ui) = ui_weak.upgrade() else { return };
-            open_traffic_sheet(&ui);
-        });
-    }
-    {
-        let ui_weak = ui.as_weak();
-        ui.on_traffic_dismissed(move || {
-            if let Some(ui) = ui_weak.upgrade() {
-                ui.set_traffic_open(false);
-            }
-        });
-    }
-    {
-        let snacks = snacks.clone();
-        let ui_weak = ui.as_weak();
-        ui.on_traffic_increase(move || {
-            if let Some(ui) = ui_weak.upgrade() {
-                ui.set_traffic_open(false);
-            }
-            snacks.borrow_mut().show_soon();
-        });
-    }
+    traffic_bridge::wire(ui, snacks.clone());
     {
         let snacks = snacks.clone();
         ui.on_account_family(move || snacks.borrow_mut().show_soon());
@@ -504,7 +394,7 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
                     suppress_notify(true);
                     apply_account_ui(&ui);
                     suppress_notify(false);
-                    flash_snack(&ui, 0, i18n::t("Signed out"));
+                    show_snack(SnackKind::Info, i18n::t("Signed out"));
                 });
             });
         });
@@ -662,13 +552,6 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         });
     }
 
-    {
-        let ui_weak = ui.as_weak();
-        ui.on_prefer_beta_toggled(move |v| {
-            windows_release::set_prefer_beta(v);
-            check_version_async(ui_weak.clone());
-        });
-    }
 }
 
 fn set_notify(ui_weak: Weak<AppWindow>, news: Option<bool>, important: Option<bool>) {
@@ -711,7 +594,7 @@ fn set_notify(ui_weak: Weak<AppWindow>, news: Option<bool>, important: Option<bo
                     vpn_account::clear();
                     apply_account_ui(&ui);
                     ui.set_notify_open(false);
-                    flash_snack(&ui, 3, i18n::t("Could not update notifications"));
+                    show_snack(SnackKind::Error, i18n::t("Could not update notifications"));
                 }
                 Err(_) => {
                     let news_v = cur.notify_news;
@@ -721,7 +604,7 @@ fn set_notify(ui_weak: Weak<AppWindow>, news: Option<bool>, important: Option<bo
                     ui.set_notify_news(news_v);
                     ui.set_notify_important(imp_v);
                     suppress_notify(false);
-                    flash_snack(&ui, 3, i18n::t("Could not update notifications"));
+                    show_snack(SnackKind::Error, i18n::t("Could not update notifications"));
                 }
             }
         });

@@ -5,7 +5,7 @@ use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
 
-use crate::auth_api::SessionExchange;
+use super::api::SessionExchange;
 use crate::paths;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -32,7 +32,7 @@ pub fn current() -> Option<AuthSessionData> {
 
 pub fn load() {
     let mut g = gate();
-    *g = match fs::read_to_string(paths::auth_session_path()) {
+    *g = match paths::read_text(&paths::auth_session_path()) {
         Ok(raw) => match serde_json::from_str::<AuthSessionData>(&raw) {
             Ok(data)
                 if !data.user_id.trim().is_empty() && !data.login_at.trim().is_empty() =>
@@ -64,12 +64,8 @@ pub fn save(exchange: &SessionExchange) {
         vpn_subscription: exchange.vpn_subscription.clone(),
         vpn_expires_at: exchange.vpn_expires_at.clone(),
     };
-    let path = paths::auth_session_path();
-    if let Some(parent) = path.parent() {
-        let _ = fs::create_dir_all(parent);
-    }
     if let Ok(raw) = serde_json::to_string(&session) {
-        let _ = fs::write(&path, raw);
+        let _ = paths::write_text(&paths::auth_session_path(), raw);
     }
     *gate() = Some(session);
 }
@@ -79,12 +75,8 @@ pub fn update_vpn_profile(vpn_subscription: Option<String>, vpn_expires_at: Opti
     let Some(cur) = g.as_mut() else { return };
     cur.vpn_subscription = vpn_subscription;
     cur.vpn_expires_at = vpn_expires_at;
-    let path = paths::auth_session_path();
-    if let Some(parent) = path.parent() {
-        let _ = fs::create_dir_all(parent);
-    }
     if let Ok(raw) = serde_json::to_string(cur) {
-        let _ = fs::write(path, raw);
+        let _ = paths::write_text(&paths::auth_session_path(), raw);
     }
 }
 

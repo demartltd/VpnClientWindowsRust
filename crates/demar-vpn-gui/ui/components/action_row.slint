@@ -22,8 +22,8 @@ export component ActionRow inherits Rectangle {
     border-radius: DemarTheme.corner-md;
     border-width: root.outlined ? 1px : 0px;
     border-color: DemarTheme.outline-variant;
-    background: ta.pressed ? (root.filled || root.outlined ? #323C48 : #FFFFFF14)
-        : root.filled ? (root.hoverable && ta.has-hover ? #2E3845 : DemarTheme.surface-high)
+    background: ta.pressed ? (root.filled || root.outlined ? DemarTheme.press-wash : DemarTheme.press-overlay)
+        : root.filled ? (root.hoverable && ta.has-hover ? DemarTheme.hover-wash : DemarTheme.surface-high)
         : root.outlined ? (root.hoverable && ta.has-hover ? DemarTheme.surface-high : transparent)
         : (root.hoverable && ta.has-hover ? DemarTheme.surface-high : transparent);
 
@@ -39,8 +39,8 @@ export component ActionRow inherits Rectangle {
             height: 44px;
             y: (parent.height - self.height) / 2;
             border-radius: DemarTheme.corner-sm;
-            background: root.danger ? #FFB4AB1A
-                : root.filled || root.outlined ? #2A4A6E55 : DemarTheme.surface-high;
+            background: root.danger ? DemarTheme.danger-muted
+                : root.filled || root.outlined ? DemarTheme.primary-chip : DemarTheme.surface-high;
 
             DemarIcon {
                 width: 100%;
@@ -80,7 +80,7 @@ export component ActionRow inherits Rectangle {
                 width: 100%;
                 height: 4px;
                 border-radius: 2px;
-                background: root.danger ? #FFB4AB33 : DemarTheme.primary-muted;
+                background: root.danger ? DemarTheme.danger-bar : DemarTheme.primary-muted;
                 clip: true;
 
                 Rectangle {

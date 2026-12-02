@@ -29,17 +29,14 @@ pub fn ensure_registered(exe: &str) {
 
 pub fn write_pending_uri(uri: &str) {
     let path = paths::oauth_handoff_path();
-    if let Some(parent) = path.parent() {
-        let _ = fs::create_dir_all(parent);
-    }
-    if let Err(e) = fs::write(&path, uri) {
+    if let Err(e) = paths::write_text(&path, uri) {
         app_log::append(&format!("protocol handoff write failed: {e}"));
     }
 }
 
 pub fn consume_pending_uri() -> Option<String> {
     let path = paths::oauth_handoff_path();
-    let raw = fs::read_to_string(&path).ok()?;
+    let raw = paths::read_text(&path).ok()?;
     let _ = fs::remove_file(&path);
     let t = raw.trim();
     if t.is_empty() {
@@ -47,10 +44,6 @@ pub fn consume_pending_uri() -> Option<String> {
     } else {
         Some(t.to_string())
     }
-}
-
-pub fn clear_pending_uri() {
-    let _ = fs::remove_file(paths::oauth_handoff_path());
 }
 
 pub fn find_demar_uri<'a>(args: impl IntoIterator<Item = &'a str>) -> Option<String> {

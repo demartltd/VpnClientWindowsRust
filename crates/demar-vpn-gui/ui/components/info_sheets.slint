@@ -26,7 +26,7 @@ component HRule inherits Rectangle {
     opacity: root.line-opacity;
 }
 
-/// 0=expiry 1=free 2=traffic 3=pay-ok 4=pay-fail
+/// 0=expiry 1=free 3=pay-ok 4=pay-fail (traffic uses TrafficSheetHost)
 export component InfoSheetHost inherits Rectangle {
     in property <int> kind: 0;
     in property <string> highlight: "2 hours";
@@ -166,7 +166,7 @@ export component InfoSheetHost inherits Rectangle {
                         }
                         Row {
                             Text {
-                                text: "Routing";
+                                text: @tr("Routing");
                                 color: DemarTheme.text;
                                 font-size: 14px;
                                 vertical-alignment: center;
@@ -185,17 +185,6 @@ export component InfoSheetHost inherits Rectangle {
                 width: 100%;
                 text: root.free ? @tr("Buy subscription") : @tr("Renew subscription");
                 clicked => { root.action(); }
-            }
-        }
-
-        if root.kind == 2: VerticalLayout {
-            spacing: 16px;
-            Text {
-                text: @tr("Traffic unavailable");
-                color: DemarTheme.text;
-                font-size: 16px;
-                opacity: 0.7;
-                horizontal-alignment: center;
             }
         }
 

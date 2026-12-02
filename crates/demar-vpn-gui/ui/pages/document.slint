@@ -1,6 +1,6 @@
 import { DemarTheme } from "../theme.slint";
-import { DemarIcon } from "../components/demar_icon.slint";
 import { CopyableMd } from "../components/copyable.slint";
+import { OverlayHeader } from "../components/overlay_header.slint";
 
 /// kind: 0 text, 1 table row, 2 rule, 3 h1, 4 h2, 5 h3
 export struct DocBlock {
@@ -25,35 +25,9 @@ export component DocumentPage inherits Rectangle {
     background: transparent;
 
     VerticalLayout {
-        HorizontalLayout {
-            padding-left: 8px;
-            padding-right: 16px;
-            padding-top: 8px;
-            padding-bottom: 8px;
-            height: 48px;
-            spacing: 4px;
-
-            TouchArea {
-                width: 40px;
-                mouse-cursor: pointer;
-                clicked => { root.back-clicked(); }
-                DemarIcon {
-                    width: 100%;
-                    height: 100%;
-                    name: DemarTheme.icon-back;
-                    size: 22px;
-                    fill: DemarTheme.text;
-                }
-            }
-            Text {
-                text: root.title;
-                color: DemarTheme.text;
-                font-size: 18px;
-                font-weight: 600;
-                vertical-alignment: center;
-                horizontal-stretch: 1;
-                overflow: elide;
-            }
+        OverlayHeader {
+            title: root.title;
+            back-clicked => { root.back-clicked(); }
         }
 
         if root.state == 0: Rectangle {

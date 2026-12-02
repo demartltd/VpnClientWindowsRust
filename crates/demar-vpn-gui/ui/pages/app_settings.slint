@@ -1,9 +1,10 @@
 import { DemarTheme } from "../theme.slint";
-import { DemarIcon } from "../components/demar_icon.slint";
 import { DemarButton } from "../components/demar_button.slint";
 import { ActionRow } from "../components/action_row.slint";
-import { DemarToggle } from "../components/demar_toggle.slint";
 import { CopyablePlain } from "../components/copyable.slint";
+import { OverlayHeader } from "../components/overlay_header.slint";
+import { DemarCard } from "../components/demar_card.slint";
+import { SettingsToggleRow } from "../components/settings_toggle_row.slint";
 
 /// Overlay: language / TUN / startup / beta stubs + Journal (parity AppSettingsPage).
 export component AppSettingsPage inherits Rectangle {
@@ -12,6 +13,7 @@ export component AppSettingsPage inherits Rectangle {
     in property <string> journal-text;
     in property <string> language-display;
     in-out property <bool> prefer-beta: false;
+    in-out property <bool> startup-enabled: false;
     callback back-clicked;
     callback language-clicked;
     callback journal-expand;
@@ -19,39 +21,15 @@ export component AppSettingsPage inherits Rectangle {
     callback journal-share;
     callback row-soon;
     callback prefer-beta-toggled(bool);
+    callback startup-toggled(bool);
     callback copy-fallback(string);
 
     background: transparent;
 
     VerticalLayout {
-        HorizontalLayout {
-            padding-left: 8px;
-            padding-right: 16px;
-            padding-top: 8px;
-            padding-bottom: 8px;
-            height: 48px;
-            spacing: 4px;
-
-            TouchArea {
-                width: 40px;
-                mouse-cursor: pointer;
-                clicked => { root.back-clicked(); }
-                DemarIcon {
-                    width: 100%;
-                    height: 100%;
-                    name: DemarTheme.icon-back;
-                    size: 22px;
-                    fill: DemarTheme.text;
-                }
-            }
-            Text {
-                text: @tr("App settings");
-                color: DemarTheme.text;
-                font-size: 18px;
-                font-weight: 600;
-                vertical-alignment: center;
-                horizontal-stretch: 1;
-            }
+        OverlayHeader {
+            title: @tr("App settings");
+            back-clicked => { root.back-clicked(); }
         }
 
         Flickable {
@@ -80,78 +58,26 @@ export component AppSettingsPage inherits Rectangle {
                     filled: true;
                     hoverable: false;
                     leading: DemarTheme.icon-shield;
-                    title: "Routing";
+                    title: @tr("Routing");
                     subtitle: @tr("Apps and sites excluded from the VPN tunnel");
                     clicked => { root.row-soon(); }
                 }
 
-                Rectangle {
-                    border-radius: DemarTheme.corner-md;
-                    background: DemarTheme.surface-high;
-                    VerticalLayout {
-                        padding: 16px;
-                        HorizontalLayout {
-                            spacing: 12px;
-                            VerticalLayout {
-                                horizontal-stretch: 1;
-                                spacing: 4px;
-                                Text {
-                                    text: @tr("Launch at Windows sign-in");
-                                    color: DemarTheme.text;
-                                    font-size: 15px;
-                                    font-weight: 600;
-                                    wrap: word-wrap;
-                                }
-                                Text {
-                                    text: @tr("Open Demar VPN automatically after you sign in to Windows");
-                                    color: DemarTheme.text;
-                                    font-size: 12px;
-                                    opacity: 0.7;
-                                    wrap: word-wrap;
-                                }
-                            }
-                            DemarToggle { }
-                        }
-                    }
+                SettingsToggleRow {
+                    title: @tr("Launch at Windows sign-in");
+                    subtitle: @tr("Open Demar VPN automatically after you sign in to Windows");
+                    checked <=> root.startup-enabled;
+                    toggled(v) => { root.startup-toggled(v); }
                 }
 
-                Rectangle {
-                    border-radius: DemarTheme.corner-md;
-                    background: DemarTheme.surface-high;
-                    VerticalLayout {
-                        padding: 16px;
-                        HorizontalLayout {
-                            spacing: 12px;
-                            VerticalLayout {
-                                horizontal-stretch: 1;
-                                spacing: 4px;
-                                Text {
-                                    text: @tr("Install beta versions");
-                                    color: DemarTheme.text;
-                                    font-size: 15px;
-                                    font-weight: 600;
-                                    wrap: word-wrap;
-                                }
-                                Text {
-                                    text: @tr("Get pre-release updates when available");
-                                    color: DemarTheme.text;
-                                    font-size: 12px;
-                                    opacity: 0.7;
-                                    wrap: word-wrap;
-                                }
-                            }
-                            DemarToggle {
-                                checked <=> root.prefer-beta;
-                                toggled(v) => { root.prefer-beta-toggled(v); }
-                            }
-                        }
-                    }
+                SettingsToggleRow {
+                    title: @tr("Install beta versions");
+                    subtitle: @tr("Get pre-release updates when available");
+                    checked <=> root.prefer-beta;
+                    toggled(v) => { root.prefer-beta-toggled(v); }
                 }
 
-                Rectangle {
-                    border-radius: DemarTheme.corner-md;
-                    background: DemarTheme.surface-high;
-
+                DemarCard {
                     VerticalLayout {
                         padding: 16px;
                         spacing: 10px;
@@ -195,7 +121,7 @@ export component AppSettingsPage inherits Rectangle {
 
                         if root.journal-expanded: Rectangle {
                             height: 260px;
-                            border-radius: 8px;
+                            border-radius: DemarTheme.corner-xs;
                             border-width: 1px;
                             border-color: DemarTheme.outline-variant;
                             background: DemarTheme.surface;

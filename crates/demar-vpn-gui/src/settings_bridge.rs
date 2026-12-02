@@ -1,0 +1,256 @@
+//! App settings, language, service menu, window chrome stubs.
+
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+
+use slint::{ComponentHandle, Image, ModelRc, SharedString, VecModel};
+
+use crate::auth_bridge;
+use crate::snackbar::{self, Snackbar};
+use crate::traffic_bridge;
+use crate::ui_spawn;
+use crate::win32;
+use crate::{AppWindow, DeviceKv, LangItem};
+
+fn device_model(rows: Vec<(String, String)>) -> ModelRc<DeviceKv> {
+    let items: Vec<DeviceKv> = rows
+        .into_iter()
+        .map(|(key, value)| DeviceKv {
+            key: key.into(),
+            value: value.into(),
+        })
+        .collect();
+    ModelRc::new(VecModel::from(items))
+}
+
+fn flag_image(code: &str) -> Image {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("ui/flags")
+        .join(format!("{code}.png"));
+    Image::load_from_path(&path).unwrap_or_default()
+}
+
+fn language_model(selected: &str) -> ModelRc<LangItem> {
+    let items: Vec<LangItem> = demar_vpn_core::locale::languages()
+        .into_iter()
+        .map(|(tag, name, flag_code)| LangItem {
+            selected: tag.eq_ignore_ascii_case(selected),
+            tag: tag.into(),
+            name: name.into(),
+            flag: flag_image(&flag_code),
+        })
+        .collect();
+    ModelRc::new(VecModel::from(items))
+}
+
+pub fn apply_locale_ui(ui: &AppWindow) {
+    let lang = demar_vpn_core::locale::slint_lang();
+    match slint::select_bundled_translation(&lang) {
+        Ok(()) => demar_vpn_core::app_log::append(&format!(
+            "[i18n] bundled lang={}",
+            if lang.is_empty() { "en" } else { &lang }
+        )),
+        Err(e) => demar_vpn_core::app_log::append(&format!(
+            "[i18n] select_bundled_translation({lang:?}) failed: {e:?}"
+        )),
+    }
+    ui.set_language_display(demar_vpn_core::locale::display_name().into());
+    ui.set_language_items(language_model(&demar_vpn_core::locale::tag()));
+    if !ui.get_vpn_connected() {
+        ui.set_vpn_status(demar_vpn_core::i18n::t("Disconnected").into());
+    }
+    ui.set_server_title(demar_vpn_core::i18n::t("Not selected").into());
+}
+
+fn load_device_async(ui_weak: slint::Weak<AppWindow>) {
+    if let Some(ui) = ui_weak.upgrade() {
+        ui.set_device_busy(true);
+        ui.set_device_rows(ModelRc::new(VecModel::<DeviceKv>::default()));
+    }
+    ui_spawn::spawn_bg(
+        ui_weak,
+        || demar_vpn_core::device::load(false),
+        |ui, rows| {
+            ui.set_device_rows(device_model(rows));
+            ui.set_device_busy(false);
+        },
+    );
+}
+
+pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
+    {
+        let snacks = snacks.clone();
+        ui.on_menu_soon(move || snacks.borrow_mut().show_soon());
+    }
+    {
+        ui.on_social_clicked(move |i| {
+            let idx = i as usize;
+            if let Some(link) = demar_vpn_core::social::ALL.get(idx) {
+                win32::open_url(link.url);
+            }
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_app_settings_clicked(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_app_settings_open(true);
+                ui.set_journal_count(demar_vpn_core::app_log::snapshot().len() as i32);
+            }
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_app_settings_back(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_language_open(false);
+                ui.set_app_settings_open(false);
+                ui.set_journal_expanded(false);
+                ui.set_journal_text(SharedString::default());
+            }
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_language_clicked(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_language_items(language_model(&demar_vpn_core::locale::tag()));
+                ui.set_language_open(true);
+            }
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_language_dismissed(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_language_open(false);
+            }
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_language_picked(move |tag| {
+            let tag = tag.as_str();
+            if !demar_vpn_core::locale::set(tag) {
+                if let Some(ui) = ui_weak.upgrade() {
+                    ui.set_language_open(false);
+                }
+                return;
+            }
+            if let Some(ui) = ui_weak.upgrade() {
+                apply_locale_ui(&ui);
+                ui.set_language_open(false);
+            }
+        });
+    }
+
+    let tap_count = Cell::new(0u8);
+    let tap_window = Cell::new(Instant::now());
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_version_tapped(move || {
+            let now = Instant::now();
+            if now.duration_since(tap_window.get()) > Duration::from_secs(2) {
+                tap_count.set(0);
+            }
+            tap_window.set(now);
+            let n = tap_count.get() + 1;
+            tap_count.set(n);
+            if n >= 3 {
+                tap_count.set(0);
+                if let Some(ui) = ui_weak.upgrade() {
+                    ui.set_language_open(false);
+                    ui.set_app_settings_open(false);
+                    ui.set_service_menu_open(true);
+                    demar_vpn_core::app_log::append("[ui] service menu open");
+                    load_device_async(ui.as_weak());
+                    auth_bridge::check_version_async(ui.as_weak());
+                }
+            }
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_service_menu_back(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_sheet_kind(-1);
+                ui.set_service_menu_open(false);
+            }
+        });
+    }
+    {
+        let snacks = snacks.clone();
+        ui.on_service_refresh_egress(move || snacks.borrow_mut().show_soon());
+    }
+    {
+        let snacks = snacks.clone();
+        ui.on_service_snack_demo(move |k| {
+            let kind = match k {
+                1 => snackbar::Kind::Success,
+                2 => snackbar::Kind::Warning,
+                3 => snackbar::Kind::Error,
+                _ => snackbar::Kind::Info,
+            };
+            snacks
+                .borrow_mut()
+                .show(kind, format!("Demo: {}", kind.label()));
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_service_info_sheet(move |i| {
+            if let Some(ui) = ui_weak.upgrade() {
+                match i {
+                    2 => traffic_bridge::open_traffic_sheet(&ui),
+                    0 | 1 => auth_bridge::open_subscription_alert(&ui, i),
+                    _ => ui.set_sheet_kind(i),
+                }
+            }
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_sheet_dismissed(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_sheet_kind(-1);
+            }
+        });
+    }
+    {
+        let snacks = snacks.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_sheet_action(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_sheet_kind(-1);
+            }
+            snacks.borrow_mut().show_soon();
+        });
+    }
+    {
+        let snacks = snacks.clone();
+        ui.on_service_restart_core(move || {
+            demar_vpn_core::app_log::append("[ui] restart sing-box (stub)");
+            snacks.borrow_mut().show_soon();
+        });
+    }
+    ui.on_service_crash(move || {
+        demar_vpn_core::app_log::append_crash("service menu crash");
+        panic!("service menu crash");
+    });
+
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_prefer_beta_toggled(move |v| {
+            demar_vpn_core::windows_release::set_prefer_beta(v);
+            auth_bridge::check_version_async(ui_weak.clone());
+        });
+    }
+    {
+        let snacks = snacks.clone();
+        ui.on_startup_toggled(move |_| {
+            snacks.borrow_mut().show_soon();
+        });
+    }
+}
