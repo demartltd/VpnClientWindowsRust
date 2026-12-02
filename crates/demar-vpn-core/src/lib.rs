@@ -14,6 +14,7 @@ pub mod locale;
 pub mod paths;
 pub mod protocol;
 pub mod social;
+pub mod subscription_alert;
 pub mod version;
 pub mod vpn_account;
 pub mod windows_release;

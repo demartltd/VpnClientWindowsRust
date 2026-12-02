@@ -10,7 +10,9 @@ use std::time::Duration;
 use demar_vpn_core::auth_api::EmailConfirmResult;
 use demar_vpn_core::http::AuthError;
 use demar_vpn_core::protocol::AuthHandoff;
-use demar_vpn_core::{auth_repo, auth_session, i18n, protocol, vpn_account, windows_release};
+use demar_vpn_core::{
+    auth_repo, auth_session, i18n, protocol, subscription_alert, vpn_account, windows_release,
+};
 use slint::{ComponentHandle, ModelRc, SharedString, Timer, TimerMode, VecModel, Weak};
 
 use crate::snackbar::Snackbar;
@@ -137,6 +139,30 @@ pub fn open_traffic_sheet(ui: &AppWindow) {
     ui.set_traffic_open(true);
 }
 
+/// Open subscription info sheet with real highlight — parity C# `OpenSubscriptionAlert`.
+pub fn open_subscription_alert(ui: &AppWindow, kind: i32) {
+    if auth_session::current().is_none() {
+        open_login(ui);
+        return;
+    }
+    ui.set_traffic_open(false);
+    ui.set_sheet_highlight(subscription_alert::highlight(kind as u8).into());
+    ui.set_sheet_kind(kind);
+}
+
+/// Cached account/traffic only — parity C# `EvaluateSubscriptionAlerts`.
+pub fn evaluate_subscription_alerts(ui: &AppWindow) {
+    if auth_session::current().is_none() {
+        return;
+    }
+    if ui.get_sheet_kind() >= 0 || ui.get_traffic_open() || ui.get_login_open() {
+        return;
+    }
+    if let Some(kind) = subscription_alert::evaluate() {
+        open_subscription_alert(ui, kind as i32);
+    }
+}
+
 pub fn apply_account_ui(ui: &AppWindow) {
     let session = auth_session::current();
     ui.set_signed_in(session.is_some());
@@ -214,6 +240,7 @@ pub fn apply_account_ui(ui: &AppWindow) {
         ui.set_account_traffic_danger(false);
         ui.set_account_busy(false);
     }
+    evaluate_subscription_alerts(ui);
 }
 
 pub fn refresh_account_async(ui_weak: Weak<AppWindow>) {

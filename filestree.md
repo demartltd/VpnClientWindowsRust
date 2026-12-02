@@ -23,6 +23,7 @@ demar_vpn_windows_rust/
 │   │       ├── auth_session.rs    # demar_auth_session.json (PascalCase, C# parity)
 │   │       ├── auth_repo.rs       # send/confirm/exchange/check/logout orchestration
 │   │       ├── vpn_account.rs     # /vpn/account|traffic|notify + AccountStore
+│   │       ├── subscription_alert.rs # upsell highlight + cooldown (parity C#)
 │   │       ├── windows_release.rs # GET /windows/version + prefer_beta
 │   │       ├── protocol.rs        # demarvpn:// registry + oauth handoff parse
 │   │       ├── app_log.rs         # 512-line journal (parity C# AppLog)

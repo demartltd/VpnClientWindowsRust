@@ -89,14 +89,6 @@ fn apply_locale_ui(ui: &AppWindow) {
     ui.set_server_title(demar_vpn_core::i18n::t("Not selected").into());
 }
 
-fn open_info_sheet(ui: &AppWindow, kind: i32) {
-    let highlight = match kind {
-        1 => "500 MB",
-        _ => "2 hours",
-    };
-    ui.set_sheet_highlight(highlight.into());
-    ui.set_sheet_kind(kind);
-}
 
 fn load_device_async(ui_weak: slint::Weak<AppWindow>) {
     if let Some(ui) = ui_weak.upgrade() {
@@ -570,10 +562,10 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_service_info_sheet(move |i| {
             if let Some(ui) = ui_weak.upgrade() {
                 // Service menu "Traffic" → real traffic sheet (parity C#).
-                if i == 2 {
-                    auth_bridge::open_traffic_sheet(&ui);
-                } else {
-                    open_info_sheet(&ui, i);
+                match i {
+                    2 => auth_bridge::open_traffic_sheet(&ui),
+                    0 | 1 => auth_bridge::open_subscription_alert(&ui, i),
+                    _ => ui.set_sheet_kind(i),
                 }
             }
         });
