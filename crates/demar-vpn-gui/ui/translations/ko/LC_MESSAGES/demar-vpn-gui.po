@@ -1,0 +1,593 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ko\n"
+
+msgid "Connected"
+msgstr "연결됨"
+
+msgid "Not selected"
+msgstr "선택되지 않음"
+
+msgid "Account"
+msgstr "계정"
+
+msgid "Sign in to manage subscription and profile"
+msgstr "구독 및 프로필을 관리하려면 로그인하세요"
+
+msgid "ID copied"
+msgstr "ID 복사됨"
+
+msgid "Plan"
+msgstr "플랜"
+
+msgid "Expires"
+msgstr "만료"
+
+msgid "today"
+msgstr "오늘"
+
+msgid "Buy subscription"
+msgstr "구독 구매"
+
+msgid "Renew subscription"
+msgstr "구독 갱신"
+
+msgid "Notifications"
+msgstr "알림"
+
+msgid "Notification settings"
+msgstr "알림 설정"
+
+msgid "Could not update notifications"
+msgstr "알림을 업데이트할 수 없습니다"
+
+msgid "Traffic this month"
+msgstr "이번 달 트래픽"
+
+msgid "Traffic remaining: {0}"
+msgstr "남은 트래픽: {0}"
+
+msgid "Other"
+msgstr "기타"
+
+msgid "Traffic unavailable"
+msgstr "트래픽을 사용할 수 없음"
+
+msgid "Increase limits"
+msgstr "한도 늘리기"
+
+msgid "Add loved ones to family"
+msgstr "가족을 패밀리에 추가"
+
+msgid "Your subscription can be used by four people"
+msgstr "구독은 네 명이 사용할 수 있습니다"
+
+msgid "1 free spot"
+msgstr "빈자리 1개"
+
+msgid "Change"
+msgstr "변경"
+
+msgid "Sign in"
+msgstr "로그인"
+
+msgid "Sign out"
+msgstr "로그아웃"
+
+msgid "End session on this device"
+msgstr "이 기기에서 세션 종료"
+
+msgid "Sign out?"
+msgstr "로그아웃할까요?"
+
+msgid "End the session on this device."
+msgstr "이 기기에서 세션을 종료합니다."
+
+msgid "Cancel"
+msgstr "취소"
+
+msgid "Loading…"
+msgstr "로딩…"
+
+msgid "Connection and app settings"
+msgstr "연결 및 앱 설정"
+
+msgid "App settings"
+msgstr "앱 설정"
+
+msgid "Connection, diagnostics journal, and feature status"
+msgstr "연결, 진단 저널 및 기능 상태"
+
+msgid "Support"
+msgstr "지원"
+
+msgid "Ask a question or get help with the app"
+msgstr "질문하거나 앱 도움 받기"
+
+msgid "Language"
+msgstr "언어"
+
+msgid "Create ticket"
+msgstr "티켓 만들기"
+
+msgid "No tickets yet"
+msgstr "티켓이 아직 없음"
+
+msgid "No messages"
+msgstr "메시지 없음"
+
+msgid "Open"
+msgstr "열림"
+
+msgid "Closed"
+msgstr "닫힘"
+
+msgid "Choose a topic"
+msgstr "주제 선택"
+
+msgid "Select a topic for your request"
+msgstr "요청 주제를 선택하세요"
+
+msgid "No topics available"
+msgstr "사용 가능한 주제 없음"
+
+msgid "Message"
+msgstr "메시지"
+
+msgid "Send"
+msgstr "보내기"
+
+msgid "Attach"
+msgstr "첨부"
+
+msgid "You can attach up to 10 photos"
+msgstr "사진은 최대 10장까지 첨부할 수 있습니다"
+
+msgid "Ticket #{0}"
+msgstr "티켓 #{0}"
+
+msgid "Open ticket"
+msgstr "열린 티켓"
+
+msgid "You already have an open ticket. Create a new one?"
+msgstr "이미 열린 티켓이 있습니다. 새로 만들까요?"
+
+msgid "Create new"
+msgstr "새로 만들기"
+
+msgid "This ticket was opened in another source. Reply there or create a new ticket."
+msgstr "이 티켓은 다른 출처에서 열렸습니다. 거기에서 답장하거나 새 티켓을 만드세요."
+
+msgid "This ticket is closed"
+msgstr "이 티켓은 닫혀 있습니다"
+
+msgid "Edit"
+msgstr "편집"
+
+msgid "Copy"
+msgstr "복사"
+
+msgid "Delete"
+msgstr "삭제"
+
+msgid "Save"
+msgstr "저장"
+
+msgid "Editing"
+msgstr "편집 중"
+
+msgid "Message deleted"
+msgstr "메시지 삭제됨"
+
+msgid "Attachment"
+msgstr "첨부파일"
+
+msgid "File must not exceed 25 MB"
+msgstr "파일은 25 MB를 초과할 수 없습니다"
+
+msgid "Could not open file picker"
+msgstr "파일 선택기를 열 수 없습니다"
+
+msgid "Could not reach api. Try again"
+msgstr "api에 연결할 수 없습니다. 다시 시도하세요"
+
+msgid "Copied"
+msgstr "복사됨"
+
+msgid "Invite friends with a link"
+msgstr "링크로 친구 초대"
+
+msgid "Get free premium"
+msgstr "무료 프리미엄 받기"
+
+msgid "Promo code"
+msgstr "프로모 코드"
+
+msgid "Activate a subscription promo code"
+msgstr "구독 프로모 코드 활성화"
+
+msgid "Enter promo code"
+msgstr "프로모 코드 입력"
+
+msgid "Activate"
+msgstr "활성화"
+
+msgid "Promo code activated! Subscription has been applied."
+msgstr "프로모 코드가 활성화되었습니다! 구독이 적용되었습니다."
+
+msgid "Promo code applied."
+msgstr "프로모 코드가 적용되었습니다."
+
+msgid "Promo code not found."
+msgstr "프로모 코드를 찾을 수 없습니다."
+
+msgid "This promo code has already been used."
+msgstr "이 프로모 코드는 이미 사용되었습니다."
+
+msgid "You cannot activate this promo code."
+msgstr "이 프로모 코드를 활성화할 수 없습니다."
+
+msgid "This promo code has expired."
+msgstr "이 프로모 코드는 만료되었습니다."
+
+msgid "Subscription"
+msgstr "구독"
+
+msgid "Pay"
+msgstr "결제"
+
+msgid "Payment successful. Refresh the server list."
+msgstr "결제가 완료되었습니다. 서버 목록을 새로고침하세요."
+
+msgid "Payment failed"
+msgstr "결제 실패"
+
+msgid "Couldn’t load plans"
+msgstr "플랜을 불러올 수 없음"
+
+msgid "Please try again in 3 seconds"
+msgstr "3초 후에 다시 시도하세요"
+
+msgid "Apply"
+msgstr "적용"
+
+msgid "Week"
+msgstr "주"
+
+msgid "Month"
+msgstr "월"
+
+msgid "3 months"
+msgstr "3개월"
+
+msgid "Year"
+msgstr "년"
+
+msgid "per week"
+msgstr "주당"
+
+msgid "per month"
+msgstr "월당"
+
+msgid "per 3 months"
+msgstr "3개월당"
+
+msgid "per year"
+msgstr "연당"
+
+msgid "Compare"
+msgstr "비교"
+
+msgid "Compare plans"
+msgstr "플랜 비교"
+
+msgid "Speed"
+msgstr "속도"
+
+msgid "Traffic"
+msgstr "트래픽"
+
+msgid "Family invites*"
+msgstr "패밀리 초대*"
+
+msgid "Block ads via DNS"
+msgstr "DNS로 광고 차단"
+
+msgid "*Not available yet."
+msgstr "*아직 제공되지 않습니다."
+
+msgid "Popular"
+msgstr "인기"
+
+msgid "For everyday use"
+msgstr "일상 사용에 적합"
+
+msgid "Maximum capabilities"
+msgstr "최대 기능"
+
+msgid "Premium servers"
+msgstr "프리미엄 서버"
+
+msgid "500 GB traffic"
+msgstr "500 GB 트래픽"
+
+msgid "Dedicated servers"
+msgstr "전용 서버"
+
+msgid "3000 GB traffic"
+msgstr "3000 GB 트래픽"
+
+msgid "Documents"
+msgstr "문서"
+
+msgid "Terms of use and privacy"
+msgstr "이용 약관 및 개인정보"
+
+msgid "Terms of use"
+msgstr "이용 약관"
+
+msgid "Rules for using the service"
+msgstr "서비스 이용 규칙"
+
+msgid "Privacy"
+msgstr "개인정보"
+
+msgid "How data is handled"
+msgstr "데이터 처리 방식"
+
+msgid "Apps and sites excluded from the VPN tunnel"
+msgstr "VPN 터널에서 제외된 앱 및 사이트"
+
+msgid "Exclude selected apps and groups from the VPN"
+msgstr "선택한 앱과 그룹을 VPN에서 제외"
+
+msgid "Custom apps"
+msgstr "사용자 지정 앱"
+
+msgid "Custom sites"
+msgstr "사용자 지정 사이트"
+
+msgid "Paste links separated by commas"
+msgstr "쉼표로 구분해 링크를 붙여넣으세요"
+
+msgid "Available with Plus or VIP"
+msgstr "Plus 또는 VIP에서 사용 가능"
+
+msgid "Add app"
+msgstr "앱 추가"
+
+msgid "Add a .exe to the exclusion list"
+msgstr "제외 목록에 .exe 추가"
+
+msgid "Browse…"
+msgstr "찾아보기…"
+
+msgid ".exe name"
+msgstr ".exe 이름"
+
+msgid "Name must end with .exe"
+msgstr "이름은 .exe로 끝나야 합니다"
+
+msgid "Could not open File Explorer"
+msgstr "파일 탐색기를 열 수 없습니다"
+
+msgid "App Groups"
+msgstr "앱 그룹"
+
+msgid "Site Groups"
+msgstr "사이트 그룹"
+
+msgid "Launch at Windows sign-in"
+msgstr "Windows 로그인 시 실행"
+
+msgid "Open Demar VPN automatically after you sign in to Windows"
+msgstr "Windows에 로그인한 후 Demar VPN 자동 실행"
+
+msgid "Install beta versions"
+msgstr "베타 버전 설치"
+
+msgid "Get pre-release updates when available"
+msgstr "사전 출시 업데이트가 있으면 받기"
+
+msgid "Leaving the beta channel"
+msgstr "베타 채널 종료"
+
+msgid "If a beta newer than stable is installed, the app stays on the current version until a newer stable release is available — it will install automatically."
+msgstr "안정 버전보다 새 베타가 설치되어 있으면 더 새 안정 버전이 나올 때까지 현재 버전을 유지하며, 나오면 자동 설치됩니다."
+
+msgid "Got it"
+msgstr "확인"
+
+msgid "Journal"
+msgstr "저널"
+
+msgid "App and VPN core messages"
+msgstr "앱 및 VPN 코어 메시지"
+
+msgid "Empty so far"
+msgstr "아직 비어 있음"
+
+msgid "Show journal"
+msgstr "저널 표시"
+
+msgid "Clear"
+msgstr "지우기"
+
+msgid "Share"
+msgstr "공유"
+
+msgid "Journal cleared."
+msgstr "저널이 지워졌습니다."
+
+msgid "Journal is empty — nothing to share."
+msgstr "저널이 비어 있어 공유할 내용이 없습니다."
+
+msgid "Journal copied to clipboard."
+msgstr "저널이 클립보드에 복사되었습니다."
+
+msgid "Could not share journal: {0}"
+msgstr "저널을 공유할 수 없습니다: {0}"
+
+msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
+msgstr "Demar VPN — Hysteria2 / sing-box 클라이언트.\n\n자세한 내용은 프로젝트 저장소를 확인하세요."
+
+msgid "Text copied to clipboard"
+msgstr "텍스트가 클립보드에 복사되었습니다"
+
+msgid "Sign in / Register"
+msgstr "로그인 / 등록"
+
+msgid "Continue"
+msgstr "계속"
+
+msgid "Sent to"
+msgstr "전송됨"
+
+msgid "Resend code"
+msgstr "코드 다시 보내기"
+
+msgid "Authenticator code"
+msgstr "인증기 코드"
+
+msgid "Invalid email"
+msgstr "잘못된 이메일"
+
+msgid "Could not sign in. Try again"
+msgstr "로그인할 수 없습니다. 다시 시도하세요"
+
+msgid "No connection to the server. Check the internet and try again"
+msgstr "서버에 연결할 수 없습니다. 인터넷을 확인하고 다시 시도하세요"
+
+msgid "Could not load the document. Check the internet and try again"
+msgstr "문서를 불러올 수 없습니다. 인터넷을 확인하고 다시 시도하세요"
+
+msgid "Account not found"
+msgstr "계정을 찾을 수 없음"
+
+msgid "Create a new account for {0}?"
+msgstr "{0}에 대한 새 계정을 만들까요?"
+
+msgid "Create account"
+msgstr "계정 만들기"
+
+msgid "Fix email"
+msgstr "이메일 수정"
+
+msgid "Signed in"
+msgstr "로그인됨"
+
+msgid "No servers available for your subscription"
+msgstr "구독에 사용 가능한 서버가 없습니다"
+
+msgid "Retry"
+msgstr "다시 시도"
+
+msgid "Servers updated"
+msgstr "서버가 업데이트됨"
+
+msgid "Could not refresh servers"
+msgstr "서버를 새로고침할 수 없습니다"
+
+msgid "Servers"
+msgstr "서버"
+
+msgid "Load"
+msgstr "부하"
+
+msgid "Direct"
+msgstr "다이렉트"
+
+msgid "Premium"
+msgstr "Premium"
+
+msgid "Coming soon"
+msgstr "곧 제공"
+
+msgid "Server {0}"
+msgstr "서버 {0}"
+
+msgid "Could not connect"
+msgstr "연결할 수 없습니다"
+
+msgid "Connection lost"
+msgstr "연결이 끊어졌습니다"
+
+msgid "Server unavailable"
+msgstr "서버를 사용할 수 없습니다"
+
+msgid "Connection cancelled (UAC)"
+msgstr "연결이 취소됨 (UAC)"
+
+msgid "No permission for TUN. Confirm the UAC prompt when connecting."
+msgstr "TUN 권한이 없습니다. 연결 시 UAC 프롬프트를 확인하세요."
+
+msgid "Update available"
+msgstr "업데이트 가능"
+
+msgid "Installed version {0}. Available {1}."
+msgstr "설치된 버전 {0}. 사용 가능 {1}."
+
+msgid "Update now"
+msgstr "지금 업데이트"
+
+msgid "On next launch"
+msgstr "다음 실행 시"
+
+msgid "Could not download the update"
+msgstr "업데이트를 다운로드할 수 없습니다"
+
+msgid "Update file is corrupt (SHA-256). Try again."
+msgstr "업데이트 파일이 손상되었습니다 (SHA-256). 다시 시도하세요."
+
+msgid "Downloading"
+msgstr "다운로드 중"
+
+msgid "{0} day"
+msgstr "{0}일"
+
+msgid "{0} days_few"
+msgstr "{0}일"
+
+msgid "{0} days"
+msgstr "{0}일"
+
+msgid "Subscription is expiring!"
+msgstr "구독이 만료됩니다!"
+
+msgid "You will lose internet in"
+msgstr "인터넷을 사용할 수 없게 되기까지"
+
+msgid "Buy a subscription"
+msgstr "구독을 구매하세요"
+
+msgid "Free version expires in"
+msgstr "무료 버전 만료까지"
+
+msgid "Secure internet"
+msgstr "안전한 인터넷"
+
+msgid "Now"
+msgstr "지금"
+
+msgid "After"
+msgstr "이후"
+
+msgid "{0} hour"
+msgstr "{0}시간"
+
+msgid "{0} hours_few"
+msgstr "{0}시간"
+
+msgid "{0} hours"
+msgstr "{0}시간"
+
+msgid "{0} minute"
+msgstr "{0}분"
+
+msgid "{0} minutes_few"
+msgstr "{0}분"
+
+msgid "{0} minutes"
+msgstr "{0}분"
+

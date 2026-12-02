@@ -1,0 +1,593 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: uz\n"
+
+msgid "Connected"
+msgstr "Ulangan"
+
+msgid "Not selected"
+msgstr "Tanlanmagan"
+
+msgid "Account"
+msgstr "Hisob"
+
+msgid "Sign in to manage subscription and profile"
+msgstr "Obuna va profilni boshqarish uchun kiring"
+
+msgid "ID copied"
+msgstr "ID nusxalandi"
+
+msgid "Plan"
+msgstr "Tarif"
+
+msgid "Expires"
+msgstr "Tugash"
+
+msgid "today"
+msgstr "bugun"
+
+msgid "Buy subscription"
+msgstr "Obuna sotib olish"
+
+msgid "Renew subscription"
+msgstr "Obunani uzaytirish"
+
+msgid "Notifications"
+msgstr "Bildirishnomalar"
+
+msgid "Notification settings"
+msgstr "Bildirishnoma sozlamalari"
+
+msgid "Could not update notifications"
+msgstr "Bildirishnomalarni yangilab bo‘lmadi"
+
+msgid "Traffic this month"
+msgstr "Shu oydagi trafik"
+
+msgid "Traffic remaining: {0}"
+msgstr "Qolgan trafik: {0}"
+
+msgid "Other"
+msgstr "Boshqa"
+
+msgid "Traffic unavailable"
+msgstr "Trafik mavjud emas"
+
+msgid "Increase limits"
+msgstr "Limitlarni oshirish"
+
+msgid "Add loved ones to family"
+msgstr "Yaqinlarni oilaviy obunaga qo‘shing"
+
+msgid "Your subscription can be used by four people"
+msgstr "Obunangizdan to‘rt kishi foydalanishi mumkin"
+
+msgid "1 free spot"
+msgstr "1 bo‘sh joy bor"
+
+msgid "Change"
+msgstr "O‘zgartirish"
+
+msgid "Sign in"
+msgstr "Kirish"
+
+msgid "Sign out"
+msgstr "Chiqish"
+
+msgid "End session on this device"
+msgstr "Bu qurilmadagi sessiyani tugatish"
+
+msgid "Sign out?"
+msgstr "Chiqilsinmi?"
+
+msgid "End the session on this device."
+msgstr "Bu qurilmadagi sessiyani tugating."
+
+msgid "Cancel"
+msgstr "Bekor qilish"
+
+msgid "Loading…"
+msgstr "Yuklanmoqda…"
+
+msgid "Connection and app settings"
+msgstr "Ulanish va ilova sozlamalari"
+
+msgid "App settings"
+msgstr "Ilova sozlamalari"
+
+msgid "Connection, diagnostics journal, and feature status"
+msgstr "Ulanish, diagnostika jurnali va funksiya holati"
+
+msgid "Support"
+msgstr "Yordam"
+
+msgid "Ask a question or get help with the app"
+msgstr "Savol bering yoki ilova bo‘yicha yordam oling"
+
+msgid "Language"
+msgstr "Til"
+
+msgid "Create ticket"
+msgstr "Ticket yaratish"
+
+msgid "No tickets yet"
+msgstr "Hali ticketlar yo‘q"
+
+msgid "No messages"
+msgstr "Xabarlar yo‘q"
+
+msgid "Open"
+msgstr "Ochiq"
+
+msgid "Closed"
+msgstr "Yopiq"
+
+msgid "Choose a topic"
+msgstr "Mavzu tanlang"
+
+msgid "Select a topic for your request"
+msgstr "Murojaatingiz mavzusini tanlang"
+
+msgid "No topics available"
+msgstr "Mavzular mavjud emas"
+
+msgid "Message"
+msgstr "Xabar"
+
+msgid "Send"
+msgstr "Yuborish"
+
+msgid "Attach"
+msgstr "Biriktirish"
+
+msgid "You can attach up to 10 photos"
+msgstr "Ko‘pi bilan 10 ta rasm biriktira olasiz"
+
+msgid "Ticket #{0}"
+msgstr "Ticket #{0}"
+
+msgid "Open ticket"
+msgstr "Ochiq ticket"
+
+msgid "You already have an open ticket. Create a new one?"
+msgstr "Sizda allaqachon ochiq ticket bor. Yangisini yaratamizmi?"
+
+msgid "Create new"
+msgstr "Yangi yaratish"
+
+msgid "This ticket was opened in another source. Reply there or create a new ticket."
+msgstr "Bu ticket boshqa manbada ochilgan. U yerda javob bering yoki yangisini yarating."
+
+msgid "This ticket is closed"
+msgstr "Bu ticket yopiq"
+
+msgid "Edit"
+msgstr "O‘zgartirish"
+
+msgid "Copy"
+msgstr "Nusxa olish"
+
+msgid "Delete"
+msgstr "O‘chirish"
+
+msgid "Save"
+msgstr "Saqlash"
+
+msgid "Editing"
+msgstr "Tahrirlash"
+
+msgid "Message deleted"
+msgstr "Xabar o‘chirildi"
+
+msgid "Attachment"
+msgstr "Ilova"
+
+msgid "File must not exceed 25 MB"
+msgstr "Fayl 25 MB dan oshmasligi kerak"
+
+msgid "Could not open file picker"
+msgstr "Fayl tanlash oynasini ochib bo‘lmadi"
+
+msgid "Could not reach api. Try again"
+msgstr "API bilan bog‘lanib bo‘lmadi. Qayta urinib ko‘ring"
+
+msgid "Copied"
+msgstr "Nusxa olindi"
+
+msgid "Invite friends with a link"
+msgstr "Havola orqali do‘stlarni taklif qiling"
+
+msgid "Get free premium"
+msgstr "Bepul premium oling"
+
+msgid "Promo code"
+msgstr "Promo-kod"
+
+msgid "Activate a subscription promo code"
+msgstr "Obuna promo-kodini faollashtiring"
+
+msgid "Enter promo code"
+msgstr "Promo-kodni kiriting"
+
+msgid "Activate"
+msgstr "Faollashtirish"
+
+msgid "Promo code activated! Subscription has been applied."
+msgstr "Promo-kod faollashtirildi! Obuna qo‘llandi."
+
+msgid "Promo code applied."
+msgstr "Promo-kod qo‘llandi."
+
+msgid "Promo code not found."
+msgstr "Promo-kod topilmadi."
+
+msgid "This promo code has already been used."
+msgstr "Bu promo-kod allaqachon ishlatilgan."
+
+msgid "You cannot activate this promo code."
+msgstr "Bu promo-kodni faollashtira olmaysiz."
+
+msgid "This promo code has expired."
+msgstr "Bu promo-kod muddati o‘tgan."
+
+msgid "Subscription"
+msgstr "Obuna"
+
+msgid "Pay"
+msgstr "To‘lash"
+
+msgid "Payment successful. Refresh the server list."
+msgstr "To‘lov muvaffaqiyatli. Serverlar ro‘yxatini yangilang."
+
+msgid "Payment failed"
+msgstr "To‘lov muvaffaqiyatsiz"
+
+msgid "Couldn’t load plans"
+msgstr "Tariflarni yuklab bo‘lmadi"
+
+msgid "Please try again in 3 seconds"
+msgstr "3 soniyadan keyin qayta urinib ko‘ring"
+
+msgid "Apply"
+msgstr "Qo‘llash"
+
+msgid "Week"
+msgstr "Hafta"
+
+msgid "Month"
+msgstr "Oy"
+
+msgid "3 months"
+msgstr "3 oy"
+
+msgid "Year"
+msgstr "Yil"
+
+msgid "per week"
+msgstr "haftasiga"
+
+msgid "per month"
+msgstr "oyiga"
+
+msgid "per 3 months"
+msgstr "3 oyga"
+
+msgid "per year"
+msgstr "yiliga"
+
+msgid "Compare"
+msgstr "Solishtirish"
+
+msgid "Compare plans"
+msgstr "Tariflarni solishtirish"
+
+msgid "Speed"
+msgstr "Tezlik"
+
+msgid "Traffic"
+msgstr "Trafik"
+
+msgid "Family invites*"
+msgstr "Oilaviy takliflar*"
+
+msgid "Block ads via DNS"
+msgstr "DNS orqali reklamalarni bloklash"
+
+msgid "*Not available yet."
+msgstr "*Hali mavjud emas."
+
+msgid "Popular"
+msgstr "Mashhur"
+
+msgid "For everyday use"
+msgstr "Kundalik foydalanish uchun"
+
+msgid "Maximum capabilities"
+msgstr "Maksimal imkoniyatlar"
+
+msgid "Premium servers"
+msgstr "Premium serverlar"
+
+msgid "500 GB traffic"
+msgstr "500 GB trafik"
+
+msgid "Dedicated servers"
+msgstr "Ajratilgan serverlar"
+
+msgid "3000 GB traffic"
+msgstr "3000 GB trafik"
+
+msgid "Documents"
+msgstr "Hujjatlar"
+
+msgid "Terms of use and privacy"
+msgstr "Foydalanish shartlari va maxfiylik"
+
+msgid "Terms of use"
+msgstr "Foydalanish shartlari"
+
+msgid "Rules for using the service"
+msgstr "Xizmatdan foydalanish qoidalari"
+
+msgid "Privacy"
+msgstr "Maxfiylik"
+
+msgid "How data is handled"
+msgstr "Ma’lumotlar qanday ishlanadi"
+
+msgid "Apps and sites excluded from the VPN tunnel"
+msgstr "VPN tunnelidan chiqarilgan ilovalar va saytlar"
+
+msgid "Exclude selected apps and groups from the VPN"
+msgstr "Tanlangan ilovalar va guruhlarni VPN’dan chiqarish"
+
+msgid "Custom apps"
+msgstr "Maxsus ilovalar"
+
+msgid "Custom sites"
+msgstr "Shaxsiy saytlar"
+
+msgid "Paste links separated by commas"
+msgstr "Havolalarni vergul bilan ajratib joylashtiring"
+
+msgid "Available with Plus or VIP"
+msgstr "Plus yoki VIP bilan mavjud"
+
+msgid "Add app"
+msgstr "Ilova qo‘shish"
+
+msgid "Add a .exe to the exclusion list"
+msgstr "Istisnolar ro‘yxatiga .exe qo‘shing"
+
+msgid "Browse…"
+msgstr "Ko‘rish…"
+
+msgid ".exe name"
+msgstr ".exe nomi"
+
+msgid "Name must end with .exe"
+msgstr "Nom .exe bilan tugashi kerak"
+
+msgid "Could not open File Explorer"
+msgstr "Fayl Explorer’ni ochib bo‘lmadi"
+
+msgid "App Groups"
+msgstr "Ilova guruhlari"
+
+msgid "Site Groups"
+msgstr "Sayt guruhlari"
+
+msgid "Launch at Windows sign-in"
+msgstr "Windows’ga kirishda ishga tushirish"
+
+msgid "Open Demar VPN automatically after you sign in to Windows"
+msgstr "Windows’ga kirgach Demar VPN’ni avtomatik ochish"
+
+msgid "Install beta versions"
+msgstr "Beta versiyalarni o‘rnatish"
+
+msgid "Get pre-release updates when available"
+msgstr "Mavjud bo‘lsa oldindan chiqarilgan yangilanishlarni olish"
+
+msgid "Leaving the beta channel"
+msgstr "Beta kanalini o‘chirish"
+
+msgid "If a beta newer than stable is installed, the app stays on the current version until a newer stable release is available — it will install automatically."
+msgstr "Agar barqarordan yangiroq beta o‘rnatilgan bo‘lsa, yangiroq barqaror chiqquncha ilova joriy versiyada qoladi — u avtomatik o‘rnatiladi."
+
+msgid "Got it"
+msgstr "Tushunarli"
+
+msgid "Journal"
+msgstr "Jurnal"
+
+msgid "App and VPN core messages"
+msgstr "Ilova va VPN yadro xabarlari"
+
+msgid "Empty so far"
+msgstr "Hozircha bo‘sh"
+
+msgid "Show journal"
+msgstr "Jurnalni ko‘rsatish"
+
+msgid "Clear"
+msgstr "Tozalash"
+
+msgid "Share"
+msgstr "Ulashish"
+
+msgid "Journal cleared."
+msgstr "Jurnal tozalandi."
+
+msgid "Journal is empty — nothing to share."
+msgstr "Jurnal bo‘sh — ulashish uchun hech narsa yo‘q."
+
+msgid "Journal copied to clipboard."
+msgstr "Jurnal buferga nusxalandi."
+
+msgid "Could not share journal: {0}"
+msgstr "Jurnalni ulashib bo‘lmadi: {0}"
+
+msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
+msgstr "Demar VPN — Hysteria2 / sing-box mijozi.\n\nTafsilotlar loyiha omborida."
+
+msgid "Text copied to clipboard"
+msgstr "Matn buferga nusxalandi"
+
+msgid "Sign in / Register"
+msgstr "Kirish / Ro‘yxatdan o‘tish"
+
+msgid "Continue"
+msgstr "Davom etish"
+
+msgid "Sent to"
+msgstr "Yuborildi:"
+
+msgid "Resend code"
+msgstr "Kodni qayta yuborish"
+
+msgid "Authenticator code"
+msgstr "Autentifikator kodi"
+
+msgid "Invalid email"
+msgstr "Noto‘g‘ri email"
+
+msgid "Could not sign in. Try again"
+msgstr "Kirib bo‘lmadi. Qayta urinib ko‘ring"
+
+msgid "No connection to the server. Check the internet and try again"
+msgstr "Server bilan aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring"
+
+msgid "Could not load the document. Check the internet and try again"
+msgstr "Hujjatni yuklab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring"
+
+msgid "Account not found"
+msgstr "Hisob topilmadi"
+
+msgid "Create a new account for {0}?"
+msgstr "{0} uchun yangi hisob yaratilsinmi?"
+
+msgid "Create account"
+msgstr "Hisob yaratish"
+
+msgid "Fix email"
+msgstr "Pochtani tuzatish"
+
+msgid "Signed in"
+msgstr "Kirildi"
+
+msgid "No servers available for your subscription"
+msgstr "Obunangiz uchun mavjud serverlar yo‘q"
+
+msgid "Retry"
+msgstr "Qayta urinish"
+
+msgid "Servers updated"
+msgstr "Serverlar yangilandi"
+
+msgid "Could not refresh servers"
+msgstr "Serverlarni yangilab bo‘lmadi"
+
+msgid "Servers"
+msgstr "Serverlar"
+
+msgid "Load"
+msgstr "Yuklama"
+
+msgid "Direct"
+msgstr "Toʻgʻridan-toʻgʻri"
+
+msgid "Premium"
+msgstr "Premium"
+
+msgid "Coming soon"
+msgstr "Tez orada"
+
+msgid "Server {0}"
+msgstr "Server {0}"
+
+msgid "Could not connect"
+msgstr "Ulanib bo‘lmadi"
+
+msgid "Connection lost"
+msgstr "Aloqa uzildi"
+
+msgid "Server unavailable"
+msgstr "Server mavjud emas"
+
+msgid "Connection cancelled (UAC)"
+msgstr "Ulanish bekor qilindi (UAC)"
+
+msgid "No permission for TUN. Confirm the UAC prompt when connecting."
+msgstr "TUN uchun ruxsat yo‘q. Ulanishda UAC so‘rovini tasdiqlang."
+
+msgid "Update available"
+msgstr "Yangilanish mavjud"
+
+msgid "Installed version {0}. Available {1}."
+msgstr "O‘rnatilgan versiya {0}. Mavjud {1}."
+
+msgid "Update now"
+msgstr "Hozir yangilash"
+
+msgid "On next launch"
+msgstr "Keyingi ishga tushirishda"
+
+msgid "Could not download the update"
+msgstr "Yangilanishni yuklab bo‘lmadi"
+
+msgid "Update file is corrupt (SHA-256). Try again."
+msgstr "Yangilanish fayli buzilgan (SHA-256). Qayta urinib ko‘ring."
+
+msgid "Downloading"
+msgstr "Yuklanmoqda"
+
+msgid "{0} day"
+msgstr "{0} kun"
+
+msgid "{0} days_few"
+msgstr "{0} kun"
+
+msgid "{0} days"
+msgstr "{0} kun"
+
+msgid "Subscription is expiring!"
+msgstr "Obuna tugayapti!"
+
+msgid "You will lose internet in"
+msgstr "Internetdan mahrum bo‘lasiz:"
+
+msgid "Buy a subscription"
+msgstr "Obuna sotib oling"
+
+msgid "Free version expires in"
+msgstr "Bepul versiya tugaydi:"
+
+msgid "Secure internet"
+msgstr "Xavfsiz internet"
+
+msgid "Now"
+msgstr "Hozir"
+
+msgid "After"
+msgstr "Keyin"
+
+msgid "{0} hour"
+msgstr "{0} soat"
+
+msgid "{0} hours_few"
+msgstr "{0} soat"
+
+msgid "{0} hours"
+msgstr "{0} soat"
+
+msgid "{0} minute"
+msgstr "{0} daqiqa"
+
+msgid "{0} minutes_few"
+msgstr "{0} daqiqa"
+
+msgid "{0} minutes"
+msgstr "{0} daqiqa"
+

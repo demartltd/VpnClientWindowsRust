@@ -1,5 +1,7 @@
 import { DemarTheme } from "../theme.slint";
+import { DemarIcon } from "../components/demar_icon.slint";
 import { ActionRow } from "../components/action_row.slint";
+import { IconLinkChip } from "../components/icon_link_chip.slint";
 
 export component SettingsPage inherits Rectangle {
     in property <string> version-line;
@@ -7,6 +9,7 @@ export component SettingsPage inherits Rectangle {
     callback version-tapped;
     callback app-settings-clicked;
     callback menu-soon;
+    callback social-clicked(int);
 
     background: transparent;
 
@@ -18,66 +21,96 @@ export component SettingsPage inherits Rectangle {
         content-height: body.preferred-height;
 
         body := VerticalLayout {
-            padding: 16px;
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-top: 8px;
+            padding-bottom: 0px;
             spacing: 12px;
             width: 100%;
 
-            Text {
-                text: "Settings";
-                color: DemarTheme.text;
-                font-size: 24px;
-                font-weight: 700;
-                horizontal-alignment: center;
-            }
-            Text {
-                text: "Connection and app settings";
-                color: DemarTheme.text;
-                font-size: 14px;
-                opacity: 0.7;
-                horizontal-alignment: center;
+            VerticalLayout {
+                padding-top: 56px;
+                spacing: 8px;
+                alignment: center;
+
+                HorizontalLayout {
+                    alignment: center;
+                    DemarIcon {
+                        width: 64px;
+                        height: 64px;
+                        name: DemarTheme.icon-shield;
+                        size: 64px;
+                        fill: DemarTheme.primary;
+                    }
+                }
+                Text {
+                    text: "Demar VPN";
+                    color: DemarTheme.text;
+                    font-size: 28px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                }
+                Text {
+                    text: @tr("Connection and app settings");
+                    color: DemarTheme.text;
+                    font-size: 14px;
+                    opacity: 0.7;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                }
             }
 
-            Rectangle { height: 8px; }
+            HorizontalLayout {
+                padding-top: 20px;
+                padding-bottom: 20px;
+                spacing: 12px;
+                alignment: center;
+
+                IconLinkChip { kind: 0; clicked => { root.social-clicked(0); } }
+                IconLinkChip { kind: 1; clicked => { root.social-clicked(1); } }
+                IconLinkChip { kind: 2; clicked => { root.social-clicked(2); } }
+                IconLinkChip { kind: 3; clicked => { root.social-clicked(3); } }
+                IconLinkChip { kind: 4; clicked => { root.social-clicked(4); } }
+            }
 
             ActionRow {
                 filled: true;
                 leading: DemarTheme.icon-settings;
-                title: "App settings";
-                subtitle: "Connection, diagnostics journal, and feature status";
+                title: @tr("App settings");
+                subtitle: @tr("Connection, diagnostics journal, and feature status");
                 clicked => { root.app-settings-clicked(); }
             }
             ActionRow {
                 filled: true;
                 leading: DemarTheme.icon-info;
-                title: "Support";
-                subtitle: "Ask a question or get help with the app";
+                title: @tr("Support");
+                subtitle: @tr("Ask a question or get help with the app");
                 clicked => { root.menu-soon(); }
             }
             ActionRow {
                 filled: true;
                 leading: DemarTheme.icon-share;
-                title: "Invite friends with a link";
-                subtitle: "Get free premium";
+                title: @tr("Invite friends with a link");
+                subtitle: @tr("Get free premium");
                 clicked => { root.menu-soon(); }
             }
             ActionRow {
                 filled: true;
                 leading: DemarTheme.icon-promo;
-                title: "Promo code";
-                subtitle: "Activate a subscription promo code";
+                title: @tr("Promo code");
+                subtitle: @tr("Activate a subscription promo code");
                 clicked => { root.menu-soon(); }
             }
             ActionRow {
                 filled: true;
                 leading: DemarTheme.icon-docs;
-                title: "Documents";
-                subtitle: "Terms of use and privacy";
+                title: @tr("Documents");
+                subtitle: @tr("Terms of use and privacy");
                 clicked => { root.menu-soon(); }
             }
 
             Rectangle { height: 24px; }
 
-            // Shrink-wrapped version footer (no full-width stretch)
             HorizontalLayout {
                 alignment: center;
                 Rectangle {

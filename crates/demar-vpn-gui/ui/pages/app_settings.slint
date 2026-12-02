@@ -4,12 +4,14 @@ import { DemarButton } from "../components/demar_button.slint";
 import { ActionRow } from "../components/action_row.slint";
 import { DemarToggle } from "../components/demar_toggle.slint";
 
-/// Overlay: language / TUN / startup / beta stubs + Journal in the same scroll (parity AppSettingsPage).
+/// Overlay: language / TUN / startup / beta stubs + Journal (parity AppSettingsPage).
 export component AppSettingsPage inherits Rectangle {
     in property <bool> journal-expanded: false;
     in property <int> journal-count: 0;
     in property <string> journal-text;
+    in property <string> language-display;
     callback back-clicked;
+    callback language-clicked;
     callback journal-expand;
     callback journal-clear;
     callback journal-share;
@@ -39,7 +41,7 @@ export component AppSettingsPage inherits Rectangle {
                 }
             }
             Text {
-                text: "App settings";
+                text: @tr("App settings");
                 color: DemarTheme.text;
                 font-size: 18px;
                 font-weight: 600;
@@ -65,15 +67,15 @@ export component AppSettingsPage inherits Rectangle {
                 ActionRow {
                     filled: true;
                     leading: DemarTheme.icon-language;
-                    title: "Language";
-                    subtitle: "Coming soon";
-                    clicked => { root.row-soon(); }
+                    title: @tr("Language");
+                    subtitle: root.language-display;
+                    clicked => { root.language-clicked(); }
                 }
                 ActionRow {
                     filled: true;
                     leading: DemarTheme.icon-shield;
-                    title: "TUN settings";
-                    subtitle: "Coming soon";
+                    title: "Routing";
+                    subtitle: @tr("Apps and sites excluded from the VPN tunnel");
                     clicked => { root.row-soon(); }
                 }
 
@@ -88,16 +90,18 @@ export component AppSettingsPage inherits Rectangle {
                                 horizontal-stretch: 1;
                                 spacing: 4px;
                                 Text {
-                                    text: "Run at startup";
+                                    text: @tr("Launch at Windows sign-in");
                                     color: DemarTheme.text;
                                     font-size: 15px;
                                     font-weight: 600;
+                                    wrap: word-wrap;
                                 }
                                 Text {
-                                    text: "Coming soon";
+                                    text: @tr("Open Demar VPN automatically after you sign in to Windows");
                                     color: DemarTheme.text;
                                     font-size: 12px;
                                     opacity: 0.7;
+                                    wrap: word-wrap;
                                 }
                             }
                             DemarToggle { }
@@ -116,16 +120,18 @@ export component AppSettingsPage inherits Rectangle {
                                 horizontal-stretch: 1;
                                 spacing: 4px;
                                 Text {
-                                    text: "Beta updates";
+                                    text: @tr("Install beta versions");
                                     color: DemarTheme.text;
                                     font-size: 15px;
                                     font-weight: 600;
+                                    wrap: word-wrap;
                                 }
                                 Text {
-                                    text: "Coming soon";
+                                    text: @tr("Get pre-release updates when available");
                                     color: DemarTheme.text;
                                     font-size: 12px;
                                     opacity: 0.7;
+                                    wrap: word-wrap;
                                 }
                             }
                             DemarToggle { }
@@ -142,13 +148,13 @@ export component AppSettingsPage inherits Rectangle {
                         spacing: 10px;
 
                         Text {
-                            text: "Journal";
+                            text: @tr("Journal");
                             color: DemarTheme.text;
                             font-size: 15px;
                             font-weight: 600;
                         }
                         Text {
-                            text: "App and VPN core messages";
+                            text: @tr("App and VPN core messages");
                             color: DemarTheme.text;
                             font-size: 12px;
                             opacity: 0.7;
@@ -161,19 +167,19 @@ export component AppSettingsPage inherits Rectangle {
                             DemarButton {
                                 compact: true;
                                 text: root.journal-count == 0
-                                    ? "Show journal"
-                                    : "Show journal (\{root.journal-count})";
+                                    ? @tr("Show journal")
+                                    : @tr("Show journal") + " (\{root.journal-count})";
                                 clicked => { root.journal-expand(); }
                             }
                             Rectangle { horizontal-stretch: 1; }
                             DemarButton {
                                 compact: true;
-                                text: "Clear";
+                                text: @tr("Clear");
                                 clicked => { root.journal-clear(); }
                             }
                             DemarButton {
                                 compact: true;
-                                text: "Share";
+                                text: @tr("Share");
                                 clicked => { root.journal-share(); }
                             }
                         }
@@ -187,7 +193,7 @@ export component AppSettingsPage inherits Rectangle {
                             clip: true;
 
                             if root.journal-count == 0: Text {
-                                text: "Empty so far";
+                                text: @tr("Empty so far");
                                 color: DemarTheme.text-muted;
                                 opacity: 0.7;
                                 horizontal-alignment: center;
@@ -195,7 +201,6 @@ export component AppSettingsPage inherits Rectangle {
                                 font-size: 13px;
                             }
 
-                            // read-only TextInput: selection + wheel scroll; pan off so drag-select works.
                             if root.journal-count > 0: Flickable {
                                 width: 100%;
                                 height: 100%;

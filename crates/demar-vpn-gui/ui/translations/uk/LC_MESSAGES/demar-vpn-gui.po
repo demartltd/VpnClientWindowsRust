@@ -1,0 +1,593 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: uk\n"
+
+msgid "Connected"
+msgstr "Підключено"
+
+msgid "Not selected"
+msgstr "Не вибрано"
+
+msgid "Account"
+msgstr "Акаунт"
+
+msgid "Sign in to manage subscription and profile"
+msgstr "Увійдіть, щоб керувати підпискою та профілем"
+
+msgid "ID copied"
+msgstr "ID скопійовано"
+
+msgid "Plan"
+msgstr "План"
+
+msgid "Expires"
+msgstr "Закінчується"
+
+msgid "today"
+msgstr "сьогодні"
+
+msgid "Buy subscription"
+msgstr "Купити підписку"
+
+msgid "Renew subscription"
+msgstr "Продовжити підписку"
+
+msgid "Notifications"
+msgstr "Сповіщення"
+
+msgid "Notification settings"
+msgstr "Налаштування сповіщень"
+
+msgid "Could not update notifications"
+msgstr "Не вдалося оновити сповіщення"
+
+msgid "Traffic this month"
+msgstr "Трафік за місяць"
+
+msgid "Traffic remaining: {0}"
+msgstr "Залишилось трафіку: {0}"
+
+msgid "Other"
+msgstr "Інше"
+
+msgid "Traffic unavailable"
+msgstr "Трафік недоступний"
+
+msgid "Increase limits"
+msgstr "Збільшити ліміти"
+
+msgid "Add loved ones to family"
+msgstr "Додайте близьких до сімейної підписки"
+
+msgid "Your subscription can be used by four people"
+msgstr "Вашою підпискою можуть користуватися четверо"
+
+msgid "1 free spot"
+msgstr "Є 1 вільне місце"
+
+msgid "Change"
+msgstr "Змінити"
+
+msgid "Sign in"
+msgstr "Увійти"
+
+msgid "Sign out"
+msgstr "Вийти"
+
+msgid "End session on this device"
+msgstr "Завершити сесію на цьому пристрої"
+
+msgid "Sign out?"
+msgstr "Вийти?"
+
+msgid "End the session on this device."
+msgstr "Завершити сесію на цьому пристрої."
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Loading…"
+msgstr "Завантаження…"
+
+msgid "Connection and app settings"
+msgstr "Налаштування підключення та застосунку"
+
+msgid "App settings"
+msgstr "Налаштування застосунку"
+
+msgid "Connection, diagnostics journal, and feature status"
+msgstr "Підключення, журнал діагностики та статус функцій"
+
+msgid "Support"
+msgstr "Підтримка"
+
+msgid "Ask a question or get help with the app"
+msgstr "Поставити запитання або отримати допомогу"
+
+msgid "Language"
+msgstr "Мова"
+
+msgid "Create ticket"
+msgstr "Створити тікет"
+
+msgid "No tickets yet"
+msgstr "Тікетів поки немає"
+
+msgid "No messages"
+msgstr "Немає повідомлень"
+
+msgid "Open"
+msgstr "Відкритий"
+
+msgid "Closed"
+msgstr "Закритий"
+
+msgid "Choose a topic"
+msgstr "Оберіть тему"
+
+msgid "Select a topic for your request"
+msgstr "Тема звернення"
+
+msgid "No topics available"
+msgstr "Теми недоступні"
+
+msgid "Message"
+msgstr "Повідомлення"
+
+msgid "Send"
+msgstr "Надіслати"
+
+msgid "Attach"
+msgstr "Вкласти"
+
+msgid "You can attach up to 10 photos"
+msgstr "Можна прикріпити не більше 10 фото"
+
+msgid "Ticket #{0}"
+msgstr "Тікет #{0}"
+
+msgid "Open ticket"
+msgstr "Відкритий тікет"
+
+msgid "You already have an open ticket. Create a new one?"
+msgstr "У вас уже є відкритий тікет, створити новий?"
+
+msgid "Create new"
+msgstr "Створити новий"
+
+msgid "This ticket was opened in another source. Reply there or create a new ticket."
+msgstr "Тікет відкрито в іншому джерелі. Відповідайте там або створіть новий."
+
+msgid "This ticket is closed"
+msgstr "Тікет закрито"
+
+msgid "Edit"
+msgstr "Змінити"
+
+msgid "Copy"
+msgstr "Скопіювати"
+
+msgid "Delete"
+msgstr "Видалити"
+
+msgid "Save"
+msgstr "Зберегти"
+
+msgid "Editing"
+msgstr "Редагування"
+
+msgid "Message deleted"
+msgstr "Повідомлення видалено"
+
+msgid "Attachment"
+msgstr "Вкладення"
+
+msgid "File must not exceed 25 MB"
+msgstr "Файл не повинен перевищувати 25 МБ"
+
+msgid "Could not open file picker"
+msgstr "Не вдалося відкрити вибір файлу"
+
+msgid "Could not reach api. Try again"
+msgstr "Не вдалося зв’язатися з api. Спробуйте знову"
+
+msgid "Copied"
+msgstr "Скопійовано"
+
+msgid "Invite friends with a link"
+msgstr "Запросіть друзів за посиланням"
+
+msgid "Get free premium"
+msgstr "Отримайте безкоштовний преміум"
+
+msgid "Promo code"
+msgstr "Промокод"
+
+msgid "Activate a subscription promo code"
+msgstr "Активуйте промокод на підписку"
+
+msgid "Enter promo code"
+msgstr "Введіть промокод"
+
+msgid "Activate"
+msgstr "Активувати"
+
+msgid "Promo code activated! Subscription has been applied."
+msgstr "Промокод активовано! Підписку застосовано."
+
+msgid "Promo code applied."
+msgstr "Промокод застосовано."
+
+msgid "Promo code not found."
+msgstr "Промокод не знайдено."
+
+msgid "This promo code has already been used."
+msgstr "Цей промокод уже використано."
+
+msgid "You cannot activate this promo code."
+msgstr "Ви не можете активувати цей промокод."
+
+msgid "This promo code has expired."
+msgstr "Термін дії промокоду минув."
+
+msgid "Subscription"
+msgstr "Підписка"
+
+msgid "Pay"
+msgstr "Оплатити"
+
+msgid "Payment successful. Refresh the server list."
+msgstr "Оплату виконано. Оновіть список серверів."
+
+msgid "Payment failed"
+msgstr "Оплата не вдалася"
+
+msgid "Couldn’t load plans"
+msgstr "Не вдалося завантажити тарифи"
+
+msgid "Please try again in 3 seconds"
+msgstr "Повторіть через 3 секунди"
+
+msgid "Apply"
+msgstr "Застосувати"
+
+msgid "Week"
+msgstr "Тиждень"
+
+msgid "Month"
+msgstr "Місяць"
+
+msgid "3 months"
+msgstr "3 місяці"
+
+msgid "Year"
+msgstr "Рік"
+
+msgid "per week"
+msgstr "на тиждень"
+
+msgid "per month"
+msgstr "на місяць"
+
+msgid "per 3 months"
+msgstr "за 3 місяці"
+
+msgid "per year"
+msgstr "на рік"
+
+msgid "Compare"
+msgstr "Порівняти"
+
+msgid "Compare plans"
+msgstr "Порівняти плани"
+
+msgid "Speed"
+msgstr "Швидкість"
+
+msgid "Traffic"
+msgstr "Трафік"
+
+msgid "Family invites*"
+msgstr "Сімейні запрошення*"
+
+msgid "Block ads via DNS"
+msgstr "Блокувати рекламу через DNS"
+
+msgid "*Not available yet."
+msgstr "*Поки недоступно."
+
+msgid "Popular"
+msgstr "Популярний"
+
+msgid "For everyday use"
+msgstr "Для щоденного використання"
+
+msgid "Maximum capabilities"
+msgstr "Максимум можливостей"
+
+msgid "Premium servers"
+msgstr "Premium-сервери"
+
+msgid "500 GB traffic"
+msgstr "500 ГБ трафіку"
+
+msgid "Dedicated servers"
+msgstr "Виділені сервери"
+
+msgid "3000 GB traffic"
+msgstr "3000 ГБ трафіку"
+
+msgid "Documents"
+msgstr "Документи"
+
+msgid "Terms of use and privacy"
+msgstr "Умови використання та конфіденційність"
+
+msgid "Terms of use"
+msgstr "Умови використання"
+
+msgid "Rules for using the service"
+msgstr "Правила користування сервісом"
+
+msgid "Privacy"
+msgstr "Конфіденційність"
+
+msgid "How data is handled"
+msgstr "Як обробляються дані"
+
+msgid "Apps and sites excluded from the VPN tunnel"
+msgstr "Програми та сайти поза VPN-тунелем"
+
+msgid "Exclude selected apps and groups from the VPN"
+msgstr "Виключати вибрані програми та групи з VPN"
+
+msgid "Custom apps"
+msgstr "Власні програми"
+
+msgid "Custom sites"
+msgstr "Власні сайти"
+
+msgid "Paste links separated by commas"
+msgstr "Вставляйте посилання через кому"
+
+msgid "Available with Plus or VIP"
+msgstr "Доступно з Plus або VIP"
+
+msgid "Add app"
+msgstr "Додати програму"
+
+msgid "Add a .exe to the exclusion list"
+msgstr "Додайте .exe до списку винятків"
+
+msgid "Browse…"
+msgstr "В Провіднику"
+
+msgid ".exe name"
+msgstr "Ім’я .exe"
+
+msgid "Name must end with .exe"
+msgstr "Ім’я має закінчуватися на .exe"
+
+msgid "Could not open File Explorer"
+msgstr "Не вдалося відкрити Провідник"
+
+msgid "App Groups"
+msgstr "Групи програм"
+
+msgid "Site Groups"
+msgstr "Групи сайтів"
+
+msgid "Launch at Windows sign-in"
+msgstr "Запускати при вході в Windows"
+
+msgid "Open Demar VPN automatically after you sign in to Windows"
+msgstr "Автоматично відкривати Demar VPN після входу в Windows"
+
+msgid "Install beta versions"
+msgstr "Встановлювати бета-версії"
+
+msgid "Get pre-release updates when available"
+msgstr "Отримувати попередні оновлення, якщо вони є"
+
+msgid "Leaving the beta channel"
+msgstr "Вимкнення бета-каналу"
+
+msgid "If a beta newer than stable is installed, the app stays on the current version until a newer stable release is available — it will install automatically."
+msgstr "Якщо встановлена бета новіша за стабільну, застосунок залишиться на поточній версії до виходу новішої стабільної — вона встановиться автоматично."
+
+msgid "Got it"
+msgstr "Зрозуміло"
+
+msgid "Journal"
+msgstr "Журнал"
+
+msgid "App and VPN core messages"
+msgstr "Повідомлення застосунку та ядра VPN"
+
+msgid "Empty so far"
+msgstr "Поки порожньо"
+
+msgid "Show journal"
+msgstr "Показати журнал"
+
+msgid "Clear"
+msgstr "Очистити"
+
+msgid "Share"
+msgstr "Поділитися"
+
+msgid "Journal cleared."
+msgstr "Журнал очищено."
+
+msgid "Journal is empty — nothing to share."
+msgstr "Журнал порожній — немає чим поділитися."
+
+msgid "Journal copied to clipboard."
+msgstr "Журнал скопійовано в буфер обміну."
+
+msgid "Could not share journal: {0}"
+msgstr "Не вдалося поділитися журналом: {0}"
+
+msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
+msgstr "Demar VPN — клієнт Hysteria2 / sing-box.\n\nПодробиці в репозиторії проєкту."
+
+msgid "Text copied to clipboard"
+msgstr "Текст скопійовано в буфер обміну"
+
+msgid "Sign in / Register"
+msgstr "Вхід/Реєстрація"
+
+msgid "Continue"
+msgstr "Продовжити"
+
+msgid "Sent to"
+msgstr "Надіслано на"
+
+msgid "Resend code"
+msgstr "Надіслати код знову"
+
+msgid "Authenticator code"
+msgstr "Код з автентифікатора"
+
+msgid "Invalid email"
+msgstr "Неправильний email"
+
+msgid "Could not sign in. Try again"
+msgstr "Не вдалося увійти. Спробуйте ще раз"
+
+msgid "No connection to the server. Check the internet and try again"
+msgstr "Немає зв’язку з сервером. Перевірте інтернет і спробуйте знову"
+
+msgid "Could not load the document. Check the internet and try again"
+msgstr "Не вдалося завантажити документ. Перевірте інтернет і спробуйте знову"
+
+msgid "Account not found"
+msgstr "Акаунт не знайдено"
+
+msgid "Create a new account for {0}?"
+msgstr "Створити новий акаунт для {0}?"
+
+msgid "Create account"
+msgstr "Створити акаунт"
+
+msgid "Fix email"
+msgstr "Виправити пошту"
+
+msgid "Signed in"
+msgstr "Вхід виконано"
+
+msgid "No servers available for your subscription"
+msgstr "Немає доступних серверів для вашої підписки"
+
+msgid "Retry"
+msgstr "Повторити"
+
+msgid "Servers updated"
+msgstr "Сервери оновлено"
+
+msgid "Could not refresh servers"
+msgstr "Не вдалося оновити сервери"
+
+msgid "Servers"
+msgstr "Сервери"
+
+msgid "Load"
+msgstr "Навантаження"
+
+msgid "Direct"
+msgstr "Напряму"
+
+msgid "Premium"
+msgstr "Premium"
+
+msgid "Coming soon"
+msgstr "Скоро"
+
+msgid "Server {0}"
+msgstr "Сервер {0}"
+
+msgid "Could not connect"
+msgstr "Не вдалося підключитися"
+
+msgid "Connection lost"
+msgstr "З’єднання втрачено"
+
+msgid "Server unavailable"
+msgstr "Сервер недоступний"
+
+msgid "Connection cancelled (UAC)"
+msgstr "Підключення скасовано (UAC)"
+
+msgid "No permission for TUN. Confirm the UAC prompt when connecting."
+msgstr "Немає прав для TUN. Підтвердіть запит UAC під час підключення."
+
+msgid "Update available"
+msgstr "Доступне оновлення"
+
+msgid "Installed version {0}. Available {1}."
+msgstr "Встановлена версія {0}. Доступна {1}."
+
+msgid "Update now"
+msgstr "Оновити зараз"
+
+msgid "On next launch"
+msgstr "При наступному запуску"
+
+msgid "Could not download the update"
+msgstr "Не вдалося завантажити оновлення"
+
+msgid "Update file is corrupt (SHA-256). Try again."
+msgstr "Файл оновлення пошкоджено (SHA-256). Спробуйте знову."
+
+msgid "Downloading"
+msgstr "Завантаження"
+
+msgid "{0} day"
+msgstr "{0} день"
+
+msgid "{0} days_few"
+msgstr "{0} дні"
+
+msgid "{0} days"
+msgstr "{0} днів"
+
+msgid "Subscription is expiring!"
+msgstr "Підписка закінчується!"
+
+msgid "You will lose internet in"
+msgstr "Ви залишитеся без інтернету через"
+
+msgid "Buy a subscription"
+msgstr "Купіть підписку"
+
+msgid "Free version expires in"
+msgstr "Безкоштовна версія закінчиться через"
+
+msgid "Secure internet"
+msgstr "Безпечний інтернет"
+
+msgid "Now"
+msgstr "Зараз"
+
+msgid "After"
+msgstr "Після"
+
+msgid "{0} hour"
+msgstr "{0} годину"
+
+msgid "{0} hours_few"
+msgstr "{0} години"
+
+msgid "{0} hours"
+msgstr "{0} годин"
+
+msgid "{0} minute"
+msgstr "{0} хвилину"
+
+msgid "{0} minutes_few"
+msgstr "{0} хвилини"
+
+msgid "{0} minutes"
+msgstr "{0} хвилин"
+

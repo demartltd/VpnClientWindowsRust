@@ -1,0 +1,593 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-Hant\n"
+
+msgid "Connected"
+msgstr "已連線"
+
+msgid "Not selected"
+msgstr "未選取"
+
+msgid "Account"
+msgstr "帳戶"
+
+msgid "Sign in to manage subscription and profile"
+msgstr "登入以管理訂閱和帳戶"
+
+msgid "ID copied"
+msgstr "已複製 ID"
+
+msgid "Plan"
+msgstr "方案"
+
+msgid "Expires"
+msgstr "到期"
+
+msgid "today"
+msgstr "今天"
+
+msgid "Buy subscription"
+msgstr "購買訂閱"
+
+msgid "Renew subscription"
+msgstr "續訂"
+
+msgid "Notifications"
+msgstr "通知"
+
+msgid "Notification settings"
+msgstr "通知設定"
+
+msgid "Could not update notifications"
+msgstr "無法更新通知"
+
+msgid "Traffic this month"
+msgstr "本月流量"
+
+msgid "Traffic remaining: {0}"
+msgstr "剩餘流量：{0}"
+
+msgid "Other"
+msgstr "其他"
+
+msgid "Traffic unavailable"
+msgstr "流量無法使用"
+
+msgid "Increase limits"
+msgstr "提高限額"
+
+msgid "Add loved ones to family"
+msgstr "將親友加入家庭訂閱"
+
+msgid "Your subscription can be used by four people"
+msgstr "您的訂閱可供四人使用"
+
+msgid "1 free spot"
+msgstr "剩餘 1 個名額"
+
+msgid "Change"
+msgstr "變更"
+
+msgid "Sign in"
+msgstr "登入"
+
+msgid "Sign out"
+msgstr "登出"
+
+msgid "End session on this device"
+msgstr "結束此裝置上的工作階段"
+
+msgid "Sign out?"
+msgstr "要登出嗎？"
+
+msgid "End the session on this device."
+msgstr "結束此裝置上的工作階段。"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Loading…"
+msgstr "載入中…"
+
+msgid "Connection and app settings"
+msgstr "連線與 App 設定"
+
+msgid "App settings"
+msgstr "App 設定"
+
+msgid "Connection, diagnostics journal, and feature status"
+msgstr "連線、診斷日誌與功能狀態"
+
+msgid "Support"
+msgstr "支援"
+
+msgid "Ask a question or get help with the app"
+msgstr "提問或取得 App 協助"
+
+msgid "Language"
+msgstr "語言"
+
+msgid "Create ticket"
+msgstr "建立工單"
+
+msgid "No tickets yet"
+msgstr "尚無工單"
+
+msgid "No messages"
+msgstr "暫無訊息"
+
+msgid "Open"
+msgstr "進行中"
+
+msgid "Closed"
+msgstr "已關閉"
+
+msgid "Choose a topic"
+msgstr "選擇主題"
+
+msgid "Select a topic for your request"
+msgstr "為您的請求選擇主題"
+
+msgid "No topics available"
+msgstr "沒有可用主題"
+
+msgid "Message"
+msgstr "訊息"
+
+msgid "Send"
+msgstr "傳送"
+
+msgid "Attach"
+msgstr "附加"
+
+msgid "You can attach up to 10 photos"
+msgstr "最多可附加 10 張照片"
+
+msgid "Ticket #{0}"
+msgstr "工單 #{0}"
+
+msgid "Open ticket"
+msgstr "進行中的工單"
+
+msgid "You already have an open ticket. Create a new one?"
+msgstr "您已有進行中的工單。要建立新的嗎？"
+
+msgid "Create new"
+msgstr "建立新工單"
+
+msgid "This ticket was opened in another source. Reply there or create a new ticket."
+msgstr "此工單在其他來源開啟。請在該處回覆或建立新工單。"
+
+msgid "This ticket is closed"
+msgstr "此工單已關閉"
+
+msgid "Edit"
+msgstr "編輯"
+
+msgid "Copy"
+msgstr "複製"
+
+msgid "Delete"
+msgstr "刪除"
+
+msgid "Save"
+msgstr "儲存"
+
+msgid "Editing"
+msgstr "編輯中"
+
+msgid "Message deleted"
+msgstr "訊息已刪除"
+
+msgid "Attachment"
+msgstr "附件"
+
+msgid "File must not exceed 25 MB"
+msgstr "檔案不得超過 25 MB"
+
+msgid "Could not open file picker"
+msgstr "無法開啟檔案選擇器"
+
+msgid "Could not reach api. Try again"
+msgstr "無法連線 api。請再試一次"
+
+msgid "Copied"
+msgstr "已複製"
+
+msgid "Invite friends with a link"
+msgstr "透過連結邀請好友"
+
+msgid "Get free premium"
+msgstr "取得免費進階版"
+
+msgid "Promo code"
+msgstr "優惠碼"
+
+msgid "Activate a subscription promo code"
+msgstr "啟用訂閱優惠碼"
+
+msgid "Enter promo code"
+msgstr "輸入優惠碼"
+
+msgid "Activate"
+msgstr "啟用"
+
+msgid "Promo code activated! Subscription has been applied."
+msgstr "優惠碼已啟用！訂閱已套用。"
+
+msgid "Promo code applied."
+msgstr "優惠碼已套用。"
+
+msgid "Promo code not found."
+msgstr "找不到優惠碼。"
+
+msgid "This promo code has already been used."
+msgstr "此優惠碼已被使用。"
+
+msgid "You cannot activate this promo code."
+msgstr "您無法啟用此優惠碼。"
+
+msgid "This promo code has expired."
+msgstr "此優惠碼已過期。"
+
+msgid "Subscription"
+msgstr "訂閱"
+
+msgid "Pay"
+msgstr "付款"
+
+msgid "Payment successful. Refresh the server list."
+msgstr "付款成功。請重新整理伺服器列表。"
+
+msgid "Payment failed"
+msgstr "付款失敗"
+
+msgid "Couldn’t load plans"
+msgstr "無法載入方案"
+
+msgid "Please try again in 3 seconds"
+msgstr "請在 3 秒後再試"
+
+msgid "Apply"
+msgstr "套用"
+
+msgid "Week"
+msgstr "週"
+
+msgid "Month"
+msgstr "月"
+
+msgid "3 months"
+msgstr "3 個月"
+
+msgid "Year"
+msgstr "年"
+
+msgid "per week"
+msgstr "每週"
+
+msgid "per month"
+msgstr "每月"
+
+msgid "per 3 months"
+msgstr "每3個月"
+
+msgid "per year"
+msgstr "每年"
+
+msgid "Compare"
+msgstr "比較"
+
+msgid "Compare plans"
+msgstr "比較方案"
+
+msgid "Speed"
+msgstr "速度"
+
+msgid "Traffic"
+msgstr "流量"
+
+msgid "Family invites*"
+msgstr "家庭邀請*"
+
+msgid "Block ads via DNS"
+msgstr "透過 DNS 封鎖廣告"
+
+msgid "*Not available yet."
+msgstr "*尚未提供。"
+
+msgid "Popular"
+msgstr "熱門"
+
+msgid "For everyday use"
+msgstr "適合日常使用"
+
+msgid "Maximum capabilities"
+msgstr "最大能力"
+
+msgid "Premium servers"
+msgstr "進階伺服器"
+
+msgid "500 GB traffic"
+msgstr "500 GB 流量"
+
+msgid "Dedicated servers"
+msgstr "專用伺服器"
+
+msgid "3000 GB traffic"
+msgstr "3000 GB 流量"
+
+msgid "Documents"
+msgstr "文件"
+
+msgid "Terms of use and privacy"
+msgstr "使用條款與隱私"
+
+msgid "Terms of use"
+msgstr "使用條款"
+
+msgid "Rules for using the service"
+msgstr "服務使用規則"
+
+msgid "Privacy"
+msgstr "隱私"
+
+msgid "How data is handled"
+msgstr "資料處理方式"
+
+msgid "Apps and sites excluded from the VPN tunnel"
+msgstr "從 VPN 通道排除的應用程式和網站"
+
+msgid "Exclude selected apps and groups from the VPN"
+msgstr "從 VPN 排除所選應用程式和群組"
+
+msgid "Custom apps"
+msgstr "自訂應用程式"
+
+msgid "Custom sites"
+msgstr "自訂網站"
+
+msgid "Paste links separated by commas"
+msgstr "以逗號分隔貼上連結"
+
+msgid "Available with Plus or VIP"
+msgstr "Plus 或 VIP 可用"
+
+msgid "Add app"
+msgstr "新增應用程式"
+
+msgid "Add a .exe to the exclusion list"
+msgstr "將 .exe 新增至排除清單"
+
+msgid "Browse…"
+msgstr "瀏覽…"
+
+msgid ".exe name"
+msgstr ".exe 名稱"
+
+msgid "Name must end with .exe"
+msgstr "名稱必須以 .exe 結尾"
+
+msgid "Could not open File Explorer"
+msgstr "無法開啟檔案總管"
+
+msgid "App Groups"
+msgstr "應用程式群組"
+
+msgid "Site Groups"
+msgstr "網站群組"
+
+msgid "Launch at Windows sign-in"
+msgstr "Windows 登入時啟動"
+
+msgid "Open Demar VPN automatically after you sign in to Windows"
+msgstr "登入 Windows 後自動開啟 Demar VPN"
+
+msgid "Install beta versions"
+msgstr "安裝測試版"
+
+msgid "Get pre-release updates when available"
+msgstr "有可用時取得預發布更新"
+
+msgid "Leaving the beta channel"
+msgstr "退出測試通道"
+
+msgid "If a beta newer than stable is installed, the app stays on the current version until a newer stable release is available — it will install automatically."
+msgstr "如果已安裝比正式版更新的測試版，應用將保持目前版本，直到有更新的正式版可用——屆時會自動安裝。"
+
+msgid "Got it"
+msgstr "知道了"
+
+msgid "Journal"
+msgstr "日誌"
+
+msgid "App and VPN core messages"
+msgstr "App 與 VPN 核心訊息"
+
+msgid "Empty so far"
+msgstr "暫無內容"
+
+msgid "Show journal"
+msgstr "顯示日誌"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "Share"
+msgstr "分享"
+
+msgid "Journal cleared."
+msgstr "日誌已清空。"
+
+msgid "Journal is empty — nothing to share."
+msgstr "日誌為空 — 沒有可分享的內容。"
+
+msgid "Journal copied to clipboard."
+msgstr "日誌已複製到剪貼簿。"
+
+msgid "Could not share journal: {0}"
+msgstr "無法分享日誌：{0}"
+
+msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
+msgstr "Demar VPN — Hysteria2 / sing-box 用戶端。\n\n詳情見專案存放庫。"
+
+msgid "Text copied to clipboard"
+msgstr "文字已複製到剪貼簿"
+
+msgid "Sign in / Register"
+msgstr "登入 / 註冊"
+
+msgid "Continue"
+msgstr "繼續"
+
+msgid "Sent to"
+msgstr "已傳送至"
+
+msgid "Resend code"
+msgstr "重新傳送代碼"
+
+msgid "Authenticator code"
+msgstr "驗證器代碼"
+
+msgid "Invalid email"
+msgstr "電郵無效"
+
+msgid "Could not sign in. Try again"
+msgstr "無法登入。請再試一次"
+
+msgid "No connection to the server. Check the internet and try again"
+msgstr "無法連線伺服器。請檢查網路後再試"
+
+msgid "Could not load the document. Check the internet and try again"
+msgstr "無法載入文件。請檢查網路後再試"
+
+msgid "Account not found"
+msgstr "找不到帳戶"
+
+msgid "Create a new account for {0}?"
+msgstr "要為 {0} 建立新帳戶嗎？"
+
+msgid "Create account"
+msgstr "建立帳戶"
+
+msgid "Fix email"
+msgstr "修正電郵"
+
+msgid "Signed in"
+msgstr "已登入"
+
+msgid "No servers available for your subscription"
+msgstr "您的訂閱沒有可用伺服器"
+
+msgid "Retry"
+msgstr "重試"
+
+msgid "Servers updated"
+msgstr "伺服器已更新"
+
+msgid "Could not refresh servers"
+msgstr "無法重新整理伺服器"
+
+msgid "Servers"
+msgstr "伺服器"
+
+msgid "Load"
+msgstr "負載"
+
+msgid "Direct"
+msgstr "直連"
+
+msgid "Premium"
+msgstr "Premium"
+
+msgid "Coming soon"
+msgstr "即將推出"
+
+msgid "Server {0}"
+msgstr "伺服器 {0}"
+
+msgid "Could not connect"
+msgstr "無法連線"
+
+msgid "Connection lost"
+msgstr "連線已中斷"
+
+msgid "Server unavailable"
+msgstr "伺服器無法使用"
+
+msgid "Connection cancelled (UAC)"
+msgstr "連線已取消 (UAC)"
+
+msgid "No permission for TUN. Confirm the UAC prompt when connecting."
+msgstr "沒有 TUN 權限。連線時請確認 UAC 提示。"
+
+msgid "Update available"
+msgstr "有可用更新"
+
+msgid "Installed version {0}. Available {1}."
+msgstr "已安裝版本 {0}。可用版本 {1}。"
+
+msgid "Update now"
+msgstr "立即更新"
+
+msgid "On next launch"
+msgstr "下次啟動時"
+
+msgid "Could not download the update"
+msgstr "無法下載更新"
+
+msgid "Update file is corrupt (SHA-256). Try again."
+msgstr "更新檔案損毀 (SHA-256)。請再試一次。"
+
+msgid "Downloading"
+msgstr "下載中"
+
+msgid "{0} day"
+msgstr "{0} 天"
+
+msgid "{0} days_few"
+msgstr "{0} 天"
+
+msgid "{0} days"
+msgstr "{0} 天"
+
+msgid "Subscription is expiring!"
+msgstr "訂閱即將到期！"
+
+msgid "You will lose internet in"
+msgstr "您將在以下時間後失去網路"
+
+msgid "Buy a subscription"
+msgstr "請購買訂閱"
+
+msgid "Free version expires in"
+msgstr "免費版將在以下流量後到期"
+
+msgid "Secure internet"
+msgstr "安全網路"
+
+msgid "Now"
+msgstr "現在"
+
+msgid "After"
+msgstr "到期後"
+
+msgid "{0} hour"
+msgstr "{0} 小時"
+
+msgid "{0} hours_few"
+msgstr "{0} 小時"
+
+msgid "{0} hours"
+msgstr "{0} 小時"
+
+msgid "{0} minute"
+msgstr "{0} 分鐘"
+
+msgid "{0} minutes_few"
+msgstr "{0} 分鐘"
+
+msgid "{0} minutes"
+msgstr "{0} 分鐘"
+

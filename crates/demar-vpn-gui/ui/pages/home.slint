@@ -5,8 +5,8 @@ import { ActionRow } from "../components/action_row.slint";
 export component HomePage inherits Rectangle {
     in property <bool> connected: false;
     in property <bool> busy: false;
-    in property <string> status-text: "Disconnected";
-    in property <string> server-title: "Not selected";
+    in property <string> status-text;
+    in property <string> server-title;
     callback connect-clicked;
     callback server-clicked;
 
@@ -45,7 +45,7 @@ export component HomePage inherits Rectangle {
 
         ActionRow {
             title: root.server-title;
-            subtitle: "Tap to choose a server";
+            subtitle: @tr("Tap to choose a server");
             leading: DemarTheme.icon-servers;
             clicked => { root.server-clicked(); }
         }

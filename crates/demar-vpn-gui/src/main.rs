@@ -10,7 +10,7 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use slint::{ModelRc, SharedString, Timer, VecModel};
+use slint::{Image, ModelRc, SharedString, Timer, VecModel};
 
 slint::include_modules!();
 
@@ -47,6 +47,45 @@ fn device_model(rows: Vec<(String, String)>) -> ModelRc<DeviceKv> {
     ModelRc::new(VecModel::from(items))
 }
 
+fn flag_image(code: &str) -> Image {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("ui/flags")
+        .join(format!("{code}.png"));
+    Image::load_from_path(&path).unwrap_or_default()
+}
+
+fn language_model(selected: &str) -> ModelRc<LangItem> {
+    let items: Vec<LangItem> = demar_vpn_core::locale::languages()
+        .into_iter()
+        .map(|(tag, name, flag_code)| LangItem {
+            selected: tag.eq_ignore_ascii_case(selected),
+            tag: tag.into(),
+            name: name.into(),
+            flag: flag_image(&flag_code),
+        })
+        .collect();
+    ModelRc::new(VecModel::from(items))
+}
+
+fn apply_locale_ui(ui: &AppWindow) {
+    let lang = demar_vpn_core::locale::slint_lang();
+    match slint::select_bundled_translation(&lang) {
+        Ok(()) => demar_vpn_core::app_log::append(&format!(
+            "[i18n] bundled lang={}",
+            if lang.is_empty() { "en" } else { &lang }
+        )),
+        Err(e) => demar_vpn_core::app_log::append(&format!(
+            "[i18n] select_bundled_translation({lang:?}) failed: {e:?}"
+        )),
+    }
+    ui.set_language_display(demar_vpn_core::locale::display_name().into());
+    ui.set_language_items(language_model(&demar_vpn_core::locale::tag()));
+    if !ui.get_vpn_connected() {
+        ui.set_vpn_status("Disconnected".into());
+    }
+    ui.set_server_title(demar_vpn_core::i18n::t("Not selected").into());
+}
+
 fn open_info_sheet(ui: &AppWindow, kind: i32) {
     let highlight = match kind {
         1 => "500 MB",
@@ -72,11 +111,18 @@ fn load_device_async(ui_weak: slint::Weak<AppWindow>) {
     });
 }
 
+fn os_ui_culture() -> String {
+    demar_vpn_core::device::windows_locale_for_init()
+}
+
 fn main() -> Result<(), slint::PlatformError> {
     let _instance = win32::claim_or_activate();
     demar_vpn_core::app_log::init();
+    demar_vpn_core::locale::init(&os_ui_culture());
 
     let ui = AppWindow::new()?;
+    apply_locale_ui(&ui);
+
     let name = demar_vpn_core::version::name();
     let code = demar_vpn_core::version::code();
     let ver = format!("{name} ({code})");
@@ -94,7 +140,6 @@ fn main() -> Result<(), slint::PlatformError> {
         demar_vpn_core::app_log::subscribe(Arc::new(move || {
             let ui_weak = ui_weak.clone();
             let _ = slint::invoke_from_event_loop(move || {
-                // Count always; body only while expanded (avoid rebuild while collapsed).
                 if let Some(ui) = ui_weak.upgrade() {
                     apply_journal(&ui, ui.get_journal_expanded());
                 }
@@ -146,6 +191,15 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     {
+        ui.on_social_clicked(move |i| {
+            let idx = i as usize;
+            if let Some(link) = demar_vpn_core::social::ALL.get(idx) {
+                win32::open_url(link.url);
+            }
+        });
+    }
+
+    {
         let ui_weak = ui.as_weak();
         ui.on_app_settings_clicked(move || {
             if let Some(ui) = ui_weak.upgrade() {
@@ -158,9 +212,44 @@ fn main() -> Result<(), slint::PlatformError> {
         let ui_weak = ui.as_weak();
         ui.on_app_settings_back(move || {
             if let Some(ui) = ui_weak.upgrade() {
+                ui.set_language_open(false);
                 ui.set_app_settings_open(false);
                 ui.set_journal_expanded(false);
                 ui.set_journal_text(SharedString::default());
+            }
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_language_clicked(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_language_items(language_model(&demar_vpn_core::locale::tag()));
+                ui.set_language_open(true);
+            }
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_language_dismissed(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_language_open(false);
+            }
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_language_picked(move |tag| {
+            let tag = tag.as_str();
+            if !demar_vpn_core::locale::set(tag) {
+                if let Some(ui) = ui_weak.upgrade() {
+                    ui.set_language_open(false);
+                }
+                return;
+            }
+            if let Some(ui) = ui_weak.upgrade() {
+                apply_locale_ui(&ui);
+                ui.set_language_open(false);
             }
         });
     }
@@ -180,6 +269,7 @@ fn main() -> Result<(), slint::PlatformError> {
             if n >= 3 {
                 tap_count.set(0);
                 if let Some(ui) = ui_weak.upgrade() {
+                    ui.set_language_open(false);
                     ui.set_app_settings_open(false);
                     ui.set_service_menu_open(true);
                     demar_vpn_core::app_log::append("[ui] service menu open");
@@ -211,7 +301,9 @@ fn main() -> Result<(), slint::PlatformError> {
             if let Some(ui) = ui_weak.upgrade() {
                 apply_journal(&ui, ui.get_journal_expanded());
             }
-            snacks.borrow_mut().show_success("Journal cleared.");
+            snacks
+                .borrow_mut()
+                .show_success(demar_vpn_core::i18n::t("Journal cleared."));
         });
     }
     {
@@ -222,13 +314,13 @@ fn main() -> Result<(), slint::PlatformError> {
             if trimmed.is_empty() {
                 snacks
                     .borrow_mut()
-                    .show_info("Journal is empty — nothing to share.");
+                    .show_info(demar_vpn_core::i18n::t("Journal is empty — nothing to share."));
                 return;
             }
             win32::set_clipboard_text(trimmed);
             snacks
                 .borrow_mut()
-                .show_success("Journal copied to clipboard.");
+                .show_success(demar_vpn_core::i18n::t("Journal copied to clipboard."));
         });
     }
 

@@ -3,13 +3,14 @@ import { FloatingToolbar } from "./components/floating_toolbar.slint";
 import { TitleBar } from "./components/title_bar.slint";
 import { Snackbar } from "./components/snackbar.slint";
 import { InfoSheetHost } from "./components/info_sheets.slint";
+import { LanguageSheetHost, LangItem } from "./components/language_sheet.slint";
 import { HomePage } from "./pages/home.slint";
 import { StubPage } from "./pages/stub_page.slint";
 import { SettingsPage } from "./pages/settings.slint";
 import { AppSettingsPage } from "./pages/app_settings.slint";
 import { ServiceMenuPage, DeviceKv } from "./pages/service_menu.slint";
 
-export { DemarTheme, DeviceKv }
+export { DemarTheme, DeviceKv, LangItem }
 
 export component AppWindow inherits Window {
     in-out property <string> app-title: "Demar VPN";
@@ -27,13 +28,16 @@ export component AppWindow inherits Window {
     in-out property <int> tab: 0;
     in-out property <bool> vpn-connected: false;
     in-out property <bool> vpn-busy: false;
-    in-out property <string> vpn-status: "Disconnected";
-    in-out property <string> server-title: "Not selected";
+    in-out property <string> vpn-status;
+    in-out property <string> server-title;
     in-out property <bool> snack-open: false;
     in-out property <string> snack-text;
     in-out property <int> snack-kind: 0;
     in-out property <bool> service-menu-open: false;
     in-out property <bool> app-settings-open: false;
+    in-out property <bool> language-open: false;
+    in-out property <string> language-display;
+    in-out property <[LangItem]> language-items;
     in-out property <string> version-line;
     in-out property <string> core-line: "sing-box - stub";
     in-out property <string> about-version;
@@ -58,6 +62,10 @@ export component AppWindow inherits Window {
     callback app-settings-clicked;
     callback app-settings-back;
     callback menu-soon;
+    callback social-clicked(int);
+    callback language-clicked;
+    callback language-dismissed;
+    callback language-picked(string);
     callback journal-expand;
     callback journal-clear;
     callback journal-share;
@@ -78,7 +86,6 @@ export component AppWindow inherits Window {
         ? DemarTheme.toolbar-chrome-margin
         : DemarTheme.snackbar-bottom;
 
-    // Fill only — border is a separate topmost stroke so overlays can't paint over it.
     Rectangle {
         x: 0px;
         y: 0px;
@@ -87,7 +94,6 @@ export component AppWindow inherits Window {
         border-radius: DemarTheme.window-radius;
         background: DemarTheme.background;
 
-        // Inset 1px: clipped content never covers the stroke AA.
         Rectangle {
             x: 1px;
             y: 1px;
@@ -119,7 +125,7 @@ export component AppWindow inherits Window {
                     if root.tab == 1: StubPage {
                         width: 100%;
                         height: 100%;
-                        title: "Servers";
+                        title: @tr("Servers");
                     }
                     if root.tab == 2: SettingsPage {
                         width: 100%;
@@ -129,11 +135,12 @@ export component AppWindow inherits Window {
                         version-tapped => { root.version-tapped(); }
                         app-settings-clicked => { root.app-settings-clicked(); }
                         menu-soon => { root.menu-soon(); }
+                        social-clicked(i) => { root.social-clicked(i); }
                     }
                     if root.tab == 3: StubPage {
                         width: 100%;
                         height: 100%;
-                        title: "Account";
+                        title: @tr("Account");
                     }
                 }
 
@@ -142,7 +149,9 @@ export component AppWindow inherits Window {
                     journal-expanded: root.journal-expanded;
                     journal-count: root.journal-count;
                     journal-text: root.journal-text;
+                    language-display: root.language-display;
                     back-clicked => { root.app-settings-back(); }
+                    language-clicked => { root.language-clicked(); }
                     journal-expand => { root.journal-expand(); }
                     journal-clear => { root.journal-clear(); }
                     journal-share => { root.journal-share(); }
@@ -163,7 +172,6 @@ export component AppWindow inherits Window {
                     crash-app => { root.service-crash(); }
                 }
 
-                // BottomChrome band: solid bg + top pad so page rows don't sit flush on the pills (C# margin 16).
                 if !root.overlay-open: Rectangle {
                     background: DemarTheme.background;
 
@@ -197,6 +205,16 @@ export component AppWindow inherits Window {
             action => { root.sheet-action(); }
         }
 
+        if root.language-open: LanguageSheetHost {
+            x: 0px;
+            y: 0px;
+            width: 100%;
+            height: 100%;
+            items: root.language-items;
+            dismissed => { root.language-dismissed(); }
+            picked(tag) => { root.language-picked(tag); }
+        }
+
         if root.snack-open: Snackbar {
             x: DemarTheme.toolbar-chrome-margin;
             y: parent.height - root.snack-bottom - self.height;
@@ -207,7 +225,6 @@ export component AppWindow inherits Window {
             copy-tapped => { root.snack-copy(); }
         }
 
-        // Stroke last — always above content/overlays/snackbar.
         Rectangle {
             x: 0px;
             y: 0px;

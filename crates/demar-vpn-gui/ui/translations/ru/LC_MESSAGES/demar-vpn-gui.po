@@ -1,0 +1,593 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+
+msgid "Connected"
+msgstr "Подключено"
+
+msgid "Not selected"
+msgstr "Не выбран"
+
+msgid "Account"
+msgstr "Аккаунт"
+
+msgid "Sign in to manage subscription and profile"
+msgstr "Войдите, чтобы управлять подпиской и профилем"
+
+msgid "ID copied"
+msgstr "ID скопирован"
+
+msgid "Plan"
+msgstr "План"
+
+msgid "Expires"
+msgstr "Истекает"
+
+msgid "today"
+msgstr "сегодня"
+
+msgid "Buy subscription"
+msgstr "Купить подписку"
+
+msgid "Renew subscription"
+msgstr "Продлить подписку"
+
+msgid "Notifications"
+msgstr "Уведомления"
+
+msgid "Notification settings"
+msgstr "Настройка уведомлений"
+
+msgid "Could not update notifications"
+msgstr "Не удалось обновить уведомления"
+
+msgid "Traffic this month"
+msgstr "Трафик за месяц"
+
+msgid "Traffic remaining: {0}"
+msgstr "Осталось трафика: {0}"
+
+msgid "Other"
+msgstr "Другое"
+
+msgid "Traffic unavailable"
+msgstr "Трафик недоступен"
+
+msgid "Increase limits"
+msgstr "Увеличить лимиты"
+
+msgid "Add loved ones to family"
+msgstr "Добавьте близких в семейную подписку"
+
+msgid "Your subscription can be used by four people"
+msgstr "Вашей подпиской можно пользоваться вчетвером"
+
+msgid "1 free spot"
+msgstr "Есть 1 свободное место"
+
+msgid "Change"
+msgstr "Изменить"
+
+msgid "Sign in"
+msgstr "Войти"
+
+msgid "Sign out"
+msgstr "Выйти"
+
+msgid "End session on this device"
+msgstr "Завершить сессию на этом устройстве"
+
+msgid "Sign out?"
+msgstr "Выйти?"
+
+msgid "End the session on this device."
+msgstr "Завершить сессию на этом устройстве."
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Loading…"
+msgstr "Загрузка…"
+
+msgid "Connection and app settings"
+msgstr "Настройки подключения и приложения"
+
+msgid "App settings"
+msgstr "Настройки приложения"
+
+msgid "Connection, diagnostics journal, and feature status"
+msgstr "Подключение, журнал диагностики и статус функций"
+
+msgid "Support"
+msgstr "Поддержка"
+
+msgid "Ask a question or get help with the app"
+msgstr "Задать вопрос или получить помощь по приложению"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "Create ticket"
+msgstr "Создать тикет"
+
+msgid "No tickets yet"
+msgstr "Тикетов пока нет"
+
+msgid "No messages"
+msgstr "Нет сообщений"
+
+msgid "Open"
+msgstr "Открыт"
+
+msgid "Closed"
+msgstr "Закрыт"
+
+msgid "Choose a topic"
+msgstr "Выберите тему"
+
+msgid "Select a topic for your request"
+msgstr "Тема обращения"
+
+msgid "No topics available"
+msgstr "Темы недоступны"
+
+msgid "Message"
+msgstr "Сообщение"
+
+msgid "Send"
+msgstr "Отправить"
+
+msgid "Attach"
+msgstr "Вложение"
+
+msgid "You can attach up to 10 photos"
+msgstr "Можно прикрепить не больше 10 фото"
+
+msgid "Ticket #{0}"
+msgstr "Тикет #{0}"
+
+msgid "Open ticket"
+msgstr "Открытый тикет"
+
+msgid "You already have an open ticket. Create a new one?"
+msgstr "У вас уже есть открытый тикет, создать новый?"
+
+msgid "Create new"
+msgstr "Создать новый"
+
+msgid "This ticket was opened in another source. Reply there or create a new ticket."
+msgstr "Тикет открыт в другом источнике. Ответьте там или создайте новый."
+
+msgid "This ticket is closed"
+msgstr "Тикет закрыт"
+
+msgid "Edit"
+msgstr "Изменить"
+
+msgid "Copy"
+msgstr "Скопировать"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Editing"
+msgstr "Редактирование"
+
+msgid "Message deleted"
+msgstr "Сообщение удалено"
+
+msgid "Attachment"
+msgstr "Вложение"
+
+msgid "File must not exceed 25 MB"
+msgstr "Файл не должен превышать 25 МБ"
+
+msgid "Could not open file picker"
+msgstr "Не удалось открыть выбор файла"
+
+msgid "Could not reach api. Try again"
+msgstr "Не удалось связаться с api. Попробуйте снова"
+
+msgid "Copied"
+msgstr "Скопировано"
+
+msgid "Invite friends with a link"
+msgstr "Пригласите друзей по ссылке"
+
+msgid "Get free premium"
+msgstr "Получите бесплатный премиум"
+
+msgid "Promo code"
+msgstr "Промокод"
+
+msgid "Activate a subscription promo code"
+msgstr "Активируйте промокод на подписку"
+
+msgid "Enter promo code"
+msgstr "Введите промокод"
+
+msgid "Activate"
+msgstr "Активировать"
+
+msgid "Promo code activated! Subscription has been applied."
+msgstr "Промокод активирован! Подписка применена."
+
+msgid "Promo code applied."
+msgstr "Промокод применён."
+
+msgid "Promo code not found."
+msgstr "Промокод не найден."
+
+msgid "This promo code has already been used."
+msgstr "Промокод уже был использован."
+
+msgid "You cannot activate this promo code."
+msgstr "Вы не можете активировать этот промокод."
+
+msgid "This promo code has expired."
+msgstr "Срок действия промокода истёк."
+
+msgid "Subscription"
+msgstr "Подписка"
+
+msgid "Pay"
+msgstr "Оплатить"
+
+msgid "Payment successful. Refresh the server list."
+msgstr "Оплата прошла успешно. Обновите список серверов."
+
+msgid "Payment failed"
+msgstr "Оплата не удалась"
+
+msgid "Couldn’t load plans"
+msgstr "Не удалось загрузить тарифы"
+
+msgid "Please try again in 3 seconds"
+msgstr "Повторите через 3 секунды"
+
+msgid "Apply"
+msgstr "Применить"
+
+msgid "Week"
+msgstr "Неделя"
+
+msgid "Month"
+msgstr "Месяц"
+
+msgid "3 months"
+msgstr "3 месяца"
+
+msgid "Year"
+msgstr "Год"
+
+msgid "per week"
+msgstr "в неделю"
+
+msgid "per month"
+msgstr "в месяц"
+
+msgid "per 3 months"
+msgstr "за 3 месяца"
+
+msgid "per year"
+msgstr "в год"
+
+msgid "Compare"
+msgstr "Сравнить"
+
+msgid "Compare plans"
+msgstr "Сравнить планы"
+
+msgid "Speed"
+msgstr "Скорость"
+
+msgid "Traffic"
+msgstr "Трафик"
+
+msgid "Family invites*"
+msgstr "Семейные приглашения*"
+
+msgid "Block ads via DNS"
+msgstr "Блокировка рекламы через DNS"
+
+msgid "*Not available yet."
+msgstr "*Пока недоступно."
+
+msgid "Popular"
+msgstr "Популярный"
+
+msgid "For everyday use"
+msgstr "Для повседневного использования"
+
+msgid "Maximum capabilities"
+msgstr "Максимум возможностей"
+
+msgid "Premium servers"
+msgstr "Premium-серверы"
+
+msgid "500 GB traffic"
+msgstr "500 ГБ трафика"
+
+msgid "Dedicated servers"
+msgstr "Выделенные серверы"
+
+msgid "3000 GB traffic"
+msgstr "3000 ГБ трафика"
+
+msgid "Documents"
+msgstr "Документы"
+
+msgid "Terms of use and privacy"
+msgstr "Условия использования и конфиденциальность"
+
+msgid "Terms of use"
+msgstr "Условия использования"
+
+msgid "Rules for using the service"
+msgstr "Правила использования сервиса"
+
+msgid "Privacy"
+msgstr "Конфиденциальность"
+
+msgid "How data is handled"
+msgstr "Как обрабатываются данные"
+
+msgid "Apps and sites excluded from the VPN tunnel"
+msgstr "Исключения приложений и сайтов из туннеля"
+
+msgid "Exclude selected apps and groups from the VPN"
+msgstr "Исключать выбранные приложения и группы из VPN"
+
+msgid "Custom apps"
+msgstr "Свои приложения"
+
+msgid "Custom sites"
+msgstr "Свои сайты"
+
+msgid "Paste links separated by commas"
+msgstr "Вставляйте ссылки через запятую"
+
+msgid "Available with Plus or VIP"
+msgstr "Доступно с подпиской Plus или VIP"
+
+msgid "Add app"
+msgstr "Добавить приложение"
+
+msgid "Add a .exe to the exclusion list"
+msgstr "Добавьте .exe в список исключений"
+
+msgid "Browse…"
+msgstr "В Проводнике"
+
+msgid ".exe name"
+msgstr "Имя .exe"
+
+msgid "Name must end with .exe"
+msgstr "Имя должно заканчиваться на .exe"
+
+msgid "Could not open File Explorer"
+msgstr "Не удалось открыть проводник"
+
+msgid "App Groups"
+msgstr "Группы приложений"
+
+msgid "Site Groups"
+msgstr "Группы сайтов"
+
+msgid "Launch at Windows sign-in"
+msgstr "Запускать при включении ПК"
+
+msgid "Open Demar VPN automatically after you sign in to Windows"
+msgstr "Автоматически открывать Demar VPN после входа в Windows"
+
+msgid "Install beta versions"
+msgstr "Устанавливать бета-версии"
+
+msgid "Get pre-release updates when available"
+msgstr "Получать предварительные обновления, если они есть"
+
+msgid "Leaving the beta channel"
+msgstr "Отключение бета-канала"
+
+msgid "If a beta newer than stable is installed, the app stays on the current version until a newer stable release is available — it will install automatically."
+msgstr "Если установлена бета новее стабильной, приложение останется на текущей версии до выхода более новой стабильной — она установится автоматически."
+
+msgid "Got it"
+msgstr "Понятно"
+
+msgid "Journal"
+msgstr "Журнал"
+
+msgid "App and VPN core messages"
+msgstr "Сообщения приложения и ядра VPN"
+
+msgid "Empty so far"
+msgstr "Пока пусто"
+
+msgid "Show journal"
+msgstr "Показать журнал"
+
+msgid "Clear"
+msgstr "Очистить"
+
+msgid "Share"
+msgstr "Поделиться"
+
+msgid "Journal cleared."
+msgstr "Журнал очищен."
+
+msgid "Journal is empty — nothing to share."
+msgstr "Журнал пуст — нечего отправить."
+
+msgid "Journal copied to clipboard."
+msgstr "Журнал скопирован в буфер обмена."
+
+msgid "Could not share journal: {0}"
+msgstr "Не удалось поделиться журналом: {0}"
+
+msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
+msgstr "Demar VPN — клиент Hysteria2 / sing-box.\n\nПодробности в репозитории проекта."
+
+msgid "Text copied to clipboard"
+msgstr "Текст скопирован в буфер обмена"
+
+msgid "Sign in / Register"
+msgstr "Вход/Регистрация"
+
+msgid "Continue"
+msgstr "Продолжить"
+
+msgid "Sent to"
+msgstr "Отправлено на"
+
+msgid "Resend code"
+msgstr "Отправить код снова"
+
+msgid "Authenticator code"
+msgstr "Код из аутентификатора"
+
+msgid "Invalid email"
+msgstr "Неправильный email"
+
+msgid "Could not sign in. Try again"
+msgstr "Не удалось войти. Попробуйте ещё раз"
+
+msgid "No connection to the server. Check the internet and try again"
+msgstr "Нет связи с сервером. Проверьте интернет и попробуйте снова"
+
+msgid "Could not load the document. Check the internet and try again"
+msgstr "Не удалось загрузить документ. Проверьте интернет и попробуйте снова"
+
+msgid "Account not found"
+msgstr "Аккаунт не найден"
+
+msgid "Create a new account for {0}?"
+msgstr "Создать новый аккаунт для {0}?"
+
+msgid "Create account"
+msgstr "Создать аккаунт"
+
+msgid "Fix email"
+msgstr "Исправить почту"
+
+msgid "Signed in"
+msgstr "Вход выполнен"
+
+msgid "No servers available for your subscription"
+msgstr "Нет доступных серверов для вашей подписки"
+
+msgid "Retry"
+msgstr "Повторить"
+
+msgid "Servers updated"
+msgstr "Серверы обновлены"
+
+msgid "Could not refresh servers"
+msgstr "Не удалось обновить серверы"
+
+msgid "Servers"
+msgstr "Сервера"
+
+msgid "Load"
+msgstr "Нагрузка"
+
+msgid "Direct"
+msgstr "Напрямую"
+
+msgid "Premium"
+msgstr "Premium"
+
+msgid "Coming soon"
+msgstr "Скоро"
+
+msgid "Server {0}"
+msgstr "Сервер {0}"
+
+msgid "Could not connect"
+msgstr "Не удалось подключиться"
+
+msgid "Connection lost"
+msgstr "Соединение потеряно"
+
+msgid "Server unavailable"
+msgstr "Сервер недоступен"
+
+msgid "Connection cancelled (UAC)"
+msgstr "Подключение отменено (UAC)"
+
+msgid "No permission for TUN. Confirm the UAC prompt when connecting."
+msgstr "Нет прав для TUN. Подтвердите запрос UAC при подключении."
+
+msgid "Update available"
+msgstr "Доступно обновление"
+
+msgid "Installed version {0}. Available {1}."
+msgstr "Установлена версия {0}. Доступна {1}."
+
+msgid "Update now"
+msgstr "Обновить сейчас"
+
+msgid "On next launch"
+msgstr "При следующем запуске"
+
+msgid "Could not download the update"
+msgstr "Не удалось скачать обновление"
+
+msgid "Update file is corrupt (SHA-256). Try again."
+msgstr "Файл обновления повреждён (SHA-256). Попробуйте снова."
+
+msgid "Downloading"
+msgstr "Загрузка"
+
+msgid "{0} day"
+msgstr "{0} день"
+
+msgid "{0} days_few"
+msgstr "{0} дня"
+
+msgid "{0} days"
+msgstr "{0} дней"
+
+msgid "Subscription is expiring!"
+msgstr "Подписка истекает!"
+
+msgid "You will lose internet in"
+msgstr "Вы лишитесь интернета через"
+
+msgid "Buy a subscription"
+msgstr "Купите подписку"
+
+msgid "Free version expires in"
+msgstr "Бесплатная версия истечет через"
+
+msgid "Secure internet"
+msgstr "Безопасный интернет"
+
+msgid "Now"
+msgstr "Сейчас"
+
+msgid "After"
+msgstr "После"
+
+msgid "{0} hour"
+msgstr "{0} час"
+
+msgid "{0} hours_few"
+msgstr "{0} часа"
+
+msgid "{0} hours"
+msgstr "{0} часов"
+
+msgid "{0} minute"
+msgstr "{0} минуту"
+
+msgid "{0} minutes_few"
+msgstr "{0} минуты"
+
+msgid "{0} minutes"
+msgstr "{0} минут"
+

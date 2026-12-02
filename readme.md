@@ -8,7 +8,9 @@ Platform: **Windows only** (x64). Android/iOS/macOS are out of scope.
 
 Core: **sing-box latest** (**Hysteria2 + Trojan + VLESS Reality**). Docs: https://sing-box.sagernet.org/
 
-**UI:** Slint, **dark theme only**, seed `#3A6EA5` (DemarTheme tokens; WinUI fallback parity). MVP: shell + Home connect stub + SnackBar + ServiceMenu (3 taps on Settings version; DeviceIdentity + Info bottom sheets) + unified components. VPN pipeline not wired yet.
+**UI:** Slint, **dark theme only**, seed `#3A6EA5` (DemarTheme tokens; WinUI fallback parity). MVP: shell + Home connect stub + SnackBar + ServiceMenu (3 taps on Settings version; DeviceIdentity + Info bottom sheets) + Settings hero/social + **13 languages** (`@tr` + bundled `.po`). VPN pipeline not wired yet.
+
+**Language:** App settings → Language. Persist `%LOCALAPPDATA%\DemarVpn\locale` (shared with C#). Sync catalogs: `pwsh scripts/sync_locales.ps1`.
 
 Layout: `filestree.md` · core: `readme-core.md`
 

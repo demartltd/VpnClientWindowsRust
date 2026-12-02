@@ -8,6 +8,8 @@ export global DemarTheme {
     out property <color> on-primary: #00315C;
     out property <color> primary-container: #2A4A6E;
     out property <color> on-primary-container: #D8E8F8;
+    // Slint = #RRGGBBAA. Android chips: primary @ 10%.
+    out property <color> primary-muted: #A5C8FF1A;
     // WinUI TextFillColorPrimary / muted gray for titles & subtitles (not blue-tinted on-*).
     out property <color> text: #FFFFFF;
     out property <color> text-muted: #B3B3B3;
@@ -40,12 +42,13 @@ export global DemarTheme {
     out property <length> window-radius: 8px;
 
     // Material Icons Outlined codepoints (fonts.google.com/icons)
-    out property <string> icon-home: "\u{e9e0}";
+    out property <string> icon-home: "\u{e88a}";
     out property <string> icon-servers: "\u{e80b}";
     out property <string> icon-settings: "\u{e8b8}";
     out property <string> icon-account: "\u{e7fd}";
     out property <string> icon-power: "\u{e8ac}";
-    out property <string> icon-shield: "\u{e9e0}";
+    // Material `shield_moon` Outlined — parity Android Settings `Icons.Outlined.ShieldMoon`
+    out property <string> icon-shield: "\u{eaa9}";
     out property <string> icon-chevron: "\u{e5cc}";
     out property <string> icon-minimize: "\u{e931}";
     out property <string> icon-close: "\u{e5cd}";

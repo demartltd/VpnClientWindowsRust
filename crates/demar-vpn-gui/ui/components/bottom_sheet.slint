@@ -3,6 +3,8 @@ import { DemarTheme } from "../theme.slint";
 /// Scrim + bottom panel + handle. Body via `@children`. Slide-up on create; dismiss = remove host.
 export component BottomSheetChrome inherits Rectangle {
     in property <bool> block-dismiss: false;
+    in property <length> pad-h: 24px;
+    in property <length> pad-bottom: 28px;
     callback dismissed;
 
     width: 100%;
@@ -49,9 +51,9 @@ export component BottomSheetChrome inherits Rectangle {
         }
 
         body-col := VerticalLayout {
-            padding-left: 24px;
-            padding-right: 24px;
-            padding-bottom: 28px;
+            padding-left: root.pad-h;
+            padding-right: root.pad-h;
+            padding-bottom: root.pad-bottom;
             spacing: 12px;
 
             Rectangle {

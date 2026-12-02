@@ -1,0 +1,593 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: hi\n"
+
+msgid "Connected"
+msgstr "कनेक्टेड"
+
+msgid "Not selected"
+msgstr "चयनित नहीं"
+
+msgid "Account"
+msgstr "खाता"
+
+msgid "Sign in to manage subscription and profile"
+msgstr "सदस्यता और प्रोफ़ाइल प्रबंधित करने के लिए साइन इन करें"
+
+msgid "ID copied"
+msgstr "ID कॉपी हो गया"
+
+msgid "Plan"
+msgstr "प्लान"
+
+msgid "Expires"
+msgstr "समाप्ति"
+
+msgid "today"
+msgstr "आज"
+
+msgid "Buy subscription"
+msgstr "सब्सक्रिप्शन खरीदें"
+
+msgid "Renew subscription"
+msgstr "सब्सक्रिप्शन नवीनीकरण"
+
+msgid "Notifications"
+msgstr "सूचनाएँ"
+
+msgid "Notification settings"
+msgstr "सूचना सेटिंग्स"
+
+msgid "Could not update notifications"
+msgstr "सूचनाएँ अपडेट नहीं हो सकीं"
+
+msgid "Traffic this month"
+msgstr "इस महीने का ट्रैफ़िक"
+
+msgid "Traffic remaining: {0}"
+msgstr "शेष ट्रैफ़िक: {0}"
+
+msgid "Other"
+msgstr "अन्य"
+
+msgid "Traffic unavailable"
+msgstr "ट्रैफ़िक उपलब्ध नहीं"
+
+msgid "Increase limits"
+msgstr "सीमाएँ बढ़ाएँ"
+
+msgid "Add loved ones to family"
+msgstr "प्रियजनों को फ़ैमिली में जोड़ें"
+
+msgid "Your subscription can be used by four people"
+msgstr "आपकी सब्सक्रिप्शन चार लोग उपयोग कर सकते हैं"
+
+msgid "1 free spot"
+msgstr "1 खाली स्थान"
+
+msgid "Change"
+msgstr "बदलें"
+
+msgid "Sign in"
+msgstr "साइन इन"
+
+msgid "Sign out"
+msgstr "साइन आउट"
+
+msgid "End session on this device"
+msgstr "इस डिवाइस पर सेशन समाप्त करें"
+
+msgid "Sign out?"
+msgstr "साइन आउट?"
+
+msgid "End the session on this device."
+msgstr "इस डिवाइस पर सेशन समाप्त करें।"
+
+msgid "Cancel"
+msgstr "रद्द करें"
+
+msgid "Loading…"
+msgstr "लोड हो रहा है…"
+
+msgid "Connection and app settings"
+msgstr "कनेक्शन और ऐप सेटिंग्स"
+
+msgid "App settings"
+msgstr "ऐप सेटिंग्स"
+
+msgid "Connection, diagnostics journal, and feature status"
+msgstr "कनेक्शन, डायग्नोस्टिक्स जर्नल और फ़ीचर स्टेटस"
+
+msgid "Support"
+msgstr "सहायता"
+
+msgid "Ask a question or get help with the app"
+msgstr "प्रश्न पूछें या ऐप में मदद लें"
+
+msgid "Language"
+msgstr "भाषा"
+
+msgid "Create ticket"
+msgstr "टिकट बनाएँ"
+
+msgid "No tickets yet"
+msgstr "अभी कोई टिकट नहीं"
+
+msgid "No messages"
+msgstr "कोई संदेश नहीं"
+
+msgid "Open"
+msgstr "खुला"
+
+msgid "Closed"
+msgstr "बंद"
+
+msgid "Choose a topic"
+msgstr "विषय चुनें"
+
+msgid "Select a topic for your request"
+msgstr "अपने अनुरोध के लिए विषय चुनें"
+
+msgid "No topics available"
+msgstr "कोई विषय उपलब्ध नहीं"
+
+msgid "Message"
+msgstr "संदेश"
+
+msgid "Send"
+msgstr "भेजें"
+
+msgid "Attach"
+msgstr "अटैच करें"
+
+msgid "You can attach up to 10 photos"
+msgstr "आप 10 तक फ़ोटो संलग्न कर सकते हैं"
+
+msgid "Ticket #{0}"
+msgstr "टिकट #{0}"
+
+msgid "Open ticket"
+msgstr "खुला टिकट"
+
+msgid "You already have an open ticket. Create a new one?"
+msgstr "आपके पास पहले से खुला टिकट है। नया बनाएँ?"
+
+msgid "Create new"
+msgstr "नया बनाएँ"
+
+msgid "This ticket was opened in another source. Reply there or create a new ticket."
+msgstr "यह टिकट किसी अन्य स्रोत में खोला गया। वहीं जवाब दें या नया टिकट बनाएँ।"
+
+msgid "This ticket is closed"
+msgstr "यह टिकट बंद है"
+
+msgid "Edit"
+msgstr "संपादित करें"
+
+msgid "Copy"
+msgstr "कॉपी"
+
+msgid "Delete"
+msgstr "हटाएँ"
+
+msgid "Save"
+msgstr "सहेजें"
+
+msgid "Editing"
+msgstr "संपादन"
+
+msgid "Message deleted"
+msgstr "संदेश हटाया गया"
+
+msgid "Attachment"
+msgstr "अटैचमेंट"
+
+msgid "File must not exceed 25 MB"
+msgstr "फ़ाइल 25 MB से अधिक नहीं होनी चाहिए"
+
+msgid "Could not open file picker"
+msgstr "फ़ाइल चयनकर्ता नहीं खुल सका"
+
+msgid "Could not reach api. Try again"
+msgstr "api से संपर्क नहीं हो सका। फिर कोशिश करें"
+
+msgid "Copied"
+msgstr "कॉपी हो गया"
+
+msgid "Invite friends with a link"
+msgstr "लिंक से मित्रों को आमंत्रित करें"
+
+msgid "Get free premium"
+msgstr "मुफ़्त प्रीमियम पाएँ"
+
+msgid "Promo code"
+msgstr "प्रोमो कोड"
+
+msgid "Activate a subscription promo code"
+msgstr "सब्सक्रिप्शन प्रोमो कोड सक्रिय करें"
+
+msgid "Enter promo code"
+msgstr "प्रोमो कोड दर्ज करें"
+
+msgid "Activate"
+msgstr "सक्रिय करें"
+
+msgid "Promo code activated! Subscription has been applied."
+msgstr "प्रोमो कोड सक्रिय! सब्सक्रिप्शन लागू हो गई।"
+
+msgid "Promo code applied."
+msgstr "प्रोमो कोड लागू हो गया।"
+
+msgid "Promo code not found."
+msgstr "प्रोमो कोड नहीं मिला।"
+
+msgid "This promo code has already been used."
+msgstr "यह प्रोमो कोड पहले ही उपयोग हो चुका है।"
+
+msgid "You cannot activate this promo code."
+msgstr "आप यह प्रोमो कोड सक्रिय नहीं कर सकते।"
+
+msgid "This promo code has expired."
+msgstr "यह प्रोमो कोड समाप्त हो चुका है।"
+
+msgid "Subscription"
+msgstr "सब्सक्रिप्शन"
+
+msgid "Pay"
+msgstr "भुगतान"
+
+msgid "Payment successful. Refresh the server list."
+msgstr "भुगतान सफल। सर्वर सूची रीफ़्रेश करें।"
+
+msgid "Payment failed"
+msgstr "भुगतान विफल"
+
+msgid "Couldn’t load plans"
+msgstr "प्लान लोड नहीं हो सके"
+
+msgid "Please try again in 3 seconds"
+msgstr "कृपया 3 सेकंड बाद फिर कोशिश करें"
+
+msgid "Apply"
+msgstr "लागू करें"
+
+msgid "Week"
+msgstr "सप्ताह"
+
+msgid "Month"
+msgstr "महीना"
+
+msgid "3 months"
+msgstr "3 महीने"
+
+msgid "Year"
+msgstr "वर्ष"
+
+msgid "per week"
+msgstr "प्रति सप्ताह"
+
+msgid "per month"
+msgstr "प्रति माह"
+
+msgid "per 3 months"
+msgstr "प्रति 3 महीने"
+
+msgid "per year"
+msgstr "प्रति वर्ष"
+
+msgid "Compare"
+msgstr "तुलना करें"
+
+msgid "Compare plans"
+msgstr "प्लान तुलना करें"
+
+msgid "Speed"
+msgstr "स्पीड"
+
+msgid "Traffic"
+msgstr "ट्रैफ़िक"
+
+msgid "Family invites*"
+msgstr "फ़ैमिली आमंत्रण*"
+
+msgid "Block ads via DNS"
+msgstr "DNS से विज्ञापन ब्लॉक करें"
+
+msgid "*Not available yet."
+msgstr "*अभी उपलब्ध नहीं।"
+
+msgid "Popular"
+msgstr "लोकप्रिय"
+
+msgid "For everyday use"
+msgstr "रोज़मर्रा के उपयोग के लिए"
+
+msgid "Maximum capabilities"
+msgstr "अधिकतम क्षमताएँ"
+
+msgid "Premium servers"
+msgstr "प्रीमियम सर्वर"
+
+msgid "500 GB traffic"
+msgstr "500 GB ट्रैफ़िक"
+
+msgid "Dedicated servers"
+msgstr "समर्पित सर्वर"
+
+msgid "3000 GB traffic"
+msgstr "3000 GB ट्रैफ़िक"
+
+msgid "Documents"
+msgstr "दस्तावेज़"
+
+msgid "Terms of use and privacy"
+msgstr "उपयोग की शर्तें और गोपनीयता"
+
+msgid "Terms of use"
+msgstr "उपयोग की शर्तें"
+
+msgid "Rules for using the service"
+msgstr "सेवा उपयोग के नियम"
+
+msgid "Privacy"
+msgstr "गोपनीयता"
+
+msgid "How data is handled"
+msgstr "डेटा कैसे हैंडल किया जाता है"
+
+msgid "Apps and sites excluded from the VPN tunnel"
+msgstr "VPN टनल से बाहर ऐप और साइटें"
+
+msgid "Exclude selected apps and groups from the VPN"
+msgstr "चयनित ऐप और समूहों को VPN से बाहर रखें"
+
+msgid "Custom apps"
+msgstr "कस्टम ऐप"
+
+msgid "Custom sites"
+msgstr "कस्टम साइटें"
+
+msgid "Paste links separated by commas"
+msgstr "लिंक अल्पविराम से अलग करके पेस्ट करें"
+
+msgid "Available with Plus or VIP"
+msgstr "Plus या VIP के साथ उपलब्ध"
+
+msgid "Add app"
+msgstr "ऐप जोड़ें"
+
+msgid "Add a .exe to the exclusion list"
+msgstr "बहिष्करण सूची में .exe जोड़ें"
+
+msgid "Browse…"
+msgstr "ब्राउज़…"
+
+msgid ".exe name"
+msgstr ".exe नाम"
+
+msgid "Name must end with .exe"
+msgstr "नाम .exe पर समाप्त होना चाहिए"
+
+msgid "Could not open File Explorer"
+msgstr "फ़ाइल एक्सप्लोरर नहीं खुल सका"
+
+msgid "App Groups"
+msgstr "ऐप समूह"
+
+msgid "Site Groups"
+msgstr "साइट समूह"
+
+msgid "Launch at Windows sign-in"
+msgstr "Windows साइन-इन पर लॉन्च करें"
+
+msgid "Open Demar VPN automatically after you sign in to Windows"
+msgstr "Windows में साइन इन के बाद Demar VPN अपने आप खोलें"
+
+msgid "Install beta versions"
+msgstr "बीटा संस्करण इंस्टॉल करें"
+
+msgid "Get pre-release updates when available"
+msgstr "उपलब्ध होने पर प्री-रिलीज़ अपडेट प्राप्त करें"
+
+msgid "Leaving the beta channel"
+msgstr "बीटा चैनल छोड़ना"
+
+msgid "If a beta newer than stable is installed, the app stays on the current version until a newer stable release is available — it will install automatically."
+msgstr "यदि स्थिर से नया बीटा इंस्टॉल है, तो ऐप वर्तमान संस्करण पर रहेगा जब तक नया स्थिर उपलब्ध न हो — वह अपने आप इंस्टॉल होगा।"
+
+msgid "Got it"
+msgstr "समझ गया"
+
+msgid "Journal"
+msgstr "जर्नल"
+
+msgid "App and VPN core messages"
+msgstr "ऐप और VPN कोर संदेश"
+
+msgid "Empty so far"
+msgstr "अभी खाली"
+
+msgid "Show journal"
+msgstr "जर्नल दिखाएँ"
+
+msgid "Clear"
+msgstr "साफ़ करें"
+
+msgid "Share"
+msgstr "शेयर"
+
+msgid "Journal cleared."
+msgstr "जर्नल साफ़ हो गया।"
+
+msgid "Journal is empty — nothing to share."
+msgstr "जर्नल खाली है — साझा करने के लिए कुछ नहीं।"
+
+msgid "Journal copied to clipboard."
+msgstr "जर्नल क्लिपबोर्ड पर कॉपी हो गया।"
+
+msgid "Could not share journal: {0}"
+msgstr "जर्नल साझा नहीं हो सका: {0}"
+
+msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
+msgstr "Demar VPN — Hysteria2 / sing-box क्लाइंट।\n\nविवरण प्रोजेक्ट रिपॉज़िटरी में।"
+
+msgid "Text copied to clipboard"
+msgstr "टेक्स्ट क्लिपबोर्ड पर कॉपी हो गया"
+
+msgid "Sign in / Register"
+msgstr "साइन इन / पंजीकरण"
+
+msgid "Continue"
+msgstr "जारी रखें"
+
+msgid "Sent to"
+msgstr "भेजा गया"
+
+msgid "Resend code"
+msgstr "कोड फिर भेजें"
+
+msgid "Authenticator code"
+msgstr "ऑथेंटिकेटर कोड"
+
+msgid "Invalid email"
+msgstr "अमान्य ईमेल"
+
+msgid "Could not sign in. Try again"
+msgstr "साइन इन नहीं हो सका। फिर कोशिश करें"
+
+msgid "No connection to the server. Check the internet and try again"
+msgstr "सर्वर से कनेक्शन नहीं। इंटरनेट जाँचें और फिर कोशिश करें"
+
+msgid "Could not load the document. Check the internet and try again"
+msgstr "दस्तावेज़ लोड नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें"
+
+msgid "Account not found"
+msgstr "खाता नहीं मिला"
+
+msgid "Create a new account for {0}?"
+msgstr "{0} के लिए नया खाता बनाएँ?"
+
+msgid "Create account"
+msgstr "खाता बनाएँ"
+
+msgid "Fix email"
+msgstr "ईमेल ठीक करें"
+
+msgid "Signed in"
+msgstr "साइन इन हो गया"
+
+msgid "No servers available for your subscription"
+msgstr "आपकी सब्सक्रिप्शन के लिए कोई सर्वर उपलब्ध नहीं"
+
+msgid "Retry"
+msgstr "फिर कोशिश"
+
+msgid "Servers updated"
+msgstr "सर्वर अपडेट हुए"
+
+msgid "Could not refresh servers"
+msgstr "सर्वर रीफ़्रेश नहीं हो सके"
+
+msgid "Servers"
+msgstr "सर्वर"
+
+msgid "Load"
+msgstr "लोड"
+
+msgid "Direct"
+msgstr "डायरेक्ट"
+
+msgid "Premium"
+msgstr "Premium"
+
+msgid "Coming soon"
+msgstr "जल्द आ रहा है"
+
+msgid "Server {0}"
+msgstr "सर्वर {0}"
+
+msgid "Could not connect"
+msgstr "कनेक्ट नहीं हो सका"
+
+msgid "Connection lost"
+msgstr "कनेक्शन टूट गया"
+
+msgid "Server unavailable"
+msgstr "सर्वर उपलब्ध नहीं"
+
+msgid "Connection cancelled (UAC)"
+msgstr "कनेक्शन रद्द (UAC)"
+
+msgid "No permission for TUN. Confirm the UAC prompt when connecting."
+msgstr "TUN की अनुमति नहीं। कनेक्ट करते समय UAC पुष्टि करें।"
+
+msgid "Update available"
+msgstr "अपडेट उपलब्ध"
+
+msgid "Installed version {0}. Available {1}."
+msgstr "इंस्टॉल संस्करण {0}. उपलब्ध {1}."
+
+msgid "Update now"
+msgstr "अभी अपडेट करें"
+
+msgid "On next launch"
+msgstr "अगले लॉन्च पर"
+
+msgid "Could not download the update"
+msgstr "अपडेट डाउनलोड नहीं हो सका"
+
+msgid "Update file is corrupt (SHA-256). Try again."
+msgstr "अपडेट फ़ाइल खराब है (SHA-256)। फिर कोशिश करें।"
+
+msgid "Downloading"
+msgstr "डाउनलोड हो रहा है"
+
+msgid "{0} day"
+msgstr "{0} दिन"
+
+msgid "{0} days_few"
+msgstr "{0} दिन"
+
+msgid "{0} days"
+msgstr "{0} दिन"
+
+msgid "Subscription is expiring!"
+msgstr "सदस्यता समाप्त हो रही है!"
+
+msgid "You will lose internet in"
+msgstr "आप इंटरनेट खो देंगे"
+
+msgid "Buy a subscription"
+msgstr "सदस्यता खरीदें"
+
+msgid "Free version expires in"
+msgstr "मुफ़्त संस्करण समाप्त होगा"
+
+msgid "Secure internet"
+msgstr "सुरक्षित इंटरनेट"
+
+msgid "Now"
+msgstr "अभी"
+
+msgid "After"
+msgstr "बाद में"
+
+msgid "{0} hour"
+msgstr "{0} घंटा"
+
+msgid "{0} hours_few"
+msgstr "{0} घंटे"
+
+msgid "{0} hours"
+msgstr "{0} घंटे"
+
+msgid "{0} minute"
+msgstr "{0} मिनट"
+
+msgid "{0} minutes_few"
+msgstr "{0} मिनट"
+
+msgid "{0} minutes"
+msgstr "{0} मिनट"
+

@@ -260,6 +260,11 @@ fn os_arch() -> String {
     }
 }
 
+/// OS UI locale name (e.g. `en-US`) for [`crate::locale::init`].
+pub fn windows_locale_for_init() -> String {
+    locale_name()
+}
+
 fn locale_name() -> String {
     let mut buf = [0u16; 85];
     let n = unsafe { GetUserDefaultLocaleName(&mut buf) };

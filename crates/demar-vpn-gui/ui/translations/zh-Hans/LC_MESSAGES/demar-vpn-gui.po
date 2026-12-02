@@ -1,0 +1,593 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-Hans\n"
+
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Not selected"
+msgstr "未选择"
+
+msgid "Account"
+msgstr "账户"
+
+msgid "Sign in to manage subscription and profile"
+msgstr "登录以管理订阅和账户"
+
+msgid "ID copied"
+msgstr "已复制 ID"
+
+msgid "Plan"
+msgstr "套餐"
+
+msgid "Expires"
+msgstr "到期"
+
+msgid "today"
+msgstr "今天"
+
+msgid "Buy subscription"
+msgstr "购买订阅"
+
+msgid "Renew subscription"
+msgstr "续订"
+
+msgid "Notifications"
+msgstr "通知"
+
+msgid "Notification settings"
+msgstr "通知设置"
+
+msgid "Could not update notifications"
+msgstr "无法更新通知"
+
+msgid "Traffic this month"
+msgstr "本月流量"
+
+msgid "Traffic remaining: {0}"
+msgstr "剩余流量：{0}"
+
+msgid "Other"
+msgstr "其他"
+
+msgid "Traffic unavailable"
+msgstr "流量不可用"
+
+msgid "Increase limits"
+msgstr "提升限额"
+
+msgid "Add loved ones to family"
+msgstr "将家人加入家庭订阅"
+
+msgid "Your subscription can be used by four people"
+msgstr "您的订阅可供四人使用"
+
+msgid "1 free spot"
+msgstr "剩余 1 个名额"
+
+msgid "Change"
+msgstr "更改"
+
+msgid "Sign in"
+msgstr "登录"
+
+msgid "Sign out"
+msgstr "退出登录"
+
+msgid "End session on this device"
+msgstr "结束此设备上的会话"
+
+msgid "Sign out?"
+msgstr "退出登录？"
+
+msgid "End the session on this device."
+msgstr "结束此设备上的会话。"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Loading…"
+msgstr "加载中…"
+
+msgid "Connection and app settings"
+msgstr "连接与应用设置"
+
+msgid "App settings"
+msgstr "应用设置"
+
+msgid "Connection, diagnostics journal, and feature status"
+msgstr "连接、诊断日志与功能状态"
+
+msgid "Support"
+msgstr "支持"
+
+msgid "Ask a question or get help with the app"
+msgstr "提问或获取应用帮助"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "Create ticket"
+msgstr "创建工单"
+
+msgid "No tickets yet"
+msgstr "暂无工单"
+
+msgid "No messages"
+msgstr "暂无消息"
+
+msgid "Open"
+msgstr "进行中"
+
+msgid "Closed"
+msgstr "已关闭"
+
+msgid "Choose a topic"
+msgstr "选择主题"
+
+msgid "Select a topic for your request"
+msgstr "为请求选择主题"
+
+msgid "No topics available"
+msgstr "暂无可用主题"
+
+msgid "Message"
+msgstr "消息"
+
+msgid "Send"
+msgstr "发送"
+
+msgid "Attach"
+msgstr "附加"
+
+msgid "You can attach up to 10 photos"
+msgstr "最多可附加 10 张照片"
+
+msgid "Ticket #{0}"
+msgstr "工单 #{0}"
+
+msgid "Open ticket"
+msgstr "进行中的工单"
+
+msgid "You already have an open ticket. Create a new one?"
+msgstr "您已有进行中的工单。要创建新的吗？"
+
+msgid "Create new"
+msgstr "创建新工单"
+
+msgid "This ticket was opened in another source. Reply there or create a new ticket."
+msgstr "此工单在其他渠道打开。请在那边回复或创建新工单。"
+
+msgid "This ticket is closed"
+msgstr "此工单已关闭"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Editing"
+msgstr "编辑中"
+
+msgid "Message deleted"
+msgstr "消息已删除"
+
+msgid "Attachment"
+msgstr "附件"
+
+msgid "File must not exceed 25 MB"
+msgstr "文件不得超过 25 MB"
+
+msgid "Could not open file picker"
+msgstr "无法打开文件选择器"
+
+msgid "Could not reach api. Try again"
+msgstr "无法连接 api。请重试"
+
+msgid "Copied"
+msgstr "已复制"
+
+msgid "Invite friends with a link"
+msgstr "通过链接邀请好友"
+
+msgid "Get free premium"
+msgstr "获取免费高级版"
+
+msgid "Promo code"
+msgstr "优惠码"
+
+msgid "Activate a subscription promo code"
+msgstr "激活订阅优惠码"
+
+msgid "Enter promo code"
+msgstr "输入优惠码"
+
+msgid "Activate"
+msgstr "激活"
+
+msgid "Promo code activated! Subscription has been applied."
+msgstr "优惠码已激活！订阅已生效。"
+
+msgid "Promo code applied."
+msgstr "优惠码已应用。"
+
+msgid "Promo code not found."
+msgstr "未找到优惠码。"
+
+msgid "This promo code has already been used."
+msgstr "此优惠码已被使用。"
+
+msgid "You cannot activate this promo code."
+msgstr "您无法激活此优惠码。"
+
+msgid "This promo code has expired."
+msgstr "此优惠码已过期。"
+
+msgid "Subscription"
+msgstr "订阅"
+
+msgid "Pay"
+msgstr "支付"
+
+msgid "Payment successful. Refresh the server list."
+msgstr "支付成功。请刷新服务器列表。"
+
+msgid "Payment failed"
+msgstr "支付失败"
+
+msgid "Couldn’t load plans"
+msgstr "无法加载套餐"
+
+msgid "Please try again in 3 seconds"
+msgstr "请在 3 秒后重试"
+
+msgid "Apply"
+msgstr "应用"
+
+msgid "Week"
+msgstr "周"
+
+msgid "Month"
+msgstr "月"
+
+msgid "3 months"
+msgstr "3 个月"
+
+msgid "Year"
+msgstr "年"
+
+msgid "per week"
+msgstr "每周"
+
+msgid "per month"
+msgstr "每月"
+
+msgid "per 3 months"
+msgstr "每3个月"
+
+msgid "per year"
+msgstr "每年"
+
+msgid "Compare"
+msgstr "比较"
+
+msgid "Compare plans"
+msgstr "对比套餐"
+
+msgid "Speed"
+msgstr "速度"
+
+msgid "Traffic"
+msgstr "流量"
+
+msgid "Family invites*"
+msgstr "家庭邀请*"
+
+msgid "Block ads via DNS"
+msgstr "通过 DNS 拦截广告"
+
+msgid "*Not available yet."
+msgstr "*暂未提供。"
+
+msgid "Popular"
+msgstr "热门"
+
+msgid "For everyday use"
+msgstr "适合日常使用"
+
+msgid "Maximum capabilities"
+msgstr "最大能力"
+
+msgid "Premium servers"
+msgstr "高级服务器"
+
+msgid "500 GB traffic"
+msgstr "500 GB 流量"
+
+msgid "Dedicated servers"
+msgstr "专属服务器"
+
+msgid "3000 GB traffic"
+msgstr "3000 GB 流量"
+
+msgid "Documents"
+msgstr "文档"
+
+msgid "Terms of use and privacy"
+msgstr "使用条款与隐私"
+
+msgid "Terms of use"
+msgstr "使用条款"
+
+msgid "Rules for using the service"
+msgstr "服务使用规则"
+
+msgid "Privacy"
+msgstr "隐私"
+
+msgid "How data is handled"
+msgstr "数据处理方式"
+
+msgid "Apps and sites excluded from the VPN tunnel"
+msgstr "从 VPN 隧道排除的应用和网站"
+
+msgid "Exclude selected apps and groups from the VPN"
+msgstr "从 VPN 排除所选应用和分组"
+
+msgid "Custom apps"
+msgstr "自定义应用"
+
+msgid "Custom sites"
+msgstr "自定义网站"
+
+msgid "Paste links separated by commas"
+msgstr "用逗号分隔粘贴链接"
+
+msgid "Available with Plus or VIP"
+msgstr "Plus 或 VIP 可用"
+
+msgid "Add app"
+msgstr "添加应用"
+
+msgid "Add a .exe to the exclusion list"
+msgstr "将 .exe 添加到排除列表"
+
+msgid "Browse…"
+msgstr "浏览…"
+
+msgid ".exe name"
+msgstr ".exe 名称"
+
+msgid "Name must end with .exe"
+msgstr "名称必须以 .exe 结尾"
+
+msgid "Could not open File Explorer"
+msgstr "无法打开资源管理器"
+
+msgid "App Groups"
+msgstr "应用组"
+
+msgid "Site Groups"
+msgstr "网站组"
+
+msgid "Launch at Windows sign-in"
+msgstr "Windows 登录时启动"
+
+msgid "Open Demar VPN automatically after you sign in to Windows"
+msgstr "登录 Windows 后自动打开 Demar VPN"
+
+msgid "Install beta versions"
+msgstr "安装测试版"
+
+msgid "Get pre-release updates when available"
+msgstr "有可用时获取预发布更新"
+
+msgid "Leaving the beta channel"
+msgstr "退出测试通道"
+
+msgid "If a beta newer than stable is installed, the app stays on the current version until a newer stable release is available — it will install automatically."
+msgstr "如果已安装比正式版更新的测试版，应用将保持当前版本，直到有更新的正式版可用——届时会自动安装。"
+
+msgid "Got it"
+msgstr "知道了"
+
+msgid "Journal"
+msgstr "日志"
+
+msgid "App and VPN core messages"
+msgstr "应用与 VPN 核心消息"
+
+msgid "Empty so far"
+msgstr "暂无内容"
+
+msgid "Show journal"
+msgstr "显示日志"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "Share"
+msgstr "分享"
+
+msgid "Journal cleared."
+msgstr "日志已清空。"
+
+msgid "Journal is empty — nothing to share."
+msgstr "日志为空 — 没有可分享的内容。"
+
+msgid "Journal copied to clipboard."
+msgstr "日志已复制到剪贴板。"
+
+msgid "Could not share journal: {0}"
+msgstr "无法分享日志：{0}"
+
+msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
+msgstr "Demar VPN — Hysteria2 / sing-box 客户端。\n\n详情见项目仓库。"
+
+msgid "Text copied to clipboard"
+msgstr "文本已复制到剪贴板"
+
+msgid "Sign in / Register"
+msgstr "登录 / 注册"
+
+msgid "Continue"
+msgstr "继续"
+
+msgid "Sent to"
+msgstr "已发送至"
+
+msgid "Resend code"
+msgstr "重新发送验证码"
+
+msgid "Authenticator code"
+msgstr "验证器代码"
+
+msgid "Invalid email"
+msgstr "邮箱无效"
+
+msgid "Could not sign in. Try again"
+msgstr "无法登录。请重试"
+
+msgid "No connection to the server. Check the internet and try again"
+msgstr "无法连接服务器。请检查网络后重试"
+
+msgid "Could not load the document. Check the internet and try again"
+msgstr "无法加载文档。请检查网络后重试"
+
+msgid "Account not found"
+msgstr "未找到账户"
+
+msgid "Create a new account for {0}?"
+msgstr "要为 {0} 创建新账户吗？"
+
+msgid "Create account"
+msgstr "创建账户"
+
+msgid "Fix email"
+msgstr "修改邮箱"
+
+msgid "Signed in"
+msgstr "已登录"
+
+msgid "No servers available for your subscription"
+msgstr "您的订阅没有可用服务器"
+
+msgid "Retry"
+msgstr "重试"
+
+msgid "Servers updated"
+msgstr "服务器已更新"
+
+msgid "Could not refresh servers"
+msgstr "无法刷新服务器"
+
+msgid "Servers"
+msgstr "服务器"
+
+msgid "Load"
+msgstr "负载"
+
+msgid "Direct"
+msgstr "直连"
+
+msgid "Premium"
+msgstr "Premium"
+
+msgid "Coming soon"
+msgstr "即将推出"
+
+msgid "Server {0}"
+msgstr "服务器 {0}"
+
+msgid "Could not connect"
+msgstr "无法连接"
+
+msgid "Connection lost"
+msgstr "连接已断开"
+
+msgid "Server unavailable"
+msgstr "服务器不可用"
+
+msgid "Connection cancelled (UAC)"
+msgstr "连接已取消 (UAC)"
+
+msgid "No permission for TUN. Confirm the UAC prompt when connecting."
+msgstr "没有 TUN 权限。连接时请确认 UAC 提示。"
+
+msgid "Update available"
+msgstr "有可用更新"
+
+msgid "Installed version {0}. Available {1}."
+msgstr "已安装版本 {0}。可用版本 {1}。"
+
+msgid "Update now"
+msgstr "立即更新"
+
+msgid "On next launch"
+msgstr "下次启动时"
+
+msgid "Could not download the update"
+msgstr "无法下载更新"
+
+msgid "Update file is corrupt (SHA-256). Try again."
+msgstr "更新文件损坏 (SHA-256)。请重试。"
+
+msgid "Downloading"
+msgstr "下载中"
+
+msgid "{0} day"
+msgstr "{0} 天"
+
+msgid "{0} days_few"
+msgstr "{0} 天"
+
+msgid "{0} days"
+msgstr "{0} 天"
+
+msgid "Subscription is expiring!"
+msgstr "订阅即将到期！"
+
+msgid "You will lose internet in"
+msgstr "您将在以下时间后失去网络"
+
+msgid "Buy a subscription"
+msgstr "请购买订阅"
+
+msgid "Free version expires in"
+msgstr "免费版将在以下流量后到期"
+
+msgid "Secure internet"
+msgstr "安全网络"
+
+msgid "Now"
+msgstr "现在"
+
+msgid "After"
+msgstr "到期后"
+
+msgid "{0} hour"
+msgstr "{0} 小时"
+
+msgid "{0} hours_few"
+msgstr "{0} 小时"
+
+msgid "{0} hours"
+msgstr "{0} 小时"
+
+msgid "{0} minute"
+msgstr "{0} 分钟"
+
+msgid "{0} minutes_few"
+msgstr "{0} 分钟"
+
+msgid "{0} minutes"
+msgstr "{0} 分钟"
+

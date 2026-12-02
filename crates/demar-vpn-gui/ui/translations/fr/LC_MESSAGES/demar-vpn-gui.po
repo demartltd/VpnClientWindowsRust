@@ -1,0 +1,593 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+
+msgid "Connected"
+msgstr "Connecté"
+
+msgid "Not selected"
+msgstr "Non sélectionné"
+
+msgid "Account"
+msgstr "Compte"
+
+msgid "Sign in to manage subscription and profile"
+msgstr "Connectez-vous pour gérer l’abonnement et le profil"
+
+msgid "ID copied"
+msgstr "ID copié"
+
+msgid "Plan"
+msgstr "Offre"
+
+msgid "Expires"
+msgstr "Expire"
+
+msgid "today"
+msgstr "aujourd’hui"
+
+msgid "Buy subscription"
+msgstr "Acheter un abonnement"
+
+msgid "Renew subscription"
+msgstr "Renouveler l’abonnement"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Notification settings"
+msgstr "Réglages des notifications"
+
+msgid "Could not update notifications"
+msgstr "Impossible de mettre à jour les notifications"
+
+msgid "Traffic this month"
+msgstr "Trafic ce mois-ci"
+
+msgid "Traffic remaining: {0}"
+msgstr "Trafic restant : {0}"
+
+msgid "Other"
+msgstr "Autre"
+
+msgid "Traffic unavailable"
+msgstr "Trafic indisponible"
+
+msgid "Increase limits"
+msgstr "Augmenter les limites"
+
+msgid "Add loved ones to family"
+msgstr "Ajoutez vos proches à la famille"
+
+msgid "Your subscription can be used by four people"
+msgstr "Votre abonnement peut être utilisé par quatre personnes"
+
+msgid "1 free spot"
+msgstr "1 place libre"
+
+msgid "Change"
+msgstr "Modifier"
+
+msgid "Sign in"
+msgstr "Connexion"
+
+msgid "Sign out"
+msgstr "Déconnexion"
+
+msgid "End session on this device"
+msgstr "Terminer la session sur cet appareil"
+
+msgid "Sign out?"
+msgstr "Se déconnecter ?"
+
+msgid "End the session on this device."
+msgstr "Terminez la session sur cet appareil."
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Loading…"
+msgstr "Chargement…"
+
+msgid "Connection and app settings"
+msgstr "Réglages de connexion et de l’app"
+
+msgid "App settings"
+msgstr "Réglages de l’app"
+
+msgid "Connection, diagnostics journal, and feature status"
+msgstr "Connexion, journal de diagnostic et état des fonctions"
+
+msgid "Support"
+msgstr "Assistance"
+
+msgid "Ask a question or get help with the app"
+msgstr "Posez une question ou obtenez de l’aide sur l’app"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Create ticket"
+msgstr "Créer un ticket"
+
+msgid "No tickets yet"
+msgstr "Pas encore de tickets"
+
+msgid "No messages"
+msgstr "Aucun message"
+
+msgid "Open"
+msgstr "Ouvert"
+
+msgid "Closed"
+msgstr "Fermé"
+
+msgid "Choose a topic"
+msgstr "Choisissez un sujet"
+
+msgid "Select a topic for your request"
+msgstr "Sélectionnez un sujet pour votre demande"
+
+msgid "No topics available"
+msgstr "Aucun sujet disponible"
+
+msgid "Message"
+msgstr "Message"
+
+msgid "Send"
+msgstr "Envoyer"
+
+msgid "Attach"
+msgstr "Joindre"
+
+msgid "You can attach up to 10 photos"
+msgstr "Vous pouvez joindre jusqu’à 10 photos"
+
+msgid "Ticket #{0}"
+msgstr "Ticket #{0}"
+
+msgid "Open ticket"
+msgstr "Ticket ouvert"
+
+msgid "You already have an open ticket. Create a new one?"
+msgstr "Vous avez déjà un ticket ouvert. En créer un nouveau ?"
+
+msgid "Create new"
+msgstr "Créer"
+
+msgid "This ticket was opened in another source. Reply there or create a new ticket."
+msgstr "Ce ticket a été ouvert depuis une autre source. Répondez là-bas ou créez un nouveau ticket."
+
+msgid "This ticket is closed"
+msgstr "Ce ticket est fermé"
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Editing"
+msgstr "Modification"
+
+msgid "Message deleted"
+msgstr "Message supprimé"
+
+msgid "Attachment"
+msgstr "Pièce jointe"
+
+msgid "File must not exceed 25 MB"
+msgstr "Le fichier ne doit pas dépasser 25 Mo"
+
+msgid "Could not open file picker"
+msgstr "Impossible d’ouvrir le sélecteur de fichiers"
+
+msgid "Could not reach api. Try again"
+msgstr "Impossible d’atteindre l’api. Réessayez"
+
+msgid "Copied"
+msgstr "Copié"
+
+msgid "Invite friends with a link"
+msgstr "Invitez des amis avec un lien"
+
+msgid "Get free premium"
+msgstr "Obtenez le premium gratuit"
+
+msgid "Promo code"
+msgstr "Code promo"
+
+msgid "Activate a subscription promo code"
+msgstr "Activez un code promo d’abonnement"
+
+msgid "Enter promo code"
+msgstr "Saisir le code promo"
+
+msgid "Activate"
+msgstr "Activer"
+
+msgid "Promo code activated! Subscription has been applied."
+msgstr "Code promo activé ! L’abonnement a été appliqué."
+
+msgid "Promo code applied."
+msgstr "Code promo appliqué."
+
+msgid "Promo code not found."
+msgstr "Code promo introuvable."
+
+msgid "This promo code has already been used."
+msgstr "Ce code promo a déjà été utilisé."
+
+msgid "You cannot activate this promo code."
+msgstr "Vous ne pouvez pas activer ce code promo."
+
+msgid "This promo code has expired."
+msgstr "Ce code promo a expiré."
+
+msgid "Subscription"
+msgstr "Abonnement"
+
+msgid "Pay"
+msgstr "Payer"
+
+msgid "Payment successful. Refresh the server list."
+msgstr "Paiement réussi. Actualisez la liste des serveurs."
+
+msgid "Payment failed"
+msgstr "Échec du paiement"
+
+msgid "Couldn’t load plans"
+msgstr "Impossible de charger les offres"
+
+msgid "Please try again in 3 seconds"
+msgstr "Réessayez dans 3 secondes"
+
+msgid "Apply"
+msgstr "Appliquer"
+
+msgid "Week"
+msgstr "Semaine"
+
+msgid "Month"
+msgstr "Mois"
+
+msgid "3 months"
+msgstr "3 mois"
+
+msgid "Year"
+msgstr "Année"
+
+msgid "per week"
+msgstr "par semaine"
+
+msgid "per month"
+msgstr "par mois"
+
+msgid "per 3 months"
+msgstr "par 3 mois"
+
+msgid "per year"
+msgstr "par an"
+
+msgid "Compare"
+msgstr "Comparer"
+
+msgid "Compare plans"
+msgstr "Comparer les offres"
+
+msgid "Speed"
+msgstr "Vitesse"
+
+msgid "Traffic"
+msgstr "Trafic"
+
+msgid "Family invites*"
+msgstr "Invitations famille*"
+
+msgid "Block ads via DNS"
+msgstr "Bloquer les pubs via DNS"
+
+msgid "*Not available yet."
+msgstr "*Pas encore disponible."
+
+msgid "Popular"
+msgstr "Populaire"
+
+msgid "For everyday use"
+msgstr "Pour un usage quotidien"
+
+msgid "Maximum capabilities"
+msgstr "Capacités maximales"
+
+msgid "Premium servers"
+msgstr "Serveurs premium"
+
+msgid "500 GB traffic"
+msgstr "500 Go de trafic"
+
+msgid "Dedicated servers"
+msgstr "Serveurs dédiés"
+
+msgid "3000 GB traffic"
+msgstr "3000 Go de trafic"
+
+msgid "Documents"
+msgstr "Documents"
+
+msgid "Terms of use and privacy"
+msgstr "Conditions d’utilisation et confidentialité"
+
+msgid "Terms of use"
+msgstr "Conditions d’utilisation"
+
+msgid "Rules for using the service"
+msgstr "Règles d’utilisation du service"
+
+msgid "Privacy"
+msgstr "Confidentialité"
+
+msgid "How data is handled"
+msgstr "Comment les données sont traitées"
+
+msgid "Apps and sites excluded from the VPN tunnel"
+msgstr "Apps et sites exclus du tunnel VPN"
+
+msgid "Exclude selected apps and groups from the VPN"
+msgstr "Exclure les apps et groupes sélectionnés du VPN"
+
+msgid "Custom apps"
+msgstr "Apps personnalisées"
+
+msgid "Custom sites"
+msgstr "Sites personnalisés"
+
+msgid "Paste links separated by commas"
+msgstr "Collez des liens séparés par des virgules"
+
+msgid "Available with Plus or VIP"
+msgstr "Disponible avec Plus ou VIP"
+
+msgid "Add app"
+msgstr "Ajouter une app"
+
+msgid "Add a .exe to the exclusion list"
+msgstr "Ajouter un .exe à la liste d’exclusion"
+
+msgid "Browse…"
+msgstr "Parcourir…"
+
+msgid ".exe name"
+msgstr "Nom .exe"
+
+msgid "Name must end with .exe"
+msgstr "Le nom doit se terminer par .exe"
+
+msgid "Could not open File Explorer"
+msgstr "Impossible d’ouvrir l’Explorateur de fichiers"
+
+msgid "App Groups"
+msgstr "Groupes d’apps"
+
+msgid "Site Groups"
+msgstr "Groupes de sites"
+
+msgid "Launch at Windows sign-in"
+msgstr "Lancer à la connexion Windows"
+
+msgid "Open Demar VPN automatically after you sign in to Windows"
+msgstr "Ouvrir Demar VPN automatiquement après la connexion à Windows"
+
+msgid "Install beta versions"
+msgstr "Installer les versions bêta"
+
+msgid "Get pre-release updates when available"
+msgstr "Recevoir les mises à jour préliminaires si disponibles"
+
+msgid "Leaving the beta channel"
+msgstr "Quitter le canal bêta"
+
+msgid "If a beta newer than stable is installed, the app stays on the current version until a newer stable release is available — it will install automatically."
+msgstr "Si une bêta plus récente que la version stable est installée, l’app reste sur la version actuelle jusqu’à une stable plus récente — elle s’installera automatiquement."
+
+msgid "Got it"
+msgstr "Compris"
+
+msgid "Journal"
+msgstr "Journal"
+
+msgid "App and VPN core messages"
+msgstr "Messages de l’app et du noyau VPN"
+
+msgid "Empty so far"
+msgstr "Vide pour l’instant"
+
+msgid "Show journal"
+msgstr "Afficher le journal"
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid "Share"
+msgstr "Partager"
+
+msgid "Journal cleared."
+msgstr "Journal effacé."
+
+msgid "Journal is empty — nothing to share."
+msgstr "Le journal est vide — rien à partager."
+
+msgid "Journal copied to clipboard."
+msgstr "Journal copié dans le presse-papiers."
+
+msgid "Could not share journal: {0}"
+msgstr "Impossible de partager le journal : {0}"
+
+msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
+msgstr "Demar VPN — client Hysteria2 / sing-box.\n\nDétails dans le dépôt du projet."
+
+msgid "Text copied to clipboard"
+msgstr "Texte copié dans le presse-papiers"
+
+msgid "Sign in / Register"
+msgstr "Connexion / Inscription"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Sent to"
+msgstr "Envoyé à"
+
+msgid "Resend code"
+msgstr "Renvoyer le code"
+
+msgid "Authenticator code"
+msgstr "Code d’authentification"
+
+msgid "Invalid email"
+msgstr "E-mail non valide"
+
+msgid "Could not sign in. Try again"
+msgstr "Impossible de se connecter. Réessayez"
+
+msgid "No connection to the server. Check the internet and try again"
+msgstr "Pas de connexion au serveur. Vérifiez Internet et réessayez"
+
+msgid "Could not load the document. Check the internet and try again"
+msgstr "Impossible de charger le document. Vérifiez Internet et réessayez"
+
+msgid "Account not found"
+msgstr "Compte introuvable"
+
+msgid "Create a new account for {0}?"
+msgstr "Créer un nouveau compte pour {0} ?"
+
+msgid "Create account"
+msgstr "Créer un compte"
+
+msgid "Fix email"
+msgstr "Corriger l’e-mail"
+
+msgid "Signed in"
+msgstr "Connecté"
+
+msgid "No servers available for your subscription"
+msgstr "Aucun serveur disponible pour votre abonnement"
+
+msgid "Retry"
+msgstr "Réessayer"
+
+msgid "Servers updated"
+msgstr "Serveurs mis à jour"
+
+msgid "Could not refresh servers"
+msgstr "Impossible d’actualiser les serveurs"
+
+msgid "Servers"
+msgstr "Serveurs"
+
+msgid "Load"
+msgstr "Charge"
+
+msgid "Direct"
+msgstr "Direct"
+
+msgid "Premium"
+msgstr "Premium"
+
+msgid "Coming soon"
+msgstr "Bientôt"
+
+msgid "Server {0}"
+msgstr "Serveur {0}"
+
+msgid "Could not connect"
+msgstr "Impossible de se connecter"
+
+msgid "Connection lost"
+msgstr "Connexion perdue"
+
+msgid "Server unavailable"
+msgstr "Serveur indisponible"
+
+msgid "Connection cancelled (UAC)"
+msgstr "Connexion annulée (UAC)"
+
+msgid "No permission for TUN. Confirm the UAC prompt when connecting."
+msgstr "Pas d’autorisation TUN. Confirmez l’invite UAC lors de la connexion."
+
+msgid "Update available"
+msgstr "Mise à jour disponible"
+
+msgid "Installed version {0}. Available {1}."
+msgstr "Version installée {0}. Disponible {1}."
+
+msgid "Update now"
+msgstr "Mettre à jour maintenant"
+
+msgid "On next launch"
+msgstr "Au prochain lancement"
+
+msgid "Could not download the update"
+msgstr "Impossible de télécharger la mise à jour"
+
+msgid "Update file is corrupt (SHA-256). Try again."
+msgstr "Le fichier de mise à jour est corrompu (SHA-256). Réessayez."
+
+msgid "Downloading"
+msgstr "Téléchargement"
+
+msgid "{0} day"
+msgstr "{0} jour"
+
+msgid "{0} days_few"
+msgstr "{0} jours"
+
+msgid "{0} days"
+msgstr "{0} jours"
+
+msgid "Subscription is expiring!"
+msgstr "L’abonnement expire !"
+
+msgid "You will lose internet in"
+msgstr "Vous perdrez Internet dans"
+
+msgid "Buy a subscription"
+msgstr "Achetez un abonnement"
+
+msgid "Free version expires in"
+msgstr "La version gratuite expire dans"
+
+msgid "Secure internet"
+msgstr "Internet sécurisé"
+
+msgid "Now"
+msgstr "Maintenant"
+
+msgid "After"
+msgstr "Après"
+
+msgid "{0} hour"
+msgstr "{0} heure"
+
+msgid "{0} hours_few"
+msgstr "{0} heures"
+
+msgid "{0} hours"
+msgstr "{0} heures"
+
+msgid "{0} minute"
+msgstr "{0} minute"
+
+msgid "{0} minutes_few"
+msgstr "{0} minutes"
+
+msgid "{0} minutes"
+msgstr "{0} minutes"
+

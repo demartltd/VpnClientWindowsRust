@@ -8,6 +8,7 @@ description = "Demar VPN Windows core (sing-box pipeline)"
 
 [dependencies]
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+serde_json = "1"
 sha2 = "0.10"
 windows = { version = "0.61", features = [
     "Win32_Globalization",

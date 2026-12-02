@@ -1,0 +1,593 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ja\n"
+
+msgid "Connected"
+msgstr "接続済み"
+
+msgid "Not selected"
+msgstr "未選択"
+
+msgid "Account"
+msgstr "アカウント"
+
+msgid "Sign in to manage subscription and profile"
+msgstr "サブスクリプションとプロフィールを管理するにはサインインしてください"
+
+msgid "ID copied"
+msgstr "ID をコピーしました"
+
+msgid "Plan"
+msgstr "プラン"
+
+msgid "Expires"
+msgstr "有効期限"
+
+msgid "today"
+msgstr "今日"
+
+msgid "Buy subscription"
+msgstr "サブスクリプションを購入"
+
+msgid "Renew subscription"
+msgstr "サブスクリプションを更新"
+
+msgid "Notifications"
+msgstr "通知"
+
+msgid "Notification settings"
+msgstr "通知設定"
+
+msgid "Could not update notifications"
+msgstr "通知を更新できませんでした"
+
+msgid "Traffic this month"
+msgstr "今月のトラフィック"
+
+msgid "Traffic remaining: {0}"
+msgstr "残りトラフィック: {0}"
+
+msgid "Other"
+msgstr "その他"
+
+msgid "Traffic unavailable"
+msgstr "トラフィックを利用できません"
+
+msgid "Increase limits"
+msgstr "上限を増やす"
+
+msgid "Add loved ones to family"
+msgstr "家族をファミリーに追加"
+
+msgid "Your subscription can be used by four people"
+msgstr "サブスクリプションは4人で利用できます"
+
+msgid "1 free spot"
+msgstr "空き枠 1"
+
+msgid "Change"
+msgstr "変更"
+
+msgid "Sign in"
+msgstr "サインイン"
+
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgid "End session on this device"
+msgstr "このデバイスでセッションを終了"
+
+msgid "Sign out?"
+msgstr "サインアウトしますか？"
+
+msgid "End the session on this device."
+msgstr "このデバイスでセッションを終了します。"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Loading…"
+msgstr "読み込み中…"
+
+msgid "Connection and app settings"
+msgstr "接続とアプリ設定"
+
+msgid "App settings"
+msgstr "アプリ設定"
+
+msgid "Connection, diagnostics journal, and feature status"
+msgstr "接続、診断ジャーナル、機能ステータス"
+
+msgid "Support"
+msgstr "サポート"
+
+msgid "Ask a question or get help with the app"
+msgstr "質問する、またはアプリのヘルプを受ける"
+
+msgid "Language"
+msgstr "言語"
+
+msgid "Create ticket"
+msgstr "チケットを作成"
+
+msgid "No tickets yet"
+msgstr "チケットはまだありません"
+
+msgid "No messages"
+msgstr "メッセージなし"
+
+msgid "Open"
+msgstr "オープン"
+
+msgid "Closed"
+msgstr "クローズ"
+
+msgid "Choose a topic"
+msgstr "トピックを選択"
+
+msgid "Select a topic for your request"
+msgstr "リクエストのトピックを選択"
+
+msgid "No topics available"
+msgstr "利用可能なトピックがありません"
+
+msgid "Message"
+msgstr "メッセージ"
+
+msgid "Send"
+msgstr "送信"
+
+msgid "Attach"
+msgstr "添付"
+
+msgid "You can attach up to 10 photos"
+msgstr "写真は最大 10 枚まで添付できます"
+
+msgid "Ticket #{0}"
+msgstr "チケット #{0}"
+
+msgid "Open ticket"
+msgstr "オープンなチケット"
+
+msgid "You already have an open ticket. Create a new one?"
+msgstr "すでにオープンなチケットがあります。新規作成しますか？"
+
+msgid "Create new"
+msgstr "新規作成"
+
+msgid "This ticket was opened in another source. Reply there or create a new ticket."
+msgstr "このチケットは別の経路で開かれました。そちらで返信するか、新しいチケットを作成してください。"
+
+msgid "This ticket is closed"
+msgstr "このチケットはクローズされています"
+
+msgid "Edit"
+msgstr "編集"
+
+msgid "Copy"
+msgstr "コピー"
+
+msgid "Delete"
+msgstr "削除"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Editing"
+msgstr "編集中"
+
+msgid "Message deleted"
+msgstr "メッセージを削除しました"
+
+msgid "Attachment"
+msgstr "添付ファイル"
+
+msgid "File must not exceed 25 MB"
+msgstr "ファイルは 25 MB 以下である必要があります"
+
+msgid "Could not open file picker"
+msgstr "ファイル選択を開けませんでした"
+
+msgid "Could not reach api. Try again"
+msgstr "api に接続できません。もう一度お試しください"
+
+msgid "Copied"
+msgstr "コピーしました"
+
+msgid "Invite friends with a link"
+msgstr "リンクで友達を招待"
+
+msgid "Get free premium"
+msgstr "無料プレミアムを入手"
+
+msgid "Promo code"
+msgstr "プロモコード"
+
+msgid "Activate a subscription promo code"
+msgstr "サブスクリプションのプロモコードを有効化"
+
+msgid "Enter promo code"
+msgstr "プロモコードを入力"
+
+msgid "Activate"
+msgstr "有効化"
+
+msgid "Promo code activated! Subscription has been applied."
+msgstr "プロモコードが有効になりました！サブスクリプションが適用されました。"
+
+msgid "Promo code applied."
+msgstr "プロモコードが適用されました。"
+
+msgid "Promo code not found."
+msgstr "プロモコードが見つかりません。"
+
+msgid "This promo code has already been used."
+msgstr "このプロモコードはすでに使用済みです。"
+
+msgid "You cannot activate this promo code."
+msgstr "このプロモコードは有効化できません。"
+
+msgid "This promo code has expired."
+msgstr "このプロモコードは期限切れです。"
+
+msgid "Subscription"
+msgstr "サブスクリプション"
+
+msgid "Pay"
+msgstr "支払う"
+
+msgid "Payment successful. Refresh the server list."
+msgstr "支払いが完了しました。サーバー一覧を更新してください。"
+
+msgid "Payment failed"
+msgstr "支払いに失敗しました"
+
+msgid "Couldn’t load plans"
+msgstr "プランを読み込めません"
+
+msgid "Please try again in 3 seconds"
+msgstr "3秒後にもう一度お試しください"
+
+msgid "Apply"
+msgstr "適用"
+
+msgid "Week"
+msgstr "週"
+
+msgid "Month"
+msgstr "月"
+
+msgid "3 months"
+msgstr "3か月"
+
+msgid "Year"
+msgstr "年"
+
+msgid "per week"
+msgstr "週あたり"
+
+msgid "per month"
+msgstr "月あたり"
+
+msgid "per 3 months"
+msgstr "3か月あたり"
+
+msgid "per year"
+msgstr "年あたり"
+
+msgid "Compare"
+msgstr "比較"
+
+msgid "Compare plans"
+msgstr "プランを比較"
+
+msgid "Speed"
+msgstr "速度"
+
+msgid "Traffic"
+msgstr "トラフィック"
+
+msgid "Family invites*"
+msgstr "ファミリー招待*"
+
+msgid "Block ads via DNS"
+msgstr "DNS で広告をブロック"
+
+msgid "*Not available yet."
+msgstr "*まだ利用できません。"
+
+msgid "Popular"
+msgstr "人気"
+
+msgid "For everyday use"
+msgstr "日常使いに"
+
+msgid "Maximum capabilities"
+msgstr "最大限の機能"
+
+msgid "Premium servers"
+msgstr "プレミアムサーバー"
+
+msgid "500 GB traffic"
+msgstr "500 GB トラフィック"
+
+msgid "Dedicated servers"
+msgstr "専用サーバー"
+
+msgid "3000 GB traffic"
+msgstr "3000 GB トラフィック"
+
+msgid "Documents"
+msgstr "書類"
+
+msgid "Terms of use and privacy"
+msgstr "利用規約とプライバシー"
+
+msgid "Terms of use"
+msgstr "利用規約"
+
+msgid "Rules for using the service"
+msgstr "サービス利用規約"
+
+msgid "Privacy"
+msgstr "プライバシー"
+
+msgid "How data is handled"
+msgstr "データの取り扱い"
+
+msgid "Apps and sites excluded from the VPN tunnel"
+msgstr "VPNトンネルから除外するアプリとサイト"
+
+msgid "Exclude selected apps and groups from the VPN"
+msgstr "選択したアプリとグループをVPNから除外"
+
+msgid "Custom apps"
+msgstr "カスタムアプリ"
+
+msgid "Custom sites"
+msgstr "カスタムサイト"
+
+msgid "Paste links separated by commas"
+msgstr "カンマ区切りでリンクを貼り付け"
+
+msgid "Available with Plus or VIP"
+msgstr "PlusまたはVIPで利用可能"
+
+msgid "Add app"
+msgstr "アプリを追加"
+
+msgid "Add a .exe to the exclusion list"
+msgstr "除外リストに.exeを追加"
+
+msgid "Browse…"
+msgstr "参照…"
+
+msgid ".exe name"
+msgstr ".exe名"
+
+msgid "Name must end with .exe"
+msgstr "名前は.exeで終わる必要があります"
+
+msgid "Could not open File Explorer"
+msgstr "エクスプローラーを開けませんでした"
+
+msgid "App Groups"
+msgstr "アプリグループ"
+
+msgid "Site Groups"
+msgstr "サイトグループ"
+
+msgid "Launch at Windows sign-in"
+msgstr "Windowsサインイン時に起動"
+
+msgid "Open Demar VPN automatically after you sign in to Windows"
+msgstr "Windowsにサインインした後、Demar VPNを自動で開く"
+
+msgid "Install beta versions"
+msgstr "ベータ版をインストール"
+
+msgid "Get pre-release updates when available"
+msgstr "利用可能な場合はプレリリース更新を取得"
+
+msgid "Leaving the beta channel"
+msgstr "ベータチャネルを終了"
+
+msgid "If a beta newer than stable is installed, the app stays on the current version until a newer stable release is available — it will install automatically."
+msgstr "安定版より新しいベータがインストールされている場合、より新しい安定版が出るまで現在のバージョンのままになり、自動でインストールされます。"
+
+msgid "Got it"
+msgstr "了解"
+
+msgid "Journal"
+msgstr "ジャーナル"
+
+msgid "App and VPN core messages"
+msgstr "アプリと VPN コアのメッセージ"
+
+msgid "Empty so far"
+msgstr "まだ空です"
+
+msgid "Show journal"
+msgstr "ジャーナルを表示"
+
+msgid "Clear"
+msgstr "クリア"
+
+msgid "Share"
+msgstr "共有"
+
+msgid "Journal cleared."
+msgstr "ジャーナルをクリアしました。"
+
+msgid "Journal is empty — nothing to share."
+msgstr "ジャーナルが空のため共有するものがありません。"
+
+msgid "Journal copied to clipboard."
+msgstr "ジャーナルをクリップボードにコピーしました。"
+
+msgid "Could not share journal: {0}"
+msgstr "ジャーナルを共有できませんでした: {0}"
+
+msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
+msgstr "Demar VPN — Hysteria2 / sing-box クライアント。\n\n詳細はプロジェクトリポジトリを参照してください。"
+
+msgid "Text copied to clipboard"
+msgstr "テキストをクリップボードにコピーしました"
+
+msgid "Sign in / Register"
+msgstr "サインイン / 登録"
+
+msgid "Continue"
+msgstr "続ける"
+
+msgid "Sent to"
+msgstr "送信先"
+
+msgid "Resend code"
+msgstr "コードを再送信"
+
+msgid "Authenticator code"
+msgstr "認証アプリのコード"
+
+msgid "Invalid email"
+msgstr "無効なメールアドレス"
+
+msgid "Could not sign in. Try again"
+msgstr "サインインできませんでした。もう一度お試しください"
+
+msgid "No connection to the server. Check the internet and try again"
+msgstr "サーバーに接続できません。インターネットを確認して再試行してください"
+
+msgid "Could not load the document. Check the internet and try again"
+msgstr "書類を読み込めませんでした。インターネットを確認して再試行してください"
+
+msgid "Account not found"
+msgstr "アカウントが見つかりません"
+
+msgid "Create a new account for {0}?"
+msgstr "{0} の新しいアカウントを作成しますか？"
+
+msgid "Create account"
+msgstr "アカウントを作成"
+
+msgid "Fix email"
+msgstr "メールを修正"
+
+msgid "Signed in"
+msgstr "サインインしました"
+
+msgid "No servers available for your subscription"
+msgstr "サブスクリプションで利用できるサーバーがありません"
+
+msgid "Retry"
+msgstr "再試行"
+
+msgid "Servers updated"
+msgstr "サーバーを更新しました"
+
+msgid "Could not refresh servers"
+msgstr "サーバーを更新できませんでした"
+
+msgid "Servers"
+msgstr "サーバー"
+
+msgid "Load"
+msgstr "負荷"
+
+msgid "Direct"
+msgstr "ダイレクト"
+
+msgid "Premium"
+msgstr "Premium"
+
+msgid "Coming soon"
+msgstr "近日公開"
+
+msgid "Server {0}"
+msgstr "サーバー {0}"
+
+msgid "Could not connect"
+msgstr "接続できませんでした"
+
+msgid "Connection lost"
+msgstr "接続が切断されました"
+
+msgid "Server unavailable"
+msgstr "サーバーを利用できません"
+
+msgid "Connection cancelled (UAC)"
+msgstr "接続がキャンセルされました (UAC)"
+
+msgid "No permission for TUN. Confirm the UAC prompt when connecting."
+msgstr "TUNの権限がありません。接続時にUACプロンプトを承認してください。"
+
+msgid "Update available"
+msgstr "アップデートがあります"
+
+msgid "Installed version {0}. Available {1}."
+msgstr "インストール済みバージョン {0}。利用可能 {1}。"
+
+msgid "Update now"
+msgstr "今すぐ更新"
+
+msgid "On next launch"
+msgstr "次回起動時"
+
+msgid "Could not download the update"
+msgstr "アップデートをダウンロードできませんでした"
+
+msgid "Update file is corrupt (SHA-256). Try again."
+msgstr "アップデートファイルが破損しています (SHA-256)。もう一度お試しください。"
+
+msgid "Downloading"
+msgstr "ダウンロード中"
+
+msgid "{0} day"
+msgstr "{0} 日"
+
+msgid "{0} days_few"
+msgstr "{0} 日"
+
+msgid "{0} days"
+msgstr "{0} 日"
+
+msgid "Subscription is expiring!"
+msgstr "サブスクリプションの期限が近づいています！"
+
+msgid "You will lose internet in"
+msgstr "インターネットが使えなくなるまで"
+
+msgid "Buy a subscription"
+msgstr "サブスクリプションを購入してください"
+
+msgid "Free version expires in"
+msgstr "無料版の残り"
+
+msgid "Secure internet"
+msgstr "安全なインターネット"
+
+msgid "Now"
+msgstr "現在"
+
+msgid "After"
+msgstr "期限後"
+
+msgid "{0} hour"
+msgstr "{0}時間"
+
+msgid "{0} hours_few"
+msgstr "{0}時間"
+
+msgid "{0} hours"
+msgstr "{0}時間"
+
+msgid "{0} minute"
+msgstr "{0}分"
+
+msgid "{0} minutes_few"
+msgstr "{0}分"
+
+msgid "{0} minutes"
+msgstr "{0}分"
+

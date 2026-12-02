@@ -76,7 +76,7 @@ impl Snackbar {
         self.show(Kind::Error, text);
     }
     pub fn show_soon(&mut self) {
-        self.show_info("Coming soon");
+        self.show_info(demar_vpn_core::i18n::t("Coming soon"));
     }
 
     pub fn dismiss(&mut self) {

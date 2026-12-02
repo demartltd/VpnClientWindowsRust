@@ -954,6 +954,7 @@ name = "demar-vpn-core"
 version = "1.0.45"
 dependencies = [
  "chrono",
+ "serde_json",
  "sha2",
  "windows 0.61.3",
  "windows-registry",

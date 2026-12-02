@@ -1,0 +1,65 @@
+import { DemarTheme } from "../theme.slint";
+import { BottomSheetChrome } from "./bottom_sheet.slint";
+
+export struct LangItem {
+    tag: string,
+    name: string,
+    flag: image,
+    selected: bool,
+}
+
+component FlagCell inherits Rectangle {
+    in property <LangItem> item;
+    callback clicked;
+
+    min-width: 48px;
+    min-height: 48px;
+    horizontal-stretch: 1;
+    border-radius: 10px;
+    background: root.item.selected ? #A5C8FF2E : transparent;
+    border-width: root.item.selected ? 2px : 0px;
+    border-color: DemarTheme.primary;
+
+    Image {
+        x: (parent.width - 28px) / 2;
+        y: (parent.height - 28px) / 2;
+        width: 28px;
+        height: 28px;
+        source: root.item.flag;
+        image-fit: contain;
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+/// Flag grid — parity Apple macOS `LanguageMenuSheet` (5 cols, tap applies, no title/Cancel).
+export component LanguageSheetHost inherits Rectangle {
+    in property <[LangItem]> items;
+    callback dismissed;
+    callback picked(string);
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    BottomSheetChrome {
+        width: 100%;
+        height: 100%;
+        pad-h: 16px;
+        pad-bottom: 8px;
+        dismissed => { root.dismissed(); }
+
+        GridLayout {
+            spacing: 10px;
+            for item[i] in root.items: FlagCell {
+                row: floor(i / 5);
+                col: mod(i, 5);
+                item: item;
+                clicked => { root.picked(item.tag); }
+            }
+        }
+    }
+}
