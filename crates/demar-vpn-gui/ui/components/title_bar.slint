@@ -1,0 +1,57 @@
+import "../fonts/MaterialIcons-Regular.ttf";
+import { DemarTheme } from "../theme.slint";
+
+component CaptionButton inherits Rectangle {
+    in property <string> glyph;
+    in property <length> icon-size: 18px;
+    callback clicked;
+
+    width: 46px;
+    height: 100%;
+    background: transparent;
+
+    // Nudge glyph down a couple px inside a taller title bar.
+    Text {
+        y: 2px;
+        width: 100%;
+        height: parent.height - 2px;
+        text: root.glyph;
+        font-family: "Material Icons";
+        font-size: root.icon-size;
+        color: touch.has-hover ? white : DemarTheme.secondary;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component TitleBar inherits Rectangle {
+    callback minimize-clicked;
+    callback close-clicked;
+
+    height: DemarTheme.title-bar-height;
+    background: DemarTheme.background;
+
+    HorizontalLayout {
+        spacing: 0px;
+
+        WindowMoveArea {
+            horizontal-stretch: 1;
+            height: 100%;
+        }
+
+        CaptionButton {
+            glyph: DemarTheme.icon-minimize;
+            clicked => { root.minimize-clicked(); }
+        }
+        CaptionButton {
+            glyph: DemarTheme.icon-close;
+            icon-size: 22px;
+            clicked => { root.close-clicked(); }
+        }
+    }
+}

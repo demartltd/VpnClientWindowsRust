@@ -1,0 +1,50 @@
+import { DemarTheme } from "../theme.slint";
+
+export component Snackbar inherits Rectangle {
+    in property <bool> open: false;
+    in property <string> text;
+    // 0 info, 1 success, 2 warning, 3 error
+    in property <int> kind: 0;
+    callback dismissed;
+
+    height: root.open ? 48px : 0px;
+    border-radius: DemarTheme.corner-md;
+    background: DemarTheme.surface-high;
+    border-width: 1px;
+    border-color: root.kind == 3 ? DemarTheme.error
+        : root.kind == 2 ? DemarTheme.warning
+        : root.kind == 1 ? DemarTheme.success
+        : DemarTheme.outline-variant;
+    clip: true;
+    animate height { duration: 140ms; easing: ease-out; }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.text;
+            color: DemarTheme.on-primary-container;
+            font-size: 13px;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        TouchArea {
+            width: 28px;
+            clicked => { root.dismissed(); }
+
+            Text {
+                width: 100%;
+                height: 100%;
+                text: "×";
+                color: DemarTheme.secondary;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                font-size: 18px;
+            }
+        }
+    }
+}

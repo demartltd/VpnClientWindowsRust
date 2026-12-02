@@ -1,0 +1,268 @@
+//! Single-instance, DWM shadow, center, window size persist (parity C# DemarVpn).
+//! No WndProc subclass — it broke WindowMoveArea drag.
+
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicIsize, Ordering};
+
+use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+use slint::{PhysicalPosition, PhysicalSize, Window, WindowPosition, WindowSize};
+use windows::core::{BOOL, PCWSTR};
+use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HWND, LPARAM, RECT};
+use windows::Win32::Graphics::Dwm::{
+    DwmExtendFrameIntoClientArea, DwmSetWindowAttribute, DWMNCRP_ENABLED, DWMWA_NCRENDERING_POLICY,
+};
+use windows::Win32::System::Threading::{
+    AttachThreadInput, CreateMutexW, GetCurrentProcessId, GetCurrentThreadId,
+};
+use windows::Win32::UI::Controls::MARGINS;
+use windows::Win32::UI::WindowsAndMessaging::{
+    AllowSetForegroundWindow, EnumWindows, GetForegroundWindow, GetWindow, GetWindowLongPtrW,
+    GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, SetForegroundWindow,
+    SetWindowLongPtrW, SetWindowPos, ShowWindow, SystemParametersInfoW, GW_OWNER, GWL_STYLE,
+    HWND_NOTOPMOST, HWND_TOPMOST, SPI_GETWORKAREA, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW,
+    SW_RESTORE, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, WS_MAXIMIZEBOX,
+};
+
+const MUTEX_NAME: PCWSTR = windows::core::w!("Local\\DemarVpn");
+
+/// Parity C#: min 400×620, max 1300×900, default 480×700 (physical px in window_size file).
+pub const MIN_W: u32 = 400;
+pub const MIN_H: u32 = 620;
+pub const MAX_W: u32 = 1300;
+pub const MAX_H: u32 = 900;
+pub const DEF_W: u32 = 480;
+pub const DEF_H: u32 = 700;
+
+/// `%LOCALAPPDATA%\DemarVpn` — same root as C# client.
+pub fn data_dir() -> PathBuf {
+    let base = std::env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA");
+    PathBuf::from(base).join("DemarVpn")
+}
+
+fn window_size_path() -> PathBuf {
+    data_dir().join("window_size")
+}
+
+pub struct InstanceGuard(windows::Win32::Foundation::HANDLE);
+
+impl Drop for InstanceGuard {
+    fn drop(&mut self) {
+        let _ = unsafe { CloseHandle(self.0) };
+    }
+}
+
+pub fn claim_or_activate() -> InstanceGuard {
+    let handle = unsafe { CreateMutexW(None, false, MUTEX_NAME) }.expect("CreateMutexW");
+    if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
+        if let Some(hwnd) = find_peer_hwnd() {
+            let mut pid = 0u32;
+            unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid)) };
+            if pid != 0 {
+                let _ = unsafe { AllowSetForegroundWindow(pid) };
+            }
+            bring_to_front(hwnd);
+        }
+        std::process::exit(0);
+    }
+    InstanceGuard(handle)
+}
+
+fn find_peer_hwnd() -> Option<HWND> {
+    let self_pid = unsafe { GetCurrentProcessId() };
+    static FOUND: AtomicIsize = AtomicIsize::new(0);
+    FOUND.store(0, Ordering::SeqCst);
+
+    unsafe extern "system" fn proc(hwnd: HWND, self_pid: LPARAM) -> BOOL {
+        let self_pid = self_pid.0 as u32;
+        let mut pid = 0u32;
+        unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid)) };
+        if pid == 0 || pid == self_pid {
+            return BOOL(1);
+        }
+        if !unsafe { IsWindowVisible(hwnd) }.as_bool() {
+            return BOOL(1);
+        }
+        if unsafe { GetWindow(hwnd, GW_OWNER) }.unwrap_or_default() != HWND::default() {
+            return BOOL(1);
+        }
+        let mut buf = [0u16; 96];
+        let n = unsafe { GetWindowTextW(hwnd, &mut buf) };
+        if n <= 0 {
+            return BOOL(1);
+        }
+        let title = String::from_utf16_lossy(&buf[..n as usize]);
+        if title.starts_with("Demar VPN") {
+            FOUND.store(hwnd.0 as isize, Ordering::SeqCst);
+            return BOOL(0);
+        }
+        BOOL(1)
+    }
+
+    let _ = unsafe { EnumWindows(Some(proc), LPARAM(self_pid as isize)) };
+    let v = FOUND.load(Ordering::SeqCst);
+    (v != 0).then_some(HWND(v as *mut _))
+}
+
+fn bring_to_front(hwnd: HWND) {
+    unsafe {
+        if IsIconic(hwnd).as_bool() {
+            let _ = ShowWindow(hwnd, SW_RESTORE);
+        }
+        let fg = GetForegroundWindow();
+        let fg_thread = GetWindowThreadProcessId(fg, None);
+        let cur = GetCurrentThreadId();
+        let attached = fg_thread != 0
+            && fg_thread != cur
+            && AttachThreadInput(cur, fg_thread, true).as_bool();
+        let _ = SetWindowPos(
+            hwnd,
+            Some(HWND_TOPMOST),
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW,
+        );
+        let _ = SetWindowPos(
+            hwnd,
+            Some(HWND_NOTOPMOST),
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW,
+        );
+        let _ = SetForegroundWindow(hwnd);
+        if attached {
+            let _ = AttachThreadInput(cur, fg_thread, false);
+        }
+    }
+}
+
+fn hwnd(window: &Window) -> Option<HWND> {
+    let holder = window.window_handle();
+    let handle = holder.window_handle().ok()?;
+    match handle.as_raw() {
+        RawWindowHandle::Win32(h) => Some(HWND(h.hwnd.get() as *mut _)),
+        _ => None,
+    }
+}
+
+/// OS drop-shadow only. Corner radius is Slint-only.
+pub fn apply_dwm_shadow(window: &Window) {
+    let Some(hwnd) = hwnd(window) else { return };
+    unsafe {
+        let policy = DWMNCRP_ENABLED;
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_NCRENDERING_POLICY,
+            &policy as *const _ as *const _,
+            std::mem::size_of_val(&policy) as u32,
+        );
+        let margins = MARGINS {
+            cxLeftWidth: 1,
+            cxRightWidth: 1,
+            cyTopHeight: 1,
+            cyBottomHeight: 1,
+        };
+        let _ = DwmExtendFrameIntoClientArea(hwnd, &margins);
+    }
+}
+
+/// Drop maximize box only (no WndProc — subclass broke drag).
+pub fn clear_maximize_box(window: &Window) {
+    let Some(hwnd) = hwnd(window) else { return };
+    unsafe {
+        let style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+        SetWindowLongPtrW(hwnd, GWL_STYLE, style & !(WS_MAXIMIZEBOX.0 as isize));
+    }
+}
+
+fn work_area() -> RECT {
+    let mut work = RECT::default();
+    let _ = unsafe {
+        SystemParametersInfoW(
+            SPI_GETWORKAREA,
+            0,
+            Some((&mut work as *mut RECT).cast()),
+            SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0),
+        )
+    };
+    work
+}
+
+fn clamp_size(w: u32, h: u32, work: RECT) -> (u32, u32) {
+    let max_w = MAX_W.min((work.right - work.left).max(0) as u32);
+    let max_h = MAX_H.min((work.bottom - work.top).max(0) as u32);
+    (
+        w.clamp(MIN_W, max_w.max(MIN_W)),
+        h.clamp(MIN_H, max_h.max(MIN_H)),
+    )
+}
+
+fn center_at(window: &Window, w: u32, h: u32) {
+    let work = work_area();
+    let x = work.left + (work.right - work.left - w as i32) / 2;
+    let y = work.top + (work.bottom - work.top - h as i32) / 2;
+    window.set_position(WindowPosition::Physical(PhysicalPosition::new(x, y)));
+}
+
+/// Load `%LOCALAPPDATA%\DemarVpn\window_size` (`W,H`) — same file as C#.
+pub fn load_window_size() -> (u32, u32) {
+    let work = work_area();
+    let raw = std::fs::read_to_string(window_size_path()).ok().and_then(|s| {
+        let mut p = s.trim().split(',');
+        let w: u32 = p.next()?.parse().ok()?;
+        let h: u32 = p.next()?.parse().ok()?;
+        (w > 0 && h > 0).then_some((w, h))
+    });
+    let (w, h) = raw.unwrap_or((DEF_W, DEF_H));
+    clamp_size(w, h, work)
+}
+
+/// Persist physical size (parity C# Closed→window_size). Never write snapped/fullscreen sizes.
+pub fn save_window_size(window: &Window) {
+    if window.is_maximized() {
+        return;
+    }
+    let s = window.size();
+    let work = work_area();
+    let ww = (work.right - work.left).max(0) as u32;
+    let wh = (work.bottom - work.top).max(0) as u32;
+    // Skip persist if still at (near) monitor size from a snap race.
+    if s.width >= ww.saturating_sub(2) && s.height >= wh.saturating_sub(2) {
+        return;
+    }
+    let (w, h) = clamp_size(s.width, s.height, work);
+    let _ = std::fs::create_dir_all(data_dir());
+    let _ = std::fs::write(window_size_path(), format!("{w},{h}"));
+}
+
+pub fn apply_saved_size_and_center(window: &Window) {
+    window.set_maximized(false);
+    let (w, h) = load_window_size();
+    window.set_size(WindowSize::Physical(PhysicalSize::new(w, h)));
+    center_at(window, w, h);
+}
+
+/// Undo Win11 top-snap / maximize without WndProc. Safe for WindowMoveArea.
+pub fn enforce_size_limits(window: &Window) {
+    let work = work_area();
+    let (max_w, max_h) = clamp_size(MAX_W, MAX_H, work);
+    let snapped = window.is_maximized();
+    let s = window.size();
+    let ww = (work.right - work.left).max(0) as u32;
+    let wh = (work.bottom - work.top).max(0) as u32;
+    let fills_monitor = s.width >= ww.saturating_sub(2) && s.height >= wh.saturating_sub(2);
+    let over = s.width > max_w || s.height > max_h;
+    if !snapped && !fills_monitor && !over {
+        return;
+    }
+    window.set_maximized(false);
+    let (w, h) = if over || fills_monitor {
+        clamp_size(s.width.min(max_w), s.height.min(max_h), work)
+    } else {
+        load_window_size()
+    };
+    window.set_size(WindowSize::Physical(PhysicalSize::new(w, h)));
+}

@@ -1,0 +1,119 @@
+import { DemarTheme } from "./theme.slint";
+import { FloatingToolbar } from "./components/floating_toolbar.slint";
+import { TitleBar } from "./components/title_bar.slint";
+import { Snackbar } from "./components/snackbar.slint";
+import { HomePage } from "./pages/home.slint";
+import { StubPage } from "./pages/stub_page.slint";
+
+export { DemarTheme }
+
+// z-order (later): content → overlay → sheets → snackbar
+export component AppWindow inherits Window {
+    in-out property <string> app-title: "Demar VPN";
+    title: root.app-title;
+    no-frame: true;
+    resize-border-width: DemarTheme.resize-border;
+    preferred-width: 480px;
+    preferred-height: 700px;
+    min-width: 400px;
+    min-height: 620px;
+    max-width: 1300px;
+    max-height: 900px;
+    // Transparent corners — opaque HWND + Slint radius caused black corner dots vs DWM.
+    background: transparent;
+
+    in-out property <int> tab: 0;
+    in-out property <bool> vpn-connected: false;
+    in-out property <bool> vpn-busy: false;
+    in-out property <string> vpn-status: "Disconnected";
+    in-out property <string> server-title: "Not selected";
+    in-out property <bool> snack-open: false;
+    in-out property <string> snack-text;
+    in-out property <int> snack-kind: 0;
+
+    callback connect-clicked;
+    callback server-clicked;
+    callback snack-dismissed;
+    callback tab-changed(int);
+    callback minimize-clicked;
+    callback close-clicked;
+
+    // Radius + border on shell (no clip here — clip on inner avoids border/AA black dots).
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: DemarTheme.window-radius;
+        border-width: 1px;
+        border-color: #FFFFFF14;
+        background: DemarTheme.background;
+
+        Rectangle {
+            width: 100%;
+            height: 100%;
+            border-radius: DemarTheme.window-radius;
+            clip: true;
+            background: transparent;
+
+            VerticalLayout {
+                TitleBar {
+                    minimize-clicked => { root.minimize-clicked(); }
+                    close-clicked => { root.close-clicked(); }
+                }
+
+                Rectangle {
+                    vertical-stretch: 1;
+                    clip: true;
+
+                    if root.tab == 0: HomePage {
+                        width: 100%;
+                        height: 100%;
+                        connected: root.vpn-connected;
+                        busy: root.vpn-busy;
+                        status-text: root.vpn-status;
+                        server-title: root.server-title;
+                        connect-clicked => { root.connect-clicked(); }
+                        server-clicked => { root.server-clicked(); }
+                    }
+                    if root.tab == 1: StubPage {
+                        width: 100%;
+                        height: 100%;
+                        title: "Servers";
+                    }
+                    if root.tab == 2: StubPage {
+                        width: 100%;
+                        height: 100%;
+                        title: "Settings";
+                    }
+                    if root.tab == 3: StubPage {
+                        width: 100%;
+                        height: 100%;
+                        title: "Account";
+                    }
+                }
+
+                VerticalLayout {
+                    padding-left: DemarTheme.toolbar-chrome-margin;
+                    padding-right: DemarTheme.toolbar-chrome-margin;
+                    padding-bottom: DemarTheme.toolbar-chrome-margin;
+                    spacing: 8px;
+
+                    Snackbar {
+                        open: root.snack-open;
+                        text: root.snack-text;
+                        kind: root.snack-kind;
+                        dismissed => { root.snack-dismissed(); }
+                    }
+
+                    FloatingToolbar {
+                        selected: root.tab;
+                        wide: root.width >= DemarTheme.toolbar-wide-breakpoint;
+                        tab-changed(i) => {
+                            root.tab = i;
+                            root.tab-changed(i);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

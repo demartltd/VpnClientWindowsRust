@@ -1,0 +1,66 @@
+**Demar VPN Windows** — native VPN client in Rust (Cargo) + Slint
+
+License: [GNU GPL v3](LICENSE) (copyleft / open source). Names **Demar VPN** / **Demar Proxy** and Demar product identifiers are reserved — see LICENSE additional terms.
+
+Platform: **Windows only** (x64). Android/iOS/macOS are out of scope.
+
+**Min OS:** Windows 10 19041+.
+
+Core: **sing-box latest** (**Hysteria2 + Trojan + VLESS Reality**). Docs: https://sing-box.sagernet.org/
+
+**UI:** Slint, **dark theme only**, seed `#3A6EA5` (DemarTheme tokens; WinUI fallback parity). MVP: shell + Home connect stub + unified components. VPN pipeline not wired yet.
+
+Layout: `filestree.md` · core: `readme-core.md`
+
+### App data (shared with C# `demar_vpn_windows`)
+
+Rust and C# clients use the **same** directory and file layout under:
+
+`%LOCALAPPDATA%\DemarVpn\`
+
+Examples: `window_size` (`W,H` physical px), `instance.pid`, logs under `demar\`, auth/cache and other runtime files as in the C# app. The Rust build must **read and write** these paths the same way — do not introduce a separate app-data root.
+
+Window bounds (parity C# `WindowSizing`): min **400×620**, max **1300×900**, default **480×700**; size restored from `window_size` on start, saved on close.
+
+---
+
+## First build
+
+Requires **Windows** + [Rust](https://rustup.rs/) (`x86_64-pc-windows-msvc`).
+
+```powershell
+# once
+winget install Rustlang.Rustup
+# copy .env.example → .env (API bases)
+cargo build
+cargo test
+.\scripts\for_builds\build_windows.ps1 -Fast
+```
+
+GUI:
+
+```powershell
+cargo run -p demar-vpn-gui
+```
+
+Native runtime (for future connect, not needed for `cargo test` core):
+
+```powershell
+.\scripts\for_builds\singbox-fetch.ps1
+```
+
+Version: `version.properties` (`1.0.45` / `49`).
+
+Artifact: `target/debug/demar-vpn-gui.exe` or `target/release/demar-vpn-gui.exe`.
+
+---
+
+## Debug
+
+Journal (when app logging lands): `%LOCALAPPDATA%\DemarVpn\demar\demar_app.log`
+
+```powershell
+pwsh scripts/journal.ps1
+```
+
+Tests: `cargo test`

@@ -1,0 +1,29 @@
+[package]
+name = "demar-vpn-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Demar VPN Windows GUI (Slint)"
+build = "build.rs"
+
+[[bin]]
+name = "demar-vpn-gui"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+demar-vpn-core = { path = "../demar-vpn-core" }
+raw-window-handle = "0.6"
+slint = { version = "1.19", features = ["raw-window-handle-06"] }
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Security",
+    "Win32_System_Threading",
+    "Win32_UI_Controls",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+slint-build = "1.19"

@@ -1,0 +1,65 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+Desktop.ini
+.history/
+.vs/
+.vscode/
+.idea/
+.cursor/
+.tmp/
+*.user
+*.suo
+*.swp
+*~
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Build artifacts
+artifacts/
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.obj
+
+# Certificates / keys
+*.pfx
+*.cer
+*.pem
+*.key
+*.p12
+
+# Native runtime (scripts/for_builds/singbox-fetch.ps1)
+native/bin/
+native/**
+
+# sing-box — bundled_version.txt + README only
+assets/singbox/*
+!assets/singbox/bundled_version.txt
+!assets/singbox/README.txt
+
+# Rule-sets — fetched by scripts/for_builds/sync_rulesets.ps1
+assets/rule-sets/*
+!assets/rule-sets/.gitkeep
+*.srs
+*.srs.tmp.*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Local scratch
+logs.txt
+*.log
+cache.db
+*.tmp

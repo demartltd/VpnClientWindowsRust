@@ -1,0 +1,120 @@
+import { DemarTheme } from "../theme.slint";
+import { DemarIcon } from "./demar_icon.slint";
+
+// Parity WinUI FloatingToolbar: main pill (3 tabs) + account pill 64. Cell highlight (no animate-x).
+export component FloatingToolbar inherits Rectangle {
+    in-out property <int> selected: 0;
+    in property <bool> wide: false;
+    callback tab-changed(int);
+
+    width: 100%;
+    height: DemarTheme.toolbar-height;
+    background: transparent;
+
+    pure function main-tab-at(x: length, w: length) -> int {
+        if w <= 0px { return 0; }
+        return min(2, max(0, floor((x / w) * 3)));
+    }
+
+    public function select(index: int) {
+        if index == root.selected { return; }
+        root.selected = index;
+        root.tab-changed(index);
+    }
+
+    function pick-main(x: length) {
+        root.select(root.main-tab-at(x, main.width));
+    }
+
+    property <length> main-w: root.wide
+        ? (DemarTheme.toolbar-tab-width * 3 + 8px)
+        : max(0px, root.width - DemarTheme.toolbar-account-size - DemarTheme.toolbar-shell-gap);
+
+    HorizontalLayout {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+        spacing: root.wide ? 0px : DemarTheme.toolbar-shell-gap;
+
+        main := Rectangle {
+            width: root.main-w;
+            height: DemarTheme.toolbar-height;
+            border-radius: DemarTheme.toolbar-shell-radius;
+            background: DemarTheme.surface-high;
+            clip: true;
+
+            HorizontalLayout {
+                padding: 4px;
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: DemarTheme.toolbar-indicator-radius;
+                    background: root.selected == 0 ? DemarTheme.primary-container : transparent;
+                    DemarIcon {
+                        width: 100%;
+                        height: 100%;
+                        name: DemarTheme.icon-home;
+                        active: root.selected == 0;
+                    }
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: DemarTheme.toolbar-indicator-radius;
+                    background: root.selected == 1 ? DemarTheme.primary-container : transparent;
+                    DemarIcon {
+                        width: 100%;
+                        height: 100%;
+                        name: DemarTheme.icon-servers;
+                        active: root.selected == 1;
+                    }
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: DemarTheme.toolbar-indicator-radius;
+                    background: root.selected == 2 ? DemarTheme.primary-container : transparent;
+                    DemarIcon {
+                        width: 100%;
+                        height: 100%;
+                        name: DemarTheme.icon-settings;
+                        active: root.selected == 2;
+                    }
+                }
+            }
+
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.pick-main(self.mouse-x); }
+                moved => {
+                    if self.pressed {
+                        root.pick-main(self.mouse-x);
+                    }
+                }
+            }
+        }
+
+        if root.wide: Rectangle {
+            horizontal-stretch: 1;
+            background: transparent;
+        }
+
+        Rectangle {
+            width: DemarTheme.toolbar-account-size;
+            height: DemarTheme.toolbar-height;
+            border-radius: DemarTheme.toolbar-shell-radius;
+            background: root.selected == 3 ? DemarTheme.primary-container : DemarTheme.surface-high;
+
+            DemarIcon {
+                width: 100%;
+                height: 100%;
+                name: DemarTheme.icon-account;
+                active: root.selected == 3;
+            }
+
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.select(3); }
+            }
+        }
+    }
+}

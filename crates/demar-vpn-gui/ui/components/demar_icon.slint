@@ -1,0 +1,34 @@
+// Material Icons — Outlined idle / Filled when active (Apache-2.0, Google).
+// Two Text nodes: Slint often ignores dynamic font-family swaps on one element.
+import "../fonts/MaterialIconsOutlined-Regular.otf";
+import "../fonts/MaterialIcons-Regular.ttf";
+import { DemarTheme } from "../theme.slint";
+
+export component DemarIcon inherits Rectangle {
+    in property <string> name;
+    in property <bool> active: false;
+    in property <length> size: 22px;
+    in property <color> fill: root.active ? DemarTheme.on-primary-container : DemarTheme.secondary;
+
+    if !root.active: Text {
+        width: 100%;
+        height: 100%;
+        text: root.name;
+        font-family: "Material Icons Outlined";
+        font-size: root.size;
+        color: root.fill;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    if root.active: Text {
+        width: 100%;
+        height: 100%;
+        text: root.name;
+        font-family: "Material Icons";
+        font-size: root.size;
+        color: root.fill;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}

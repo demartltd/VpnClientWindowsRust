@@ -1,0 +1,41 @@
+import { DemarTheme } from "../theme.slint";
+import { DemarIcon } from "./demar_icon.slint";
+
+// Parity HomePage toggle: 200→116, power / shield Material icons.
+export component ConnectButton inherits Rectangle {
+    in property <bool> connected: false;
+    in property <bool> busy: false;
+    callback clicked;
+
+    width: root.connected ? 116px : 200px;
+    height: root.width;
+    border-radius: root.width / 2;
+    background: root.connected ? DemarTheme.primary-container : DemarTheme.surface-high;
+    animate width { duration: 180ms; easing: ease-out; }
+    animate height { duration: 180ms; easing: ease-out; }
+
+    if root.busy: Text {
+        width: 100%;
+        height: 100%;
+        text: "…";
+        color: DemarTheme.primary;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        font-size: 48px;
+    }
+
+    if !root.busy: DemarIcon {
+        width: 100%;
+        height: 100%;
+        name: root.connected ? DemarTheme.icon-shield : DemarTheme.icon-power;
+        active: root.connected;
+        size: root.connected ? 44px : 72px;
+        fill: root.connected ? DemarTheme.on-primary-container : DemarTheme.primary;
+    }
+
+    TouchArea {
+        enabled: !root.busy;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}

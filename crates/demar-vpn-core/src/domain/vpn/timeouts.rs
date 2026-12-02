@@ -1,0 +1,27 @@
+/// Connect pipeline deadlines (parity C# `ConnectTimeouts` / readme-core).
+pub struct ConnectTimeouts;
+
+impl ConnectTimeouts {
+    pub const CONNECT_MS: u32 = 35_000;
+    pub const WATCHDOG_MS: u32 = Self::CONNECT_MS + 2_000;
+    pub const STARTUP_MS: u32 = 10_000;
+    pub const STARTUP_POLL_MS: u32 = 100;
+    pub const PROBE_MS: u32 = 3_000;
+    pub const PROBE_ATTEMPT_MS: u32 = 900;
+    pub const HEALTH_INTERVAL_MS: u32 = 25_000;
+    pub const HEALTH_FAIL_LIMIT: u32 = 2;
+    pub const SWITCH_SETTLE_MS: u32 = 100;
+    pub const DIAG_PORT_CLOSE_MS: u32 = 1_200;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn watchdog_is_connect_plus_2s() {
+        assert_eq!(ConnectTimeouts::WATCHDOG_MS, 37_000);
+        assert_eq!(ConnectTimeouts::STARTUP_MS, 10_000);
+        assert_eq!(ConnectTimeouts::HEALTH_INTERVAL_MS, 25_000);
+    }
+}
