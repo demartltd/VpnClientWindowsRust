@@ -389,23 +389,30 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
             let Some(ui) = ui_weak.upgrade() else { return };
             let kind = ui.get_alert_kind();
             ui.set_alert_kind(0);
-            if kind != 1 {
-                return;
+            match kind {
+                1 => {
+                    demar_vpn_core::app_log::append("account: sign-out confirmed");
+                    let ui_weak = ui_weak.clone();
+                    thread::spawn(move || {
+                        auth_repo::sign_out();
+                        demar_vpn_core::servers::vpn::on_signed_out();
+                        let _ = slint::invoke_from_event_loop(move || {
+                            let Some(ui) = ui_weak.upgrade() else { return };
+                            suppress_notify(true);
+                            apply_account_ui(&ui);
+                            crate::servers_bridge::on_signed_out(&ui);
+                            suppress_notify(false);
+                            show_snack(SnackKind::Info, i18n::t("Signed out"));
+                        });
+                    });
+                }
+                2 => {
+                    demar_vpn_core::windows_release::set_prefer_beta(false);
+                    ui.set_prefer_beta(false);
+                    check_version_async(ui_weak.clone());
+                }
+                _ => {}
             }
-            demar_vpn_core::app_log::append("account: sign-out confirmed");
-            let ui_weak = ui_weak.clone();
-            thread::spawn(move || {
-                auth_repo::sign_out();
-                demar_vpn_core::servers::vpn::on_signed_out();
-                let _ = slint::invoke_from_event_loop(move || {
-                    let Some(ui) = ui_weak.upgrade() else { return };
-                    suppress_notify(true);
-                    apply_account_ui(&ui);
-                    crate::servers_bridge::on_signed_out(&ui);
-                    suppress_notify(false);
-                    show_snack(SnackKind::Info, i18n::t("Signed out"));
-                });
-            });
         });
     }
     {

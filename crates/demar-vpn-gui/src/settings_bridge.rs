@@ -340,8 +340,24 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
     {
         let ui_weak = ui.as_weak();
         ui.on_prefer_beta_toggled(move |v| {
-            demar_vpn_core::windows_release::set_prefer_beta(v);
-            auth_bridge::check_version_async(ui_weak.clone());
+            let Some(ui) = ui_weak.upgrade() else { return };
+            if v {
+                demar_vpn_core::windows_release::set_prefer_beta(true);
+                auth_bridge::check_version_async(ui_weak.clone());
+                return;
+            }
+            // Revert switch until Got it — parity Android/C# beta-off dialog.
+            ui.set_prefer_beta(true);
+            ui.set_alert_kind(2);
+            ui.set_alert_title(demar_vpn_core::i18n::t("Leaving the beta channel").into());
+            ui.set_alert_body(
+                demar_vpn_core::i18n::t(
+                    "If a beta newer than stable is installed, the app stays on the current version until a newer stable release is available — it will install automatically.",
+                )
+                .into(),
+            );
+            ui.set_alert_primary(demar_vpn_core::i18n::t("Got it").into());
+            ui.set_alert_confirm(false);
         });
     }
     {

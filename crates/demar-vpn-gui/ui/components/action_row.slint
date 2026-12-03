@@ -1,7 +1,9 @@
 import { DemarTheme } from "../theme.slint";
 import { DemarIcon } from "./demar_icon.slint";
+import { DemarToggle } from "./demar_toggle.slint";
 
-/// Settings / sheet row — content height; LTR stretch; icon/chevron vertically centered.
+/// Settings / sheet row — content height; LTR stretch; icon/trailing vertically centered.
+/// trailing: 0=chevron, 1=toggle, 2=expand.
 export component ActionRow inherits Rectangle {
     in property <string> title;
     in property <string> subtitle;
@@ -13,16 +15,21 @@ export component ActionRow inherits Rectangle {
     /// 0..1 usage; < 0 hides the bar (parity C# SettingsActionButton.Progress).
     in property <float> progress: -1;
     in property <bool> danger: false;
+    in property <int> trailing: 0;
+    in-out property <bool> checked: false;
+    in property <bool> expanded: false;
     callback clicked;
+    callback toggled(bool);
 
     private property <bool> show-bar: root.progress >= 0;
+    private property <bool> row-clickable: root.trailing != 1;
     width: 100%;
     vertical-stretch: 0;
     border-radius: DemarTheme.corner-sm;
     border-width: root.outlined ? 1px : 0px;
     border-color: #B8C8DA33;
     // Outlined (Apple .plain): no fill flash — only slight dim on press.
-    opacity: !root.filled && ta.pressed ? 0.72 : 1;
+    opacity: root.row-clickable && !root.filled && ta.pressed ? 0.72 : 1;
     background: root.filled
         ? (ta.pressed ? DemarTheme.press-wash
             : root.hoverable && ta.has-hover ? DemarTheme.hover-wash : DemarTheme.surface-high)
@@ -33,7 +40,6 @@ export component ActionRow inherits Rectangle {
         padding: 16px;
         spacing: 14px;
 
-        // Stretch to row height → center icon vertically (do NOT use HLayout alignment:center — that packs on X).
         VerticalLayout {
             alignment: center;
             Rectangle {
@@ -98,7 +104,18 @@ export component ActionRow inherits Rectangle {
 
         VerticalLayout {
             alignment: center;
-            DemarIcon {
+            if root.trailing == 1: DemarToggle {
+                checked <=> root.checked;
+                toggled(v) => { root.toggled(v); }
+            }
+            if root.trailing == 2: DemarIcon {
+                width: 20px;
+                height: 20px;
+                name: root.expanded ? DemarTheme.icon-expand-less : DemarTheme.icon-expand-more;
+                size: 20px;
+                fill: DemarTheme.outline-variant;
+            }
+            if root.trailing == 0: DemarIcon {
                 width: 20px;
                 height: 20px;
                 name: DemarTheme.icon-chevron;
@@ -109,7 +126,8 @@ export component ActionRow inherits Rectangle {
     }
 
     ta := TouchArea {
-        mouse-cursor: pointer;
+        enabled: root.row-clickable;
+        mouse-cursor: root.row-clickable ? pointer : default;
         clicked => { root.clicked(); }
     }
 }

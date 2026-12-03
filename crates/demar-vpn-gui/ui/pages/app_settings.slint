@@ -1,12 +1,10 @@
 import { DemarTheme } from "../theme.slint";
-import { DemarButton } from "../components/demar_button.slint";
 import { ActionRow } from "../components/action_row.slint";
 import { CopyablePlain } from "../components/copyable.slint";
 import { OverlayHeader } from "../components/overlay_header.slint";
-import { DemarCard } from "../components/demar_card.slint";
-import { SettingsToggleRow } from "../components/settings_toggle_row.slint";
+import { DemarIcon } from "../components/demar_icon.slint";
 
-/// Overlay: language / TUN / startup / beta stubs + Journal (parity AppSettingsPage).
+/// Overlay: language / routing / startup / beta + Journal accordion (Android/iOS parity).
 export component AppSettingsPage inherits Rectangle {
     in property <bool> journal-expanded: false;
     in property <int> journal-count: 0;
@@ -57,74 +55,62 @@ export component AppSettingsPage inherits Rectangle {
                 ActionRow {
                     outlined: true;
                     hoverable: false;
-                    leading: DemarTheme.icon-shield;
+                    leading: DemarTheme.icon-vpn-lock;
                     title: @tr("Routing");
                     subtitle: @tr("Apps and sites excluded from the VPN tunnel");
                     clicked => { root.row-soon(); }
                 }
-
-                SettingsToggleRow {
+                ActionRow {
+                    outlined: true;
+                    hoverable: false;
+                    trailing: 1;
+                    leading: DemarTheme.icon-power;
                     title: @tr("Launch at Windows sign-in");
                     subtitle: @tr("Open Demar VPN automatically after you sign in to Windows");
                     checked <=> root.startup-enabled;
                     toggled(v) => { root.startup-toggled(v); }
                 }
-
-                SettingsToggleRow {
+                ActionRow {
+                    outlined: true;
+                    hoverable: false;
+                    trailing: 1;
+                    leading: DemarTheme.icon-science;
                     title: @tr("Install beta versions");
                     subtitle: @tr("Get pre-release updates when available");
                     checked <=> root.prefer-beta;
                     toggled(v) => { root.prefer-beta-toggled(v); }
                 }
+                ActionRow {
+                    outlined: true;
+                    hoverable: false;
+                    trailing: 2;
+                    leading: DemarTheme.icon-article;
+                    title: @tr("Journal");
+                    subtitle: root.journal-count == 0
+                        ? @tr("App and VPN core messages")
+                        : @tr("App and VPN core messages") + " (\{root.journal-count})";
+                    expanded: root.journal-expanded;
+                    clicked => { root.journal-expand(); }
+                }
 
-                DemarCard {
+                if root.journal-expanded: Rectangle {
+                    width: 100%;
+                    border-radius: DemarTheme.corner-sm;
+                    border-width: 1px;
+                    border-color: #B8C8DA33;
+                    background: transparent;
+                    vertical-stretch: 0;
+
                     VerticalLayout {
-                        padding: 16px;
+                        padding: 12px;
                         spacing: 10px;
 
-                        Text {
-                            text: @tr("Journal");
-                            color: DemarTheme.text;
-                            font-size: 15px;
-                            font-weight: 600;
-                        }
-                        Text {
-                            text: @tr("App and VPN core messages");
-                            color: DemarTheme.text;
-                            font-size: 12px;
-                            opacity: 0.7;
-                            wrap: word-wrap;
-                        }
-
-                        HorizontalLayout {
-                            spacing: 8px;
-
-                            DemarButton {
-                                compact: true;
-                                text: root.journal-count == 0
-                                    ? @tr("Show journal")
-                                    : @tr("Show journal") + " (\{root.journal-count})";
-                                clicked => { root.journal-expand(); }
-                            }
-                            Rectangle { horizontal-stretch: 1; }
-                            DemarButton {
-                                compact: true;
-                                text: @tr("Clear");
-                                clicked => { root.journal-clear(); }
-                            }
-                            DemarButton {
-                                compact: true;
-                                text: @tr("Share");
-                                clicked => { root.journal-share(); }
-                            }
-                        }
-
-                        if root.journal-expanded: Rectangle {
+                        Rectangle {
                             height: 260px;
                             border-radius: DemarTheme.corner-xs;
                             border-width: 1px;
                             border-color: DemarTheme.outline-variant;
-                            background: DemarTheme.surface;
+                            background: transparent;
                             clip: true;
 
                             if root.journal-count == 0: Text {
@@ -151,6 +137,58 @@ export component AppSettingsPage inherits Rectangle {
                                     size: 12px;
                                     font-family: "Consolas";
                                     copy-fallback(t) => { root.copy-fallback(t); }
+                                }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            alignment: end;
+                            spacing: 4px;
+
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.journal-clear(); }
+                                HorizontalLayout {
+                                    spacing: 4px;
+                                    padding: 8px;
+                                    alignment: center;
+                                    DemarIcon {
+                                        width: 18px;
+                                        height: 18px;
+                                        name: DemarTheme.icon-delete;
+                                        size: 18px;
+                                        fill: DemarTheme.primary;
+                                    }
+                                    Text {
+                                        text: @tr("Clear");
+                                        color: DemarTheme.primary;
+                                        font-size: 13px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.journal-share(); }
+                                HorizontalLayout {
+                                    spacing: 4px;
+                                    padding: 8px;
+                                    alignment: center;
+                                    DemarIcon {
+                                        width: 18px;
+                                        height: 18px;
+                                        name: DemarTheme.icon-share;
+                                        size: 18px;
+                                        fill: DemarTheme.primary;
+                                    }
+                                    Text {
+                                        text: @tr("Share");
+                                        color: DemarTheme.primary;
+                                        font-size: 13px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
                                 }
                             }
                         }
