@@ -23,6 +23,7 @@ demar_vpn_windows_rust/
 │   │       ├── auth/              # api / repo / session
 │   │       ├── vpn_account.rs     # /vpn/account|traffic|notify + AccountStore
 │   │       ├── servers/           # api / session_cache / prefs / controller / reach_probe
+│   │       ├── network/           # egress Route/IP/Country + site probes (Service Menu)
 │   │       ├── subscription_alert.rs
 │   │       ├── windows_release.rs # GET /windows/version + prefer_beta
 │   │       ├── protocol.rs        # demarvpn:// + oauth handoff
@@ -32,7 +33,7 @@ demar_vpn_windows_rust/
 │   │       ├── i18n.rs            # Catalog::t from JSON
 │   │       ├── legal.rs           # ToS/PP
 │   │       ├── social.rs          # SocialLinks
-│   │       └── domain/vpn/        # timeouts, ServerProfile, ProxyProfile, reach
+│   │       └── domain/vpn/        # timeouts, SingBoxDiag, ServerProfile, ProxyProfile, reach
 │   └── demar-vpn-gui/             # bin demar-vpn-gui — Slint dark Demar
 │       ├── build.rs
 │       ├── src/

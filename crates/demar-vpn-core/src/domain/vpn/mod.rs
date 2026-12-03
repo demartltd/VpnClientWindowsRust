@@ -8,4 +8,4 @@ pub use profile::{
     ApiBypassRuleSet, ProxyProfile, ServerProfile, ServerProtocol, ServerTier,
 };
 pub use reach::{ServerReachState, ServerReachStatus};
-pub use timeouts::ConnectTimeouts;
+pub use timeouts::{ConnectTimeouts, SingBoxDiag};

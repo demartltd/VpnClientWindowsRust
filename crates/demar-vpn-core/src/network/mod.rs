@@ -1,0 +1,15 @@
+//! Public egress diagnostics — parity C# `Services.Network` (Service Menu Internet).
+
+mod egress;
+mod probe;
+mod route_snapshot;
+mod tunnel_diag;
+
+pub use egress::{
+    censor_public_ipv4, classify_route, fetch_geo, parse_cloudflare_trace, probe_all_hosts,
+    probe_label, resolve_route, route_label, should_use_tunnel, EgressRouteKind, PublicEgressInfo,
+    PROBE_HOSTS,
+};
+pub use probe::{probe_host, EgressHostProbe, TIMEOUT_MS as PROBE_TIMEOUT_MS};
+pub use route_snapshot::{capture as capture_route_snapshot, EgressRouteSnapshot};
+pub use tunnel_diag::{diag_http_get, TRACE_IP_URL};

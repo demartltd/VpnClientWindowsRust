@@ -15,6 +15,11 @@ export component ServiceMenuPage inherits Rectangle {
     in property <string> about-version;
     in property <string> about-core: @tr("sing-box — not bundled");
     in property <string> latest-version: "—";
+    in property <string> egress-route: "…";
+    in property <string> egress-ip: "…";
+    in property <string> egress-country: "…";
+    in property <[DeviceKv]> egress-hosts;
+    in property <bool> egress-busy: false;
     in property <bool> device-busy: false;
     in property <[DeviceKv]> device-rows;
     callback back-clicked;
@@ -80,26 +85,25 @@ export component ServiceMenuPage inherits Rectangle {
                                 width: 36px;
                                 height: 36px;
                                 mouse-cursor: pointer;
+                                enabled: !root.egress-busy;
                                 clicked => { root.refresh-egress(); }
                                 DemarIcon {
                                     width: 100%;
                                     height: 100%;
                                     name: DemarTheme.icon-refresh;
                                     size: 20px;
-                                    fill: DemarTheme.primary;
+                                    fill: root.egress-busy ? DemarTheme.text-muted : DemarTheme.primary;
                                 }
                             }
                         }
-                        KvRow { key: "Route"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
-                        KvRow { key: "IP"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
-                        KvRow { key: "Country"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
-                        KvRow { key: "github.com"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
-                        KvRow { key: "bing.com"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
-                        KvRow { key: "ya.ru"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
-                        KvRow { key: "vk.ru"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
-                        KvRow { key: "x.com"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
-                        KvRow { key: "bbc.com"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
-                        KvRow { key: "www.gov.cn"; value: "…"; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "Route"; value: root.egress-route; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "IP"; value: root.egress-ip; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "Country"; value: root.egress-country; copy-fallback(t) => { root.copy-fallback(t); } }
+                        for row in root.egress-hosts: KvRow {
+                            key: row.key;
+                            value: row.value;
+                            copy-fallback(t) => { root.copy-fallback(t); }
+                        }
                     }
                 }
 

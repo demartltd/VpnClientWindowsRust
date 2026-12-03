@@ -2,9 +2,10 @@
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use slint::{ComponentHandle, Image, ModelRc, SharedString, VecModel};
+use slint::{ComponentHandle, Image, Model, ModelRc, SharedString, VecModel};
 
 use crate::auth_bridge;
 use crate::snackbar::{self, Snackbar};
@@ -13,7 +14,9 @@ use crate::ui_spawn;
 use crate::win32;
 use crate::{AppWindow, DeviceKv, LangItem};
 
-fn device_model(rows: Vec<(String, String)>) -> ModelRc<DeviceKv> {
+static EGRESS_GEN: AtomicU64 = AtomicU64::new(0);
+
+fn kv_model(rows: Vec<(String, String)>) -> ModelRc<DeviceKv> {
     let items: Vec<DeviceKv> = rows
         .into_iter()
         .map(|(key, value)| DeviceKv {
@@ -22,6 +25,19 @@ fn device_model(rows: Vec<(String, String)>) -> ModelRc<DeviceKv> {
         })
         .collect();
     ModelRc::new(VecModel::from(items))
+}
+
+fn device_model(rows: Vec<(String, String)>) -> ModelRc<DeviceKv> {
+    kv_model(rows)
+}
+
+fn placeholder_hosts() -> ModelRc<DeviceKv> {
+    kv_model(
+        demar_vpn_core::network::PROBE_HOSTS
+            .iter()
+            .map(|h| ((*h).to_string(), "…".into()))
+            .collect(),
+    )
 }
 
 fn flag_image(code: &str) -> Image {
@@ -76,6 +92,78 @@ fn load_device_async(ui_weak: slint::Weak<AppWindow>) {
             ui.set_device_busy(false);
         },
     );
+}
+
+fn load_egress_async(ui_weak: slint::Weak<AppWindow>, demar_connected: bool) {
+    let gen = EGRESS_GEN.fetch_add(1, Ordering::SeqCst) + 1;
+    if let Some(ui) = ui_weak.upgrade() {
+        ui.set_egress_busy(true);
+        ui.set_egress_route("…".into());
+        ui.set_egress_ip("…".into());
+        ui.set_egress_country("…".into());
+        ui.set_egress_hosts(placeholder_hosts());
+    }
+    let ui_geo = ui_weak.clone();
+    std::thread::spawn(move || {
+        use demar_vpn_core::network::{
+            censor_public_ipv4, fetch_geo, probe_all_hosts, probe_label, resolve_route, route_label,
+            should_use_tunnel, PROBE_HOSTS,
+        };
+
+        let route = resolve_route(demar_connected);
+        if EGRESS_GEN.load(Ordering::SeqCst) != gen {
+            return;
+        }
+        let use_tunnel = should_use_tunnel(route);
+        let geo = fetch_geo(use_tunnel);
+        if EGRESS_GEN.load(Ordering::SeqCst) != gen {
+            return;
+        }
+        let route_s = route_label(route).to_string();
+        let ip_s = censor_public_ipv4(&geo.ip);
+        let country_s = geo.country.clone();
+        let _ = ui_geo.upgrade_in_event_loop(move |ui| {
+            if EGRESS_GEN.load(Ordering::SeqCst) != gen {
+                return;
+            }
+            ui.set_egress_route(route_s.into());
+            ui.set_egress_ip(ip_s.into());
+            ui.set_egress_country(country_s.into());
+        });
+
+        let ui_hosts = ui_weak.clone();
+        probe_all_hosts(move |i, probe| {
+            if EGRESS_GEN.load(Ordering::SeqCst) != gen {
+                return;
+            }
+            let label = probe_label(probe);
+            let host = PROBE_HOSTS.get(i).copied().unwrap_or("").to_string();
+            let _ = ui_hosts.upgrade_in_event_loop(move |ui| {
+                if EGRESS_GEN.load(Ordering::SeqCst) != gen {
+                    return;
+                }
+                let model = ui.get_egress_hosts();
+                if let Some(vec) = model
+                    .as_any()
+                    .downcast_ref::<VecModel<DeviceKv>>()
+                {
+                    if let Some(mut row) = vec.row_data(i) {
+                        row.value = label.into();
+                        if row.key.is_empty() {
+                            row.key = host.into();
+                        }
+                        vec.set_row_data(i, row);
+                    }
+                }
+            });
+        });
+
+        let _ = ui_weak.upgrade_in_event_loop(move |ui| {
+            if EGRESS_GEN.load(Ordering::SeqCst) == gen {
+                ui.set_egress_busy(false);
+            }
+        });
+    });
 }
 
 pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
@@ -164,7 +252,9 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
                     ui.set_app_settings_open(false);
                     ui.set_service_menu_open(true);
                     demar_vpn_core::app_log::append("[ui] service menu open");
+                    let demar = ui.get_vpn_connected();
                     load_device_async(ui.as_weak());
+                    load_egress_async(ui.as_weak(), demar);
                     auth_bridge::check_version_async(ui.as_weak());
                 }
             }
@@ -174,15 +264,22 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
     {
         let ui_weak = ui.as_weak();
         ui.on_service_menu_back(move || {
+            EGRESS_GEN.fetch_add(1, Ordering::SeqCst);
             if let Some(ui) = ui_weak.upgrade() {
                 ui.set_sheet_kind(-1);
                 ui.set_service_menu_open(false);
+                ui.set_egress_busy(false);
             }
         });
     }
     {
-        let snacks = snacks.clone();
-        ui.on_service_refresh_egress(move || snacks.borrow_mut().show_soon());
+        let ui_weak = ui.as_weak();
+        ui.on_service_refresh_egress(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                let demar = ui.get_vpn_connected();
+                load_egress_async(ui.as_weak(), demar);
+            }
+        });
     }
     {
         let snacks = snacks.clone();

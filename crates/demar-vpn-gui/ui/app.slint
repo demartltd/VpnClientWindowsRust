@@ -95,6 +95,11 @@ export component AppWindow inherits Window {
     in-out property <string> journal-text;
     in-out property <bool> device-busy: false;
     in-out property <[DeviceKv]> device-rows;
+    in-out property <string> egress-route: "…";
+    in-out property <string> egress-ip: "…";
+    in-out property <string> egress-country: "…";
+    in-out property <[DeviceKv]> egress-hosts;
+    in-out property <bool> egress-busy: false;
     /// -1 closed; 0 expiry 1 free 2 traffic 3 pay-ok 4 pay-fail
     in-out property <int> sheet-kind: -1;
     in-out property <string> sheet-highlight: "2 hours";
@@ -333,6 +338,11 @@ export component AppWindow inherits Window {
                     about-version: root.about-version;
                     about-core: root.about-core;
                     latest-version: root.latest-version;
+                    egress-route: root.egress-route;
+                    egress-ip: root.egress-ip;
+                    egress-country: root.egress-country;
+                    egress-hosts: root.egress-hosts;
+                    egress-busy: root.egress-busy;
                     device-busy: root.device-busy;
                     device-rows: root.device-rows;
                     back-clicked => { root.service-menu-back(); }

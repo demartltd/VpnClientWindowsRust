@@ -10,6 +10,7 @@ pub mod http;
 pub mod i18n;
 pub mod legal;
 pub mod locale;
+pub mod network;
 pub mod paths;
 pub mod protocol;
 pub mod servers;
@@ -25,5 +26,5 @@ pub use auth::session as auth_session;
 
 pub use domain::vpn::{
     ApiBypassRuleSet, ConnectTimeouts, ProxyProfile, ServerProfile, ServerProtocol,
-    ServerReachState, ServerReachStatus, ServerTier,
+    ServerReachState, ServerReachStatus, ServerTier, SingBoxDiag,
 };

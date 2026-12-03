@@ -14,6 +14,14 @@ impl ConnectTimeouts {
     pub const DIAG_PORT_CLOSE_MS: u32 = 1_200;
 }
 
+/// sing-box diag inbound (parity C# `SingBoxTags`).
+pub struct SingBoxDiag;
+
+impl SingBoxDiag {
+    pub const LISTEN_HOST: &'static str = "127.0.0.1";
+    pub const LISTEN_PORT: u16 = 10_808;
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
