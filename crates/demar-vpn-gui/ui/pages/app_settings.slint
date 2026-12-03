@@ -47,7 +47,7 @@ export component AppSettingsPage inherits Rectangle {
                 width: 100%;
 
                 ActionRow {
-                    filled: true;
+                    outlined: true;
                     hoverable: false;
                     leading: DemarTheme.icon-language;
                     title: @tr("Language");
@@ -55,7 +55,7 @@ export component AppSettingsPage inherits Rectangle {
                     clicked => { root.language-clicked(); }
                 }
                 ActionRow {
-                    filled: true;
+                    outlined: true;
                     hoverable: false;
                     leading: DemarTheme.icon-shield;
                     title: @tr("Routing");

@@ -22,7 +22,7 @@ export component DocumentsSheetHost inherits Rectangle {
             spacing: 12px;
 
             ActionRow {
-                filled: true;
+                outlined: true;
                 hoverable: false;
                 leading: DemarTheme.icon-docs;
                 title: @tr("Terms of use");
@@ -30,7 +30,7 @@ export component DocumentsSheetHost inherits Rectangle {
                 clicked => { root.picked(0); }
             }
             ActionRow {
-                filled: true;
+                outlined: true;
                 hoverable: false;
                 leading: DemarTheme.icon-lock;
                 title: @tr("Privacy");

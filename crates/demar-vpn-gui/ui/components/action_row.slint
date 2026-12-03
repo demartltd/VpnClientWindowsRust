@@ -1,7 +1,7 @@
 import { DemarTheme } from "../theme.slint";
 import { DemarIcon } from "./demar_icon.slint";
 
-/// Settings / sheet row — same height in Settings and Service menu.
+/// Settings / sheet row — content height; LTR stretch; icon/chevron vertically centered.
 export component ActionRow inherits Rectangle {
     in property <string> title;
     in property <string> subtitle;
@@ -17,37 +17,39 @@ export component ActionRow inherits Rectangle {
 
     private property <bool> show-bar: root.progress >= 0;
     width: 100%;
-    // Grow when progress bar + larger traffic subtitle.
-    height: root.show-bar ? 112px : 88px;
-    border-radius: DemarTheme.corner-lg;
+    vertical-stretch: 0;
+    border-radius: DemarTheme.corner-sm;
     border-width: root.outlined ? 1px : 0px;
-    border-color: DemarTheme.outline-variant;
-    background: ta.pressed ? (root.filled || root.outlined ? DemarTheme.press-wash : DemarTheme.press-overlay)
-        : root.filled ? (root.hoverable && ta.has-hover ? DemarTheme.hover-wash : DemarTheme.surface-high)
-        : root.outlined ? (root.hoverable && ta.has-hover ? DemarTheme.surface-high : transparent)
-        : (root.hoverable && ta.has-hover ? DemarTheme.surface-high : transparent);
+    border-color: #B8C8DA33;
+    // Outlined (Apple .plain): no fill flash — only slight dim on press.
+    opacity: !root.filled && ta.pressed ? 0.72 : 1;
+    background: root.filled
+        ? (ta.pressed ? DemarTheme.press-wash
+            : root.hoverable && ta.has-hover ? DemarTheme.hover-wash : DemarTheme.surface-high)
+        : transparent;
 
     HorizontalLayout {
         width: 100%;
-        height: 100%;
-        padding-left: 16px;
-        padding-right: 16px;
+        padding: 16px;
         spacing: 14px;
 
-        Rectangle {
-            width: 44px;
-            height: 44px;
-            y: (parent.height - self.height) / 2;
-            border-radius: DemarTheme.corner-sm;
-            background: root.danger ? DemarTheme.danger-muted
-                : root.filled || root.outlined ? DemarTheme.primary-chip : DemarTheme.surface-high;
+        // Stretch to row height → center icon vertically (do NOT use HLayout alignment:center — that packs on X).
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 44px;
+                height: 44px;
+                border-radius: DemarTheme.corner-sm;
+                background: root.danger ? DemarTheme.danger-muted
+                    : root.filled || root.outlined ? DemarTheme.primary-chip : DemarTheme.surface-high;
 
-            DemarIcon {
-                width: 100%;
-                height: 100%;
-                name: root.leading;
-                size: 22px;
-                fill: root.danger ? DemarTheme.error : DemarTheme.primary;
+                DemarIcon {
+                    width: 100%;
+                    height: 100%;
+                    name: root.leading;
+                    size: 22px;
+                    fill: root.danger ? DemarTheme.error : DemarTheme.primary;
+                }
             }
         }
 
@@ -94,13 +96,15 @@ export component ActionRow inherits Rectangle {
             }
         }
 
-        DemarIcon {
-            width: 20px;
-            height: 20px;
-            y: (parent.height - self.height) / 2;
-            name: DemarTheme.icon-chevron;
-            size: 20px;
-            fill: DemarTheme.outline-variant;
+        VerticalLayout {
+            alignment: center;
+            DemarIcon {
+                width: 20px;
+                height: 20px;
+                name: DemarTheme.icon-chevron;
+                size: 20px;
+                fill: DemarTheme.outline-variant;
+            }
         }
     }
 
