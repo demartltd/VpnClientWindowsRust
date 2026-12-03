@@ -9,6 +9,7 @@ export component SettingsPage inherits Rectangle {
     callback version-tapped;
     callback app-settings-clicked;
     callback documents-clicked;
+    callback promo-clicked;
     callback menu-soon;
     callback social-clicked(int);
 
@@ -104,7 +105,7 @@ export component SettingsPage inherits Rectangle {
                 leading: DemarTheme.icon-promo;
                 title: @tr("Promo code");
                 subtitle: @tr("Activate a subscription promo code");
-                clicked => { root.menu-soon(); }
+                clicked => { root.promo-clicked(); }
             }
             ActionRow {
                 outlined: true;

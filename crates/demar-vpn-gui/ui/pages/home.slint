@@ -2,7 +2,7 @@ import { DemarTheme } from "../theme.slint";
 import { ConnectButton } from "../components/connect_button.slint";
 import { ServerCard } from "../components/server_card.slint";
 
-/// Home — parity C# `HomePage` (5-row centering; card + throughput).
+/// Home — parity Android/Apple: weight 1.25 above / 1 below; 20px button→server.
 export component HomePage inherits Rectangle {
     in property <bool> connected: false;
     in property <bool> busy: false;
@@ -33,65 +33,73 @@ export component HomePage inherits Rectangle {
             horizontal-alignment: center;
         }
 
-        Rectangle { vertical-stretch: 1; }
+        // Android/Apple HomeWeightedCenter: 1.25 : 1
+        Rectangle { vertical-stretch: 1.25; }
 
         VerticalLayout {
+            spacing: 0;
             alignment: center;
-            spacing: 14px;
 
-            HorizontalLayout {
+            VerticalLayout {
                 alignment: center;
-                ConnectButton {
-                    horizontal-stretch: 0;
-                    connected: root.connected;
-                    busy: root.busy;
-                    clicked => { root.connect-clicked(); }
+                spacing: 14px;
+
+                HorizontalLayout {
+                    alignment: center;
+                    ConnectButton {
+                        horizontal-stretch: 0;
+                        connected: root.connected;
+                        busy: root.busy;
+                        clicked => { root.connect-clicked(); }
+                    }
+                }
+
+                if root.connected: Text {
+                    text: @tr("Connected");
+                    color: DemarTheme.seed;
+                    font-size: 18px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
                 }
             }
 
-            if root.connected: Text {
-                text: @tr("Connected");
-                color: DemarTheme.seed;
-                font-size: 18px;
-                font-weight: 700;
-                horizontal-alignment: center;
-            }
-        }
+            // Button → server: 20px (same OFF/ON as Android/Apple; Connected sits above).
+            Rectangle { height: 20px; }
 
-        VerticalLayout {
-            padding-top: 20px;
-            spacing: 6px;
-            alignment: center;
-
-            if !root.has-server: Text {
-                text: @tr("Not selected");
-                color: DemarTheme.text;
-                font-size: 16px;
-                font-weight: 600;
-                horizontal-alignment: center;
-            }
-
-            if root.has-server: HorizontalLayout {
+            VerticalLayout {
+                spacing: 6px;
                 alignment: center;
-                ServerCard {
-                    horizontal-stretch: 0;
-                    flag: root.server-flag;
-                    title: root.server-title;
-                    subtitle: root.server-subtitle;
-                    favorite: root.server-favorite;
-                    tier-label: root.server-tier-label;
-                    tier-kind: root.server-tier-kind;
-                    proto-label: root.server-proto-label;
-                    clicked => { root.server-clicked(); }
-                }
-            }
 
-            if root.has-server: Text {
-                text: root.throughput-text;
-                color: DemarTheme.text;
-                opacity: 0.8;
-                font-size: 13px;
-                horizontal-alignment: center;
+                if !root.has-server: Text {
+                    text: @tr("Not selected");
+                    color: DemarTheme.text;
+                    font-size: 16px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                }
+
+                if root.has-server: HorizontalLayout {
+                    alignment: center;
+                    ServerCard {
+                        horizontal-stretch: 0;
+                        flag: root.server-flag;
+                        title: root.server-title;
+                        subtitle: root.server-subtitle;
+                        favorite: root.server-favorite;
+                        tier-label: root.server-tier-label;
+                        tier-kind: root.server-tier-kind;
+                        proto-label: root.server-proto-label;
+                        clicked => { root.server-clicked(); }
+                    }
+                }
+
+                if root.has-server: Text {
+                    text: root.throughput-text;
+                    color: DemarTheme.text;
+                    opacity: 0.8;
+                    font-size: 13px;
+                    horizontal-alignment: center;
+                }
             }
         }
 

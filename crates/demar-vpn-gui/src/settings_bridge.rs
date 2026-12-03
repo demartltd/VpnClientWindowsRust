@@ -166,10 +166,34 @@ fn load_egress_async(ui_weak: slint::Weak<AppWindow>, demar_connected: bool) {
     });
 }
 
+fn open_promo_prompt(ui: &AppWindow) {
+    win32::keyboard_prefer_us_english();
+    ui.set_alert_kind(3);
+    ui.set_alert_title(demar_vpn_core::i18n::t("Enter promo code").into());
+    ui.set_alert_body(SharedString::default());
+    ui.set_alert_primary(demar_vpn_core::i18n::t("Activate").into());
+    ui.set_alert_secondary(demar_vpn_core::i18n::t("Cancel").into());
+    ui.set_alert_confirm(true);
+    ui.set_alert_with_input(true);
+    ui.set_alert_input_text(SharedString::default());
+    ui.set_alert_input_placeholder("DEMARFREE".into());
+}
+
 pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
     {
         let snacks = snacks.clone();
         ui.on_menu_soon(move || snacks.borrow_mut().show_soon());
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_promo_clicked(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            if !ui.get_signed_in() {
+                auth_bridge::open_login(&ui);
+                return;
+            }
+            open_promo_prompt(&ui);
+        });
     }
     {
         ui.on_social_clicked(move |i| {
@@ -348,6 +372,8 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
             }
             // Revert switch until Got it — parity Android/C# beta-off dialog.
             ui.set_prefer_beta(true);
+            ui.set_alert_with_input(false);
+            ui.set_alert_input_text(SharedString::default());
             ui.set_alert_kind(2);
             ui.set_alert_title(demar_vpn_core::i18n::t("Leaving the beta channel").into());
             ui.set_alert_body(

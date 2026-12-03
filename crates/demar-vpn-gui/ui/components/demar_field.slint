@@ -3,6 +3,7 @@ import { DemarTheme } from "../theme.slint";
 /// Single-line field — text vertically centered (parity C# DemarPlainTextBox).
 export component DemarField inherits Rectangle {
     in-out property <string> text;
+    in property <string> placeholder: "";
     in property <bool> enabled: true;
     in property <bool> centered: false;
     in property <length> size: 15px;
@@ -16,6 +17,19 @@ export component DemarField inherits Rectangle {
     border-color: DemarTheme.outline-variant;
     background: DemarTheme.surface-high;
     clip: true;
+
+    if root.placeholder != "" && root.text == "": Text {
+        x: 16px;
+        width: parent.width - 32px;
+        height: 100%;
+        text: root.placeholder;
+        color: DemarTheme.text;
+        opacity: 0.35;
+        font-size: root.size;
+        font-weight: root.weight;
+        horizontal-alignment: root.centered ? center : left;
+        vertical-alignment: center;
+    }
 
     TextInput {
         x: 16px;

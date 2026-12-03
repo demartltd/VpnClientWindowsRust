@@ -137,13 +137,16 @@ export component AppWindow inherits Window {
     in-out property <bool> notify-important: true;
     in-out property <bool> notify-loading: false;
     in-out property <bool> notify-busy: false;
-    /// Unified DemarDialog — 0 closed, 1+ kinds (1 = sign-out)
+    /// Unified DemarDialog — 0 closed, 1 sign-out, 2 beta-off, 3 promo input, 4 promo result
     in-out property <int> alert-kind: 0;
     in-out property <string> alert-title;
     in-out property <string> alert-body;
     in-out property <string> alert-primary;
     in-out property <string> alert-secondary;
     in-out property <bool> alert-confirm: true;
+    in-out property <bool> alert-with-input: false;
+    in-out property <string> alert-input-text;
+    in-out property <string> alert-input-placeholder;
 
     callback connect-clicked;
     callback server-clicked;
@@ -170,6 +173,7 @@ export component AppWindow inherits Window {
     callback document-link(string);
     callback clipboard-ensure(string);
     callback menu-soon;
+    callback promo-clicked;
     callback social-clicked(int);
     callback language-clicked;
     callback language-dismissed;
@@ -211,6 +215,8 @@ export component AppWindow inherits Window {
     callback alert-primary-clicked;
     callback alert-secondary-clicked;
     callback alert-dismissed;
+    callback alert-input-edited;
+    callback alert-input-accepted;
 
     private property <bool> overlay-open:
         root.service-menu-open || root.app-settings-open || root.document-open;
@@ -287,6 +293,7 @@ export component AppWindow inherits Window {
                         version-tapped => { root.version-tapped(); }
                         app-settings-clicked => { root.app-settings-clicked(); }
                         documents-clicked => { root.documents-clicked(); }
+                        promo-clicked => { root.promo-clicked(); }
                         menu-soon => { root.menu-soon(); }
                         social-clicked(i) => { root.social-clicked(i); }
                     }
@@ -511,9 +518,14 @@ export component AppWindow inherits Window {
                 primary-text: root.alert-primary;
                 secondary-text: root.alert-secondary;
                 confirm: root.alert-confirm;
+                with-input: root.alert-with-input;
+                input-text <=> root.alert-input-text;
+                input-placeholder: root.alert-input-placeholder;
                 primary-clicked => { root.alert-primary-clicked(); }
                 secondary-clicked => { root.alert-secondary-clicked(); }
                 dismissed => { root.alert-dismissed(); }
+                input-edited => { root.alert-input-edited(); }
+                input-accepted => { root.alert-input-accepted(); }
             }
 
             if root.snack-open: Snackbar {

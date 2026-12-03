@@ -115,6 +115,86 @@ pub fn update_notify(
     ))
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct PromoResult {
+    pub result: String,
+    pub message: String,
+    pub subscription: Option<String>,
+    pub expires_at: Option<String>,
+    pub discount_percent: Option<i32>,
+}
+
+impl PromoResult {
+    pub fn is_activated(&self) -> bool {
+        self.result == "activated"
+    }
+
+    pub fn is_applied(&self) -> bool {
+        self.result == "applied"
+    }
+
+    pub fn localized_message(&self) -> String {
+        match self.result.as_str() {
+            "activated" => crate::i18n::t("Promo code activated! Subscription has been applied."),
+            "applied" => crate::i18n::t("Promo code applied."),
+            "not_found" => crate::i18n::t("Promo code not found."),
+            "already_used" => crate::i18n::t("This promo code has already been used."),
+            "blocked_by_other" => crate::i18n::t("You cannot activate this promo code."),
+            "expired" => crate::i18n::t("This promo code has expired."),
+            _ => {
+                let m = self.message.trim();
+                if m.is_empty() {
+                    crate::i18n::t("Promo code not found.")
+                } else {
+                    m.into()
+                }
+            }
+        }
+    }
+}
+
+/// Normalize promo input — parity C# `FilterPromoInput` / `ToUpperInvariant`.
+pub fn normalize_promo_code(raw: &str) -> String {
+    raw.chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .flat_map(|c| c.to_uppercase())
+        .collect()
+}
+
+pub fn activate_promo(user_id: &str, login_at: &str, code: &str) -> Result<PromoResult, ApiError> {
+    post_promo("/vpn/promo/activate", user_id, login_at, code)
+}
+
+/// Discount preview for checkout (does not consume the code).
+pub fn apply_promo(user_id: &str, login_at: &str, code: &str) -> Result<PromoResult, ApiError> {
+    post_promo("/vpn/promo/apply", user_id, login_at, code)
+}
+
+fn post_promo(
+    path: &str,
+    user_id: &str,
+    login_at: &str,
+    code: &str,
+) -> Result<PromoResult, ApiError> {
+    let mut body = session_body(user_id, login_at);
+    if let Some(obj) = body.as_object_mut() {
+        obj.insert("code".into(), Value::String(normalize_promo_code(code)));
+    }
+    Ok(parse_promo(&post(path, body)?))
+}
+
+pub fn parse_promo(json: &Map<String, Value>) -> PromoResult {
+    let blank = |s: Option<String>| s.filter(|v| !v.trim().is_empty());
+    let discount = http::opt_i32(json, "discountPercent").filter(|&d| d >= 0);
+    PromoResult {
+        result: http::opt_str(json, "result").unwrap_or_else(|| "not_found".into()),
+        message: http::opt_str(json, "message").unwrap_or_default(),
+        subscription: blank(http::opt_str(json, "subscription")),
+        expires_at: blank(http::opt_str(json, "expiresAt")),
+        discount_percent: discount,
+    }
+}
+
 pub fn parse_account(json: &Map<String, Value>) -> VpnAccount {
     VpnAccount {
         notify_news: http::opt_bool(json, "notifyNews", true),
@@ -327,5 +407,24 @@ mod tests {
         assert_eq!(t.total, 1500);
         assert_eq!(t.servers[0].name, "NL");
         assert_eq!(format_bytes(1536), "1.5 KB");
+    }
+
+    #[test]
+    fn parse_promo_activated_and_applied() {
+        let a = parse_promo(&parse_object(
+            r#"{"result":"activated","message":"ok","subscription":"plus","expiresAt":"2027-01-01T00:00:00Z"}"#,
+        ));
+        assert!(a.is_activated());
+        assert_eq!(a.subscription.as_deref(), Some("plus"));
+
+        let d = parse_promo(&parse_object(
+            r#"{"result":"applied","message":"","discountPercent":10}"#,
+        ));
+        assert!(d.is_applied());
+        assert_eq!(d.discount_percent, Some(10));
+
+        let miss = parse_promo(&parse_object(r#"{}"#));
+        assert_eq!(miss.result, "not_found");
+        assert_eq!(normalize_promo_code(" demar-10 "), "DEMAR10");
     }
 }

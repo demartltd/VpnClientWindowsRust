@@ -229,6 +229,73 @@ pub fn open_login(ui: &AppWindow) {
     ui.set_login_open(true);
 }
 
+fn clear_alert(ui: &AppWindow) {
+    win32::keyboard_restore();
+    ui.set_alert_kind(0);
+    ui.set_alert_with_input(false);
+    ui.set_alert_input_text(SharedString::default());
+}
+
+/// Message-only promo result — parity C# `DemarDialog.ShowMessageAsync` (title = Promo code).
+fn show_promo_result(ui: &AppWindow, body: impl Into<SharedString>) {
+    win32::keyboard_restore();
+    ui.set_alert_with_input(false);
+    ui.set_alert_input_text(SharedString::default());
+    ui.set_alert_kind(4);
+    ui.set_alert_title(i18n::t("Promo code").into());
+    ui.set_alert_body(body.into());
+    ui.set_alert_primary("OK".into());
+    ui.set_alert_confirm(false);
+}
+
+fn submit_promo(ui: &AppWindow, ui_weak: Weak<AppWindow>) {
+    let code = vpn_account::normalize_promo_code(ui.get_alert_input_text().as_str());
+    if code.is_empty() {
+        return;
+    }
+    let Some(session) = auth_session::current() else {
+        clear_alert(ui);
+        open_login(ui);
+        return;
+    };
+    clear_alert(ui);
+    let user_id = session.user_id.clone();
+    let login_at = session.login_at.clone();
+    ui_spawn::spawn_bg(
+        ui_weak,
+        move || {
+            let promo = vpn_account::activate_promo(&user_id, &login_at, &code)?;
+            if promo.is_activated() {
+                let _ = demar_vpn_core::servers::vpn::refresh_servers(false);
+            }
+            Ok::<_, ApiError>(promo)
+        },
+        move |ui, result| match result {
+            Ok(promo) => {
+                if promo.is_activated() {
+                    suppress_notify(true);
+                    apply_account_ui(ui);
+                    crate::servers_bridge::apply_ui(ui);
+                    suppress_notify(false);
+                }
+                show_promo_result(ui, promo.localized_message());
+            }
+            Err(e) => {
+                if e.is_session_invalid() {
+                    auth_repo::clear_local();
+                    demar_vpn_core::servers::vpn::on_signed_out();
+                    suppress_notify(true);
+                    apply_account_ui(ui);
+                    crate::servers_bridge::on_signed_out(ui);
+                    suppress_notify(false);
+                } else {
+                    show_promo_result(ui, e.to_string());
+                }
+            }
+        },
+    );
+}
+
 fn finish_signed_in(ui: &AppWindow) {
     ui.set_login_open(false);
     reset_login(ui);
@@ -375,6 +442,8 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         let ui_weak = ui.as_weak();
         ui.on_account_sign_out(move || {
             let Some(ui) = ui_weak.upgrade() else { return };
+            ui.set_alert_with_input(false);
+            ui.set_alert_input_text(SharedString::default());
             ui.set_alert_kind(1);
             ui.set_alert_title(i18n::t("Sign out?").into());
             ui.set_alert_body(i18n::t("End the session on this device.").into());
@@ -388,7 +457,11 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         ui.on_alert_primary_clicked(move || {
             let Some(ui) = ui_weak.upgrade() else { return };
             let kind = ui.get_alert_kind();
-            ui.set_alert_kind(0);
+            if kind == 3 {
+                submit_promo(&ui, ui_weak.clone());
+                return;
+            }
+            clear_alert(&ui);
             match kind {
                 1 => {
                     demar_vpn_core::app_log::append("account: sign-out confirmed");
@@ -419,7 +492,7 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         let ui_weak = ui.as_weak();
         ui.on_alert_secondary_clicked(move || {
             if let Some(ui) = ui_weak.upgrade() {
-                ui.set_alert_kind(0);
+                clear_alert(&ui);
             }
         });
     }
@@ -427,7 +500,26 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         let ui_weak = ui.as_weak();
         ui.on_alert_dismissed(move || {
             if let Some(ui) = ui_weak.upgrade() {
-                ui.set_alert_kind(0);
+                clear_alert(&ui);
+            }
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_alert_input_edited(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let filtered = vpn_account::normalize_promo_code(ui.get_alert_input_text().as_str());
+            if filtered != ui.get_alert_input_text().as_str() {
+                ui.set_alert_input_text(filtered.into());
+            }
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_alert_input_accepted(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            if ui.get_alert_kind() == 3 {
+                submit_promo(&ui, ui_weak.clone());
             }
         });
     }
