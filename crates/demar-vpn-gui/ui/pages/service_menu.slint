@@ -52,7 +52,7 @@ export component ServiceMenuPage inherits Rectangle {
                 DemarCard {
                     VerticalLayout {
                         padding: 16px;
-                        spacing: 4px;
+                        spacing: 2px;
                         Text {
                             text: "About";
                             color: DemarTheme.text;
@@ -71,7 +71,7 @@ export component ServiceMenuPage inherits Rectangle {
                 DemarCard {
                     VerticalLayout {
                         padding: 16px;
-                        spacing: 4px;
+                        spacing: 2px;
                         HorizontalLayout {
                             Text {
                                 text: "Internet";
@@ -110,7 +110,7 @@ export component ServiceMenuPage inherits Rectangle {
                 DemarCard {
                     VerticalLayout {
                         padding: 16px;
-                        spacing: 4px;
+                        spacing: 2px;
                         Text {
                             text: "Device";
                             color: DemarTheme.text;
@@ -118,8 +118,8 @@ export component ServiceMenuPage inherits Rectangle {
                             font-weight: 600;
                         }
                         if root.device-busy: HorizontalLayout {
-                            padding-top: 8px;
-                            padding-bottom: 8px;
+                            padding-top: 4px;
+                            padding-bottom: 4px;
                             Text {
                                 text: @tr("Loading…");
                                 color: DemarTheme.text-muted;
@@ -127,6 +127,7 @@ export component ServiceMenuPage inherits Rectangle {
                             }
                         }
                         if !root.device-busy: VerticalLayout {
+                            spacing: 0px;
                             for row in root.device-rows: KvRow {
                                 key: row.key;
                                 value: row.value;
