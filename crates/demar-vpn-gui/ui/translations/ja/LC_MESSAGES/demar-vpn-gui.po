@@ -567,11 +567,11 @@ msgstr "無料版の残り"
 msgid "Secure internet"
 msgstr "安全なインターネット"
 
-msgid "Now"
-msgstr "現在"
+msgid "With VPN"
+msgstr "VPNあり"
 
-msgid "After"
-msgstr "期限後"
+msgid "Without VPN"
+msgstr "VPNなし"
 
 msgid "{0} hour"
 msgstr "{0}時間"

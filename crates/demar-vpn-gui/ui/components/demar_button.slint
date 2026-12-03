@@ -11,8 +11,7 @@ export component DemarButton inherits Rectangle {
 
     min-width: root.compact ? 64px : 88px;
     height: root.compact ? 36px : 48px;
-    // Service menu snack/debug buttons — keep corners tight.
-    border-radius: 4px;
+    border-radius: 6px;
     background: ta.pressed ? root.fill.darker(12%)
         : ta.has-hover ? root.fill.brighter(10%)
         : root.fill;

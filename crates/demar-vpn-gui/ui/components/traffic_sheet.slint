@@ -101,15 +101,15 @@ export component TrafficSheetHost inherits Rectangle {
                                 spacing-horizontal: 12px;
                                 spacing-vertical: 10px;
                                 alignment: start;
-                                cross-axis-alignment: start;
-                                cross-axis-line-alignment: start;
+                                cross-axis-alignment: center;
+                                cross-axis-line-alignment: center;
                                 flex-wrap: wrap;
 
                                 for s in root.slices: HorizontalLayout {
                                     spacing: 8px;
-                                    alignment: center;
-
+                                    // Explicit mid — Slint HorizontalLayout alignment can leave the dot top-stuck.
                                     Rectangle {
+                                        y: (parent.height - self.height) / 2;
                                         width: 10px;
                                         height: 10px;
                                         border-radius: 5px;

@@ -169,30 +169,35 @@ export component ServiceMenuPage inherits Rectangle {
                         }
                         ActionRow {
                             outlined: true;
+                            leading: DemarTheme.icon-calendar;
                             title: "Subscription expiry";
                             subtitle: "Preview alert";
                             clicked => { root.info-sheet(0); }
                         }
                         ActionRow {
                             outlined: true;
+                            leading: DemarTheme.icon-traffic;
                             title: "Free traffic";
                             subtitle: "Preview alert";
                             clicked => { root.info-sheet(1); }
                         }
                         ActionRow {
                             outlined: true;
+                            leading: DemarTheme.icon-traffic;
                             title: "Traffic";
                             subtitle: "Open traffic sheet";
                             clicked => { root.info-sheet(2); }
                         }
                         ActionRow {
                             outlined: true;
+                            leading: DemarTheme.icon-check;
                             title: "Pay ok";
                             subtitle: "Preview result";
                             clicked => { root.info-sheet(3); }
                         }
                         ActionRow {
                             outlined: true;
+                            leading: DemarTheme.icon-close;
                             title: "Pay fail";
                             subtitle: "Preview result";
                             clicked => { root.info-sheet(4); }

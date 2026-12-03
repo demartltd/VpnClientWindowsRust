@@ -567,11 +567,11 @@ msgstr "무료 버전 만료까지"
 msgid "Secure internet"
 msgstr "안전한 인터넷"
 
-msgid "Now"
-msgstr "지금"
+msgid "With VPN"
+msgstr "VPN 있음"
 
-msgid "After"
-msgstr "이후"
+msgid "Without VPN"
+msgstr "VPN 없음"
 
 msgid "{0} hour"
 msgstr "{0}시간"

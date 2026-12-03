@@ -567,11 +567,11 @@ msgstr "मुफ़्त संस्करण समाप्त होगा
 msgid "Secure internet"
 msgstr "सुरक्षित इंटरनेट"
 
-msgid "Now"
-msgstr "अभी"
+msgid "With VPN"
+msgstr "VPN के साथ"
 
-msgid "After"
-msgstr "बाद में"
+msgid "Without VPN"
+msgstr "VPN के बिना"
 
 msgid "{0} hour"
 msgstr "{0} घंटा"

@@ -567,11 +567,11 @@ msgstr "Bepul versiya tugaydi:"
 msgid "Secure internet"
 msgstr "Xavfsiz internet"
 
-msgid "Now"
-msgstr "Hozir"
+msgid "With VPN"
+msgstr "VPN bilan"
 
-msgid "After"
-msgstr "Keyin"
+msgid "Without VPN"
+msgstr "VPNsiz"
 
 msgid "{0} hour"
 msgstr "{0} soat"

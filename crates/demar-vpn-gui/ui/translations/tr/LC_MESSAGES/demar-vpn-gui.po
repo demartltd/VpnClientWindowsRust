@@ -567,11 +567,11 @@ msgstr "Ücretsiz sürüm şu kadar sonra bitecek:"
 msgid "Secure internet"
 msgstr "Güvenli internet"
 
-msgid "Now"
-msgstr "Şimdi"
+msgid "With VPN"
+msgstr "VPN ile"
 
-msgid "After"
-msgstr "Sonra"
+msgid "Without VPN"
+msgstr "VPN olmadan"
 
 msgid "{0} hour"
 msgstr "{0} saat"

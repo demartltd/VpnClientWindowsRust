@@ -567,11 +567,11 @@ msgstr "La versión gratuita caduca en"
 msgid "Secure internet"
 msgstr "Internet seguro"
 
-msgid "Now"
-msgstr "Ahora"
+msgid "With VPN"
+msgstr "Con VPN"
 
-msgid "After"
-msgstr "Después"
+msgid "Without VPN"
+msgstr "Sin VPN"
 
 msgid "{0} hour"
 msgstr "{0} hora"

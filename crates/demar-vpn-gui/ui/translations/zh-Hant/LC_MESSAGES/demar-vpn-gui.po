@@ -567,11 +567,11 @@ msgstr "免費版將在以下流量後到期"
 msgid "Secure internet"
 msgstr "安全網路"
 
-msgid "Now"
-msgstr "現在"
+msgid "With VPN"
+msgstr "有 VPN"
 
-msgid "After"
-msgstr "到期後"
+msgid "Without VPN"
+msgstr "無 VPN"
 
 msgid "{0} hour"
 msgstr "{0} 小時"
