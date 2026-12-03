@@ -16,29 +16,11 @@ use demar_vpn_core::{auth_session, vpn_account};
 use slint::{ComponentHandle, Image, ModelRc, SharedString, Timer, TimerMode, VecModel, Weak};
 
 use crate::auth_bridge;
-use crate::snackbar::{Kind as SnackKind, Snackbar};
+use crate::snackbar::{self, Kind as SnackKind, Snackbar};
 use crate::{AppWindow, FilterChip, FilterRow, ServerRowData};
-
-thread_local! {
-    static SNACKS: RefCell<Option<Rc<RefCell<Snackbar>>>> = const { RefCell::new(None) };
-}
 
 static DETAILS_ID: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 static UI_DIRTY: AtomicBool = AtomicBool::new(false);
-
-fn show_snack(kind: SnackKind, text: impl Into<String>) {
-    SNACKS.with(|slot| {
-        if let Some(s) = slot.borrow().as_ref() {
-            let mut s = s.borrow_mut();
-            match kind {
-                SnackKind::Info => s.show_info(text),
-                SnackKind::Success => s.show_success(text),
-                SnackKind::Warning => s.show_warning(text),
-                SnackKind::Error => s.show_error(text),
-            }
-        }
-    });
-}
 
 fn flags_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("ui/flags/countries")
@@ -209,24 +191,8 @@ fn traffic_for(name: &str) -> String {
     t.servers
         .iter()
         .find(|s| s.name == name)
-        .map(|s| format_bytes(s.bytes))
+        .map(|s| vpn_account::format_bytes(s.bytes))
         .unwrap_or_else(|| "—".into())
-}
-
-fn format_bytes(n: i64) -> String {
-    const KB: f64 = 1024.0;
-    const MB: f64 = KB * 1024.0;
-    const GB: f64 = MB * 1024.0;
-    let v = n as f64;
-    if v >= GB {
-        format!("{:.1} GB", v / GB)
-    } else if v >= MB {
-        format!("{:.1} MB", v / MB)
-    } else if v >= KB {
-        format!("{:.0} KB", v / KB)
-    } else {
-        format!("{n} B")
-    }
 }
 
 fn refresh_details_if_open(ui: &AppWindow) {
@@ -262,7 +228,7 @@ pub fn refresh_async(ui_weak: Weak<AppWindow>, probe: bool) {
                 Ok(()) => {
                     apply_ui(&ui);
                     if probe {
-                        show_snack(SnackKind::Success, i18n::t("Servers updated"));
+                        snackbar::show(SnackKind::Success, i18n::t("Servers updated"));
                     }
                 }
                 Err(e) if e.is_session_invalid() => {
@@ -270,12 +236,12 @@ pub fn refresh_async(ui_weak: Weak<AppWindow>, probe: bool) {
                     controller::on_signed_out();
                     auth_bridge::apply_account_ui(&ui);
                     apply_ui(&ui);
-                    show_snack(SnackKind::Error, i18n::t("Could not refresh servers"));
+                    snackbar::show(SnackKind::Error, i18n::t("Could not refresh servers"));
                 }
                 Err(_) => {
                     apply_ui(&ui);
                     if probe {
-                        show_snack(SnackKind::Error, i18n::t("Could not refresh servers"));
+                        snackbar::show(SnackKind::Error, i18n::t("Could not refresh servers"));
                     }
                 }
             }
@@ -290,8 +256,7 @@ pub fn refresh_async(ui_weak: Weak<AppWindow>, probe: bool) {
     });
 }
 
-pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
-    SNACKS.with(|slot| *slot.borrow_mut() = Some(snacks));
+pub fn wire(ui: &AppWindow, _snacks: Rc<RefCell<Snackbar>>) {
 
     {
         let ui_weak = ui.as_weak();
@@ -322,12 +287,12 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
                 return;
             };
             if p.is_locked() {
-                show_snack(SnackKind::Warning, i18n::t("Premium servers"));
+                snackbar::show(SnackKind::Warning, i18n::t("Premium servers"));
                 return;
             }
             controller::select(&p);
             apply_ui(&ui);
-            show_snack(
+            snackbar::show(
                 SnackKind::Success,
                 i18n::t("Server {0}").replace("{0}", p.title_name()),
             );
@@ -450,7 +415,7 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
                 ui.set_tab(1);
                 return;
             }
-            show_snack(SnackKind::Info, i18n::t("VPN core not wired"));
+            snackbar::show(SnackKind::Info, i18n::t("VPN core not wired"));
         });
     }
 

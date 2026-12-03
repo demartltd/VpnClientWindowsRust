@@ -14,6 +14,13 @@ Core: **sing-box latest** (**Hysteria2 + Trojan + VLESS Reality**). Docs: https:
 
 Layout: `filestree.md` · core: `readme-core.md`
 
+### Rust layout (modules)
+
+- Prefer **≤500 lines** per `.rs` file unless a single cohesive unit truly needs more.
+- Split reusable helpers into their own module/file; call them from the bridge/service that owns the feature. Keep a stable public path via `mod` + `pub use` (e.g. `crate::win32::…`, `crate::auth_bridge::…`).
+- Dedup shared logic (snackbar host, TCP/TLS probe primitives, formatters) instead of copy-paste across bridges.
+- Do **not** delete stubs or unfinished surfaces that still map to the C# client (`demar_vpn_windows`) — connect engine, pay/support/update hooks, `Coming soon`, timeouts / diag / release channel stay until ported.
+
 ### App data (shared with C# `demar_vpn_windows`)
 
 Rust and C# clients use the **same** directory and file layout under:

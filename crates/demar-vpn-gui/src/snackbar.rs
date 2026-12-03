@@ -10,6 +10,10 @@ use crate::AppWindow;
 
 const MAX_CHARS: usize = 256;
 
+thread_local! {
+    static HOST: RefCell<Option<Rc<RefCell<Snackbar>>>> = const { RefCell::new(None) };
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     Info = 0,
@@ -27,6 +31,20 @@ impl Kind {
             Self::Error => "Error",
         }
     }
+}
+
+/// Install the UI host so [`show`] works from any bridge callback.
+pub fn install(snacks: Rc<RefCell<Snackbar>>) {
+    HOST.with(|slot| *slot.borrow_mut() = Some(snacks));
+}
+
+/// Show via the installed host (no-op if not installed).
+pub fn show(kind: Kind, text: impl Into<String>) {
+    HOST.with(|slot| {
+        if let Some(s) = slot.borrow().as_ref() {
+            s.borrow_mut().show(kind, text);
+        }
+    });
 }
 
 pub struct Snackbar {
@@ -66,9 +84,6 @@ impl Snackbar {
     }
     pub fn show_success(&mut self, text: impl Into<String>) {
         self.show(Kind::Success, text);
-    }
-    pub fn show_warning(&mut self, text: impl Into<String>) {
-        self.show(Kind::Warning, text);
     }
     pub fn show_error(&mut self, text: impl Into<String>) {
         self.show(Kind::Error, text);

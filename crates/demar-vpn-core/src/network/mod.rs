@@ -3,6 +3,7 @@
 mod egress;
 mod probe;
 mod route_snapshot;
+pub(crate) mod tcp_tls;
 mod tunnel_diag;
 
 pub use egress::{

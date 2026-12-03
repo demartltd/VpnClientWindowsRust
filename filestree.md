@@ -23,7 +23,7 @@ demar_vpn_windows_rust/
 │   │       ├── auth/              # api / repo / session
 │   │       ├── vpn_account.rs     # /vpn/account|traffic|notify + AccountStore
 │   │       ├── servers/           # api / session_cache / prefs / controller / reach_probe
-│   │       ├── network/           # egress Route/IP/Country + site probes (Service Menu)
+│   │       ├── network/           # egress + tcp_tls + site probes (Service Menu)
 │   │       ├── tun_settings.rs    # tun_settings.json (shared C#) + EffectiveBypass
 │   │       ├── tun_groups.rs      # GET /tun → windows[] + sites[]
 │   │       ├── subscription_alert.rs
@@ -40,16 +40,16 @@ demar_vpn_windows_rust/
 │       ├── build.rs
 │       ├── src/
 │       │   ├── main.rs            # init + thin shell wire
-│       │   ├── auth_bridge.rs     # login / session / notify / handoff
+│       │   ├── auth_bridge/       # account / login / handoff / promo
 │       │   ├── servers_bridge.rs  # servers list / home card / filters / details
 │       │   ├── traffic_bridge.rs  # traffic sheet + donut
 │       │   ├── docs_bridge.rs     # legal documents
 │       │   ├── journal_bridge.rs  # AppLog journal UI
 │       │   ├── settings_bridge.rs # language / service menu / beta / startup
-│       │   ├── tun_bridge.rs      # Routing overlay (Ad Block / groups / custom)
+│       │   ├── tun_bridge/        # Routing: chips wrap / picker / wire
 │       │   ├── ui_spawn.rs        # bg → UI helper
-│       │   ├── snackbar.rs
-│       │   └── win32.rs
+│       │   ├── snackbar.rs        # host + install/show
+│       │   └── win32/             # instance / window / clipboard / exes / icons
 │       └── ui/
 │           ├── app.slint
 │           ├── theme.slint
