@@ -24,6 +24,8 @@ demar_vpn_windows_rust/
 │   │       ├── vpn_account.rs     # /vpn/account|traffic|notify + AccountStore
 │   │       ├── servers/           # api / session_cache / prefs / controller / reach_probe
 │   │       ├── network/           # egress Route/IP/Country + site probes (Service Menu)
+│   │       ├── tun_settings.rs    # tun_settings.json (shared C#) + EffectiveBypass
+│   │       ├── tun_groups.rs      # GET /tun → windows[] + sites[]
 │   │       ├── subscription_alert.rs
 │   │       ├── windows_release.rs # GET /windows/version + prefer_beta
 │   │       ├── protocol.rs        # demarvpn:// + oauth handoff
@@ -33,7 +35,7 @@ demar_vpn_windows_rust/
 │   │       ├── i18n.rs            # Catalog::t from JSON
 │   │       ├── legal.rs           # ToS/PP
 │   │       ├── social.rs          # SocialLinks
-│   │       └── domain/vpn/        # timeouts, SingBoxDiag, ServerProfile, ProxyProfile, reach
+│   │       └── domain/vpn/        # timeouts, SingBoxDiag, profiles, reach, tun/
 │   └── demar-vpn-gui/             # bin demar-vpn-gui — Slint dark Demar
 │       ├── build.rs
 │       ├── src/
@@ -44,6 +46,7 @@ demar_vpn_windows_rust/
 │       │   ├── docs_bridge.rs     # legal documents
 │       │   ├── journal_bridge.rs  # AppLog journal UI
 │       │   ├── settings_bridge.rs # language / service menu / beta / startup
+│       │   ├── tun_bridge.rs      # Routing overlay (Ad Block / groups / custom)
 │       │   ├── ui_spawn.rs        # bg → UI helper
 │       │   ├── snackbar.rs
 │       │   └── win32.rs
@@ -54,8 +57,8 @@ demar_vpn_windows_rust/
 │           ├── fonts/             # Material Icons
 │           ├── flags/             # language ISO + countries/ (ISO2 PNG)
 │           ├── components/        # server_row/card/badge/filters/details, …
-│           └── pages/             # home, servers, settings, app_settings, document,
-│                                  # service_menu, account
+│           └── pages/             # home, servers, settings, app_settings, tun_settings,
+│                                  # document, service_menu, account
 ├── assets/
 │   ├── singbox/
 │   └── rule-sets/

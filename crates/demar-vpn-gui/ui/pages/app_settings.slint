@@ -17,7 +17,7 @@ export component AppSettingsPage inherits Rectangle {
     callback journal-expand;
     callback journal-clear;
     callback journal-share;
-    callback row-soon;
+    callback routing-clicked;
     callback prefer-beta-toggled(bool);
     callback startup-toggled(bool);
     callback copy-fallback(string);
@@ -58,7 +58,7 @@ export component AppSettingsPage inherits Rectangle {
                     leading: DemarTheme.icon-vpn-lock;
                     title: @tr("Routing");
                     subtitle: @tr("Apps and sites excluded from the VPN tunnel");
-                    clicked => { root.row-soon(); }
+                    clicked => { root.routing-clicked(); }
                 }
                 ActionRow {
                     outlined: true;

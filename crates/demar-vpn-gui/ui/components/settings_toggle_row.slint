@@ -7,6 +7,7 @@ export component SettingsToggleRow inherits DemarCard {
     in property <string> title;
     in property <string> subtitle;
     in-out property <bool> checked: false;
+    in property <bool> enabled: true;
     callback toggled(bool);
 
     VerticalLayout {
@@ -35,6 +36,7 @@ export component SettingsToggleRow inherits DemarCard {
             VerticalLayout {
                 alignment: center;
                 DemarToggle {
+                    enabled: root.enabled;
                     checked <=> root.checked;
                     toggled(v) => { root.toggled(v); }
                 }

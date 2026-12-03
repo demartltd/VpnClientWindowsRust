@@ -591,3 +591,15 @@ msgstr "{0} minutos"
 msgid "{0} minutes"
 msgstr "{0} minutos"
 
+msgid "News"
+msgstr "Noticias"
+
+msgid "Product updates and announcements."
+msgstr "Actualizaciones del producto y anuncios."
+
+msgid "Important"
+msgstr "Importante"
+
+msgid "Security alerts and critical account notices."
+msgstr "Alertas de seguridad y avisos críticos de la cuenta."
+

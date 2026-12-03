@@ -591,3 +591,15 @@ msgstr "{0}분"
 msgid "{0} minutes"
 msgstr "{0}분"
 
+msgid "News"
+msgstr "뉴스"
+
+msgid "Product updates and announcements."
+msgstr "제품 업데이트 및 공지."
+
+msgid "Important"
+msgstr "중요"
+
+msgid "Security alerts and critical account notices."
+msgstr "보안 알림 및 중요 계정 공지."
+

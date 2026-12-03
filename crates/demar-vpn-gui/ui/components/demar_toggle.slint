@@ -2,11 +2,13 @@ import { DemarTheme } from "../theme.slint";
 
 export component DemarToggle inherits Rectangle {
     in-out property <bool> checked: false;
+    in property <bool> enabled: true;
     callback toggled(bool);
 
     width: 40px;
     height: 24px;
     border-radius: self.height / 2;
+    opacity: root.enabled ? 1 : 0.45;
     background: root.checked ? DemarTheme.primary : DemarTheme.outline-variant;
 
     Rectangle {
@@ -20,6 +22,8 @@ export component DemarToggle inherits Rectangle {
     }
 
     TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
         clicked => {
             root.checked = !root.checked;
             root.toggled(root.checked);

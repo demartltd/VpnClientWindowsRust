@@ -13,13 +13,14 @@ import { HomePage } from "./pages/home.slint";
 import { ServersPage, ServerRowData } from "./pages/servers.slint";
 import { SettingsPage } from "./pages/settings.slint";
 import { AppSettingsPage } from "./pages/app_settings.slint";
+import { TunSettingsPage, TunAppPickerHost, TunChip, TunChipRow, TunExeRow, TunGroupRow } from "./pages/tun_settings.slint";
 import { DocumentPage, DocBlock } from "./pages/document.slint";
 import { ServiceMenuPage, DeviceKv } from "./pages/service_menu.slint";
 import { AccountPage } from "./pages/account.slint";
 import { FilterChip, FilterRow, ServerFiltersSheetHost } from "./components/server_filters_sheet.slint";
 import { ServerDetailsSheetHost } from "./components/server_details_sheet.slint";
 
-export { DemarTheme, DeviceKv, DocBlock, LangItem, TrafficSlice, ServerRowData, FilterChip, FilterRow }
+export { DemarTheme, DeviceKv, DocBlock, LangItem, TrafficSlice, ServerRowData, FilterChip, FilterRow, TunChip, TunChipRow, TunExeRow, TunGroupRow }
 
 export component AppWindow inherits Window {
     in-out property <string> app-title: "Demar VPN";
@@ -74,6 +75,19 @@ export component AppWindow inherits Window {
     in-out property <int> snack-kind: 0;
     in-out property <bool> service-menu-open: false;
     in-out property <bool> app-settings-open: false;
+    in-out property <bool> tun-settings-open: false;
+    in-out property <bool> tun-is-free: true;
+    in-out property <bool> tun-ad-block: false;
+    in-out property <bool> tun-rules-enabled: true;
+    in-out property <string> tun-site-input: "";
+    in-out property <[TunChipRow]> tun-custom-exes;
+    in-out property <[TunChipRow]> tun-custom-hosts;
+    in-out property <[TunGroupRow]> tun-app-groups;
+    in-out property <[TunGroupRow]> tun-site-groups;
+    in-out property <bool> tun-picker-open: false;
+    in-out property <int> tun-picker-mode: 0;
+    in-out property <string> tun-picker-type-text: "";
+    in-out property <[TunExeRow]> tun-picker-running;
     in-out property <bool> language-open: false;
     in-out property <bool> documents-open: false;
     in-out property <bool> document-open: false;
@@ -166,6 +180,25 @@ export component AppWindow inherits Window {
     callback version-tapped;
     callback app-settings-clicked;
     callback app-settings-back;
+    callback routing-clicked;
+    callback tun-settings-back;
+    callback tun-ad-block-toggled(bool);
+    callback tun-rules-toggled(bool);
+    callback tun-buy-clicked;
+    callback tun-add-app-clicked;
+    callback tun-remove-exe(string);
+    callback tun-site-accepted;
+    callback tun-remove-host(string);
+    callback tun-app-group-toggled(string, bool);
+    callback tun-site-group-toggled(string, bool);
+    callback tun-app-group-expand(string);
+    callback tun-site-group-expand(string);
+    callback tun-label-expand(string);
+    callback tun-wrap-width-changed(length);
+    callback tun-picker-dismissed;
+    callback tun-picker-picked(string);
+    callback tun-picker-browse;
+    callback tun-picker-type-submit;
     callback documents-clicked;
     callback documents-dismissed;
     callback document-picked(int);
@@ -219,7 +252,7 @@ export component AppWindow inherits Window {
     callback alert-input-accepted;
 
     private property <bool> overlay-open:
-        root.service-menu-open || root.app-settings-open || root.document-open;
+        root.service-menu-open || root.app-settings-open || root.tun-settings-open || root.document-open;
     private property <length> snack-w: root.width >= DemarTheme.toolbar-wide-breakpoint
         ? DemarTheme.toolbar-tab-width * 3
         : root.width - DemarTheme.toolbar-chrome-margin * 2;
@@ -321,7 +354,7 @@ export component AppWindow inherits Window {
                     }
                 }
 
-                if root.app-settings-open: AppSettingsPage {
+                if root.app-settings-open && !root.tun-settings-open: AppSettingsPage {
                     vertical-stretch: 1;
                     journal-expanded: root.journal-expanded;
                     journal-count: root.journal-count;
@@ -334,10 +367,36 @@ export component AppWindow inherits Window {
                     journal-expand => { root.journal-expand(); }
                     journal-clear => { root.journal-clear(); }
                     journal-share => { root.journal-share(); }
-                    row-soon => { root.menu-soon(); }
+                    routing-clicked => { root.routing-clicked(); }
                     prefer-beta-toggled(v) => { root.prefer-beta-toggled(v); }
                     startup-toggled(v) => { root.startup-toggled(v); }
                     copy-fallback(t) => { root.clipboard-ensure(t); }
+                }
+
+                if root.tun-settings-open: TunSettingsPage {
+                    vertical-stretch: 1;
+                    is-free: root.tun-is-free;
+                    ad-block <=> root.tun-ad-block;
+                    rules-enabled <=> root.tun-rules-enabled;
+                    site-input <=> root.tun-site-input;
+                    custom-exes: root.tun-custom-exes;
+                    custom-hosts: root.tun-custom-hosts;
+                    app-groups: root.tun-app-groups;
+                    site-groups: root.tun-site-groups;
+                    back-clicked => { root.tun-settings-back(); }
+                    ad-block-toggled(v) => { root.tun-ad-block-toggled(v); }
+                    rules-toggled(v) => { root.tun-rules-toggled(v); }
+                    buy-clicked => { root.tun-buy-clicked(); }
+                    add-app-clicked => { root.tun-add-app-clicked(); }
+                    remove-exe(id) => { root.tun-remove-exe(id); }
+                    site-accepted => { root.tun-site-accepted(); }
+                    remove-host(h) => { root.tun-remove-host(h); }
+                    app-group-toggled(id, v) => { root.tun-app-group-toggled(id, v); }
+                    site-group-toggled(id, v) => { root.tun-site-group-toggled(id, v); }
+                    app-group-expand(id) => { root.tun-app-group-expand(id); }
+                    site-group-expand(id) => { root.tun-site-group-expand(id); }
+                    label-expand(key) => { root.tun-label-expand(key); }
+                    wrap-width-changed(w) => { root.tun-wrap-width-changed(w); }
                 }
 
                 if root.service-menu-open: ServiceMenuPage {
@@ -506,6 +565,20 @@ export component AppWindow inherits Window {
                 dismissed => { root.notify-dismissed(); }
                 news-toggled(v) => { root.notify-news-toggled(v); }
                 important-toggled(v) => { root.notify-important-toggled(v); }
+            }
+
+            if root.tun-picker-open: TunAppPickerHost {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                running: root.tun-picker-running;
+                mode <=> root.tun-picker-mode;
+                type-text <=> root.tun-picker-type-text;
+                dismissed => { root.tun-picker-dismissed(); }
+                picked(id) => { root.tun-picker-picked(id); }
+                browse-clicked => { root.tun-picker-browse(); }
+                type-submit => { root.tun-picker-type-submit(); }
             }
 
             if root.alert-kind > 0: ConfirmAlertHost {

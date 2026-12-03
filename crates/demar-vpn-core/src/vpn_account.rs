@@ -2,6 +2,7 @@
 
 use std::sync::Mutex;
 
+use chrono::{Datelike, Local, TimeZone, Timelike};
 use serde_json::{json, Map, Value};
 
 use crate::app_log;
@@ -253,7 +254,8 @@ pub fn capitalize_plan(raw: Option<&str>) -> String {
     }
 }
 
-/// Local long date + relative days — parity C# `FormatExpires` (`{date} ({relative})`).
+/// Expires line — API `vpnExpiresAt` (UTC ISO) → device local date+time.
+/// Near: `Завтра, 3 Марта 2026, 15:04`; else `3 Марта 2026, 15:04 (5 дней)`.
 pub fn format_expires(iso: Option<&str>, is_free: bool) -> Option<String> {
     if is_free {
         return None;
@@ -262,20 +264,64 @@ pub fn format_expires(iso: Option<&str>, is_free: bool) -> Option<String> {
     if iso.is_empty() {
         return None;
     }
-    let date = if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(iso) {
-        dt.date_naive()
-    } else {
-        chrono::NaiveDate::parse_from_str(&iso[..iso.len().min(10)], "%Y-%m-%d").ok()?
-    };
-    let days = (date - chrono::Utc::now().date_naive()).num_days();
-    let relative = if days > 0 {
-        in_days(days as i32)
-    } else {
-        crate::i18n::t("today")
-    };
-    // Long-ish date (C# `D`); English month names without chrono-locale.
-    let formatted = date.format("%d %B %Y").to_string();
-    Some(format!("{formatted} ({relative})"))
+    let local = parse_expires_local(iso)?;
+    let day = local.date_naive();
+    let days = (day - Local::now().date_naive()).num_days();
+    let month = capitalize_first(&month_name(day.month()));
+    let formatted = format!(
+        "{} {} {}, {:02}:{:02}",
+        day.day(),
+        month,
+        day.year(),
+        local.hour(),
+        local.minute()
+    );
+    Some(match days {
+        ..=0 => format!("{}, {formatted}", capitalize_first(&crate::i18n::t("today"))),
+        1 => format!("{}, {formatted}", capitalize_first(&crate::i18n::t("tomorrow"))),
+        2 => format!(
+            "{}, {formatted}",
+            capitalize_first(&crate::i18n::t("day after tomorrow"))
+        ),
+        n => format!("{formatted} ({})", in_days(n as i32)),
+    })
+}
+
+fn parse_expires_local(iso: &str) -> Option<chrono::DateTime<Local>> {
+    if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(iso) {
+        return Some(dt.with_timezone(&Local));
+    }
+    // Date-only / truncated → local midnight
+    let date = chrono::NaiveDate::parse_from_str(&iso[..iso.len().min(10)], "%Y-%m-%d").ok()?;
+    Local
+        .from_local_datetime(&date.and_hms_opt(0, 0, 0)?)
+        .single()
+}
+
+fn capitalize_first(s: &str) -> String {
+    let mut chars = s.trim().chars();
+    match chars.next() {
+        Some(c) => format!("{}{}", c.to_uppercase(), chars.as_str()),
+        None => String::new(),
+    }
+}
+
+fn month_name(month: u32) -> String {
+    crate::i18n::t(match month {
+        1 => "January",
+        2 => "February",
+        3 => "March",
+        4 => "April",
+        5 => "May",
+        6 => "June",
+        7 => "July",
+        8 => "August",
+        9 => "September",
+        10 => "October",
+        11 => "November",
+        12 => "December",
+        _ => "January",
+    })
 }
 
 fn in_days(days: i32) -> String {

@@ -16,6 +16,8 @@ pub mod protocol;
 pub mod servers;
 pub mod social;
 pub mod subscription_alert;
+pub mod tun_groups;
+pub mod tun_settings;
 pub mod version;
 pub mod vpn_account;
 pub mod windows_release;

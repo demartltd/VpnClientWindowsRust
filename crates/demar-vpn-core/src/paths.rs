@@ -64,6 +64,11 @@ pub fn session_cache_path() -> PathBuf {
     data_dir().join("session_cache.json")
 }
 
+/// `%LOCALAPPDATA%\DemarVpn\tun_settings.json` — shared with C# `TunSettingsStore`.
+pub fn tun_settings_path() -> PathBuf {
+    data_dir().join("tun_settings.json")
+}
+
 /// `%LOCALAPPDATA%\DemarVpn\servers_prefs.json`
 pub fn servers_prefs_path() -> PathBuf {
     data_dir().join("servers_prefs.json")

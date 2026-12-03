@@ -217,6 +217,7 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         ui.on_app_settings_back(move || {
             if let Some(ui) = ui_weak.upgrade() {
                 ui.set_language_open(false);
+                ui.set_tun_settings_open(false);
                 ui.set_app_settings_open(false);
                 ui.set_journal_expanded(false);
                 ui.set_journal_text(SharedString::default());
@@ -273,6 +274,7 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
                 tap_count.set(0);
                 if let Some(ui) = ui_weak.upgrade() {
                     ui.set_language_open(false);
+                    ui.set_tun_settings_open(false);
                     ui.set_app_settings_open(false);
                     ui.set_service_menu_open(true);
                     demar_vpn_core::app_log::append("[ui] service menu open");

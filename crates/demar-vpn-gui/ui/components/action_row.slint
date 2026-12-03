@@ -17,6 +17,7 @@ export component ActionRow inherits Rectangle {
     in property <bool> danger: false;
     in property <int> trailing: 0;
     in-out property <bool> checked: false;
+    in property <bool> toggle-enabled: true;
     in property <bool> expanded: false;
     callback clicked;
     callback toggled(bool);
@@ -105,6 +106,7 @@ export component ActionRow inherits Rectangle {
         VerticalLayout {
             alignment: center;
             if root.trailing == 1: DemarToggle {
+                enabled: root.toggle-enabled;
                 checked <=> root.checked;
                 toggled(v) => { root.toggled(v); }
             }

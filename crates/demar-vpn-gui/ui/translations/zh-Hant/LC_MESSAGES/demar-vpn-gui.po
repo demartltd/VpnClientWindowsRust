@@ -591,3 +591,15 @@ msgstr "{0} 分鐘"
 msgid "{0} minutes"
 msgstr "{0} 分鐘"
 
+msgid "News"
+msgstr "新聞"
+
+msgid "Product updates and announcements."
+msgstr "產品更新與公告。"
+
+msgid "Important"
+msgstr "重要"
+
+msgid "Security alerts and critical account notices."
+msgstr "安全警報與重要帳戶通知。"
+

@@ -152,6 +152,41 @@ pub fn get_json(url: &str, bearer: Option<&str>) -> Result<Map<String, Value>, A
     finish(req.call())
 }
 
+/// Raw GET body (e.g. `GET /tun`) — parity C# `DemarHttp.GetStringAsync`.
+pub fn get_text(url: &str) -> Result<String, ApiError> {
+    let req = agent()
+        .get(url)
+        .header("Accept", "application/json")
+        .header("X-Demar-Client", CLIENT_ID)
+        .header("User-Agent", &user_agent());
+    let mut resp = match req.call() {
+        Ok(r) => r,
+        Err(ureq::Error::Timeout(_)) => {
+            app_log::append("auth http: timeout");
+            return Err(ApiError::network());
+        }
+        Err(e) => {
+            app_log::append(&format!("auth http: network — {e}"));
+            return Err(ApiError::network());
+        }
+    };
+    let status = resp.status().as_u16();
+    let raw = resp
+        .body_mut()
+        .read_to_string()
+        .map_err(|_| ApiError::generic())?;
+    if !(200..300).contains(&status) {
+        app_log::append(&format!("auth http: {status} get_text"));
+        return Err(ApiError {
+            message: format!("HTTP {status}"),
+            status,
+            hint: None,
+            retry_after: None,
+        });
+    }
+    Ok(raw)
+}
+
 fn finish(result: Result<ureq::http::Response<ureq::Body>, ureq::Error>) -> Result<Map<String, Value>, ApiError> {
     let mut resp = match result {
         Ok(r) => r,

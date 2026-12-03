@@ -110,6 +110,7 @@ pub fn hydrate_from_cache() {
     if let Some(a) = cached.account {
         vpn_account::apply_account(a);
     }
+    crate::tun_settings::hydrate_from_cache(cached.tun_raw.as_deref());
     app_log::append(&format!(
         "[session] restored cache (servers={}, ping={})",
         servers().len(),

@@ -52,6 +52,7 @@ ServerProfile → SingBoxConnectPlan → [resolveUplinkIpv4s] → SingBoxConfigB
 - TUN: **Wintun**, `strict_route: true`, `172.19.0.1/30`
 - Diag mixed `127.0.0.1:10808`; Clash API `127.0.0.1:19090`
 - Bundled `.srs` local (ads + geosite/geoip RU/IR/CN) — `assets/rule-sets/` via `sync_rulesets.ps1`
+- User Routing prefs: `%LOCALAPPDATA%\DemarVpn\tun_settings.json` + `GET /tun` (`tun_settings` / `tun_groups`; shared with C#) — applied on Connect (engine next)
 - Headers: `X-Demar-Client: demar-vpn`, `User-Agent: DemarVPN/{ver} (windows)`
 
 ---
@@ -72,7 +73,8 @@ Runtime в `native/bin/`: `sing-box.exe`, `wintun.dll`, `libcronet.dll`.
 
 | Путь | Роль |
 |------|------|
-| `crates/demar-vpn-core/src/domain/vpn/` | timeouts, ServerProfile, ProxyProfile, reach |
+| `crates/demar-vpn-core/src/domain/vpn/` | timeouts, ServerProfile, ProxyProfile, reach, tun |
+| `crates/demar-vpn-core/src/tun_settings.rs` / `tun_groups.rs` | Routing JSON + GET /tun catalog |
 | `crates/demar-vpn-core/src/servers/` | API, cache, prefs, controller, lean TCP/TLS probe |
 | `crates/demar-vpn-core/src/version.rs` | `version.properties` |
 | `crates/demar-vpn-core/src/env.rs` | `.env` API bases |

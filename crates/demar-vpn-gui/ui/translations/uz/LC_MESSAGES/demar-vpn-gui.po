@@ -591,3 +591,15 @@ msgstr "{0} daqiqa"
 msgid "{0} minutes"
 msgstr "{0} daqiqa"
 
+msgid "News"
+msgstr "Yangiliklar"
+
+msgid "Product updates and announcements."
+msgstr "Mahsulot yangilanishlari va e'lonlar."
+
+msgid "Important"
+msgstr "Muhim"
+
+msgid "Security alerts and critical account notices."
+msgstr "Xavfsizlik ogohlantirishlari va muhim hisob bildirishnomalari."
+

@@ -8,7 +8,7 @@ Platform: **Windows only** (x64). Android/iOS/macOS are out of scope.
 
 Core: **sing-box latest** (**Hysteria2 + Trojan + VLESS Reality**). Docs: https://sing-box.sagernet.org/
 
-**UI:** Slint, **dark theme only** (DemarTheme tokens; WinUI fallback parity). Shell + Home (centered connect + server card with flag/badges) + Servers (list, filters, details, favorites, reachability) + Account (email OTP / TOTP / Telegram OAuth + notify toggles) + API session (`demar_auth_session.json`) + latest version check (Service menu / beta channel) + SnackBar + ServiceMenu (Internet: Route / IP / Country / site TCP·TLS·HTTPS probes; diag-proxy hook for future tunnel) + Settings + Documents + **13 languages**. VPN **connect** pipeline (sing-box process) not wired yet — profiles/API/cache + egress diagnostics ready.
+**UI:** Slint, **dark theme only** (DemarTheme tokens; WinUI fallback parity). Shell + Home (centered connect + server card with flag/badges) + Servers (list, filters, details, favorites, reachability) + Account (email OTP / TOTP / Telegram OAuth + notify toggles) + API session (`demar_auth_session.json`) + latest version check (Service menu / beta channel) + SnackBar + ServiceMenu (Internet: Route / IP / Country / site TCP·TLS·HTTPS probes; diag-proxy hook for future tunnel) + Settings + **Routing** (Ad Block / master rules / custom apps·sites / API groups; shared `tun_settings.json`) + Documents + **13 languages**. VPN **connect** pipeline (sing-box process) not wired yet — profiles/API/cache + egress diagnostics + TUN prefs ready.
 
 **Language:** App settings → Language. Persist `%LOCALAPPDATA%\DemarVpn\locale` (shared with C#). Sync catalogs: `pwsh scripts/sync_locales.ps1`.
 
@@ -20,7 +20,7 @@ Rust and C# clients use the **same** directory and file layout under:
 
 `%LOCALAPPDATA%\DemarVpn\`
 
-Examples: `window_size` (`W,H` physical px), `instance.pid`, logs under `demar\`, auth/cache and other runtime files as in the C# app. The Rust build must **read and write** these paths the same way — do not introduce a separate app-data root.
+Examples: `window_size` (`W,H` physical px), `instance.pid`, logs under `demar\`, `tun_settings.json` (Routing / Ad Block / bypass), auth/cache and other runtime files as in the C# app. The Rust build must **read and write** these paths the same way — do not introduce a separate app-data root.
 
 Window bounds (parity C# `WindowSizing`): min **400×620**, max **1300×900**, default **480×700**; size restored from `window_size` on start, saved on close.
 

@@ -185,6 +185,7 @@ pub fn bootstrap_async(ui_weak: Weak<AppWindow>) {
             if ok {
                 let _ = vpn_account::refresh();
                 let _ = demar_vpn_core::servers::vpn::refresh_servers(false);
+                let _ = demar_vpn_core::tun_settings::refresh_groups();
             } else if auth_session::current().is_none() {
                 vpn_account::clear();
                 demar_vpn_core::servers::vpn::clear_session_local();
@@ -195,6 +196,9 @@ pub fn bootstrap_async(ui_weak: Weak<AppWindow>) {
             suppress_notify(true);
             apply_account_ui(ui);
             crate::servers_bridge::apply_ui(ui);
+            if ui.get_tun_settings_open() {
+                crate::tun_bridge::apply_ui(ui);
+            }
             ui.set_latest_version(latest.into());
             suppress_notify(false);
             if auth_session::current().is_some() {
@@ -306,6 +310,7 @@ fn finish_signed_in(ui: &AppWindow) {
     show_snack(SnackKind::Success, i18n::t("Signed in"));
     refresh_account_async(ui.as_weak());
     crate::servers_bridge::refresh_async(ui.as_weak(), true);
+    crate::tun_bridge::bootstrap_refresh(ui.as_weak());
 }
 
 pub enum AuthBg {

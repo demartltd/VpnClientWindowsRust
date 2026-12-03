@@ -9,6 +9,7 @@ mod servers_bridge;
 mod settings_bridge;
 mod snackbar;
 mod traffic_bridge;
+mod tun_bridge;
 mod ui_spawn;
 mod win32;
 
@@ -37,6 +38,7 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     demar_vpn_core::http::init(env);
     demar_vpn_core::windows_release::init_channel();
+    demar_vpn_core::tun_settings::init();
     demar_vpn_core::auth_session::load();
     demar_vpn_core::servers::vpn::hydrate_from_cache();
     demar_vpn_core::protocol::ensure_registered(
@@ -72,6 +74,7 @@ fn main() -> Result<(), slint::PlatformError> {
     journal_bridge::wire(&ui, snacks.clone());
     settings_bridge::wire(&ui, snacks.clone());
     servers_bridge::wire(&ui, snacks.clone());
+    tun_bridge::wire(&ui, snacks.clone());
     auth_bridge::bootstrap_async(ui.as_weak());
 
     {
@@ -143,6 +146,7 @@ fn main() -> Result<(), slint::PlatformError> {
             move || {
                 if let Some(ui) = ui_weak.upgrade() {
                     win32::enforce_size_limits(ui.window());
+                    tun_bridge::maybe_repack_on_resize(&ui);
                 }
             },
         );

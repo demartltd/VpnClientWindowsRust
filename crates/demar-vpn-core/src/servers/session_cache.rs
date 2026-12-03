@@ -84,6 +84,15 @@ pub fn save_account(account: &VpnAccount, user_id: &str) {
     });
 }
 
+pub fn save_tun(raw_json: &str, user_id: &str) {
+    if raw_json.trim().is_empty() {
+        return;
+    }
+    mutate(user_id, |root| {
+        root.insert("tunRaw".into(), Value::String(raw_json.to_string()));
+    });
+}
+
 pub fn clear() {
     let _g = GATE.lock().unwrap_or_else(|e| e.into_inner());
     let _ = std::fs::remove_file(paths::session_cache_path());
