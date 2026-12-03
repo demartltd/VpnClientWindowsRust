@@ -1,0 +1,161 @@
+import { DemarTheme } from "../theme.slint";
+import { DemarIcon } from "../components/demar_icon.slint";
+import { ServerRow, ServerRowData } from "../components/server_row.slint";
+
+export { ServerRowData }
+
+/// Servers tab — parity C# `ServersPage`.
+export component ServersPage inherits Rectangle {
+    in property <[ServerRowData]> rows;
+    in property <bool> signed-in: false;
+    in property <bool> loading: false;
+    in property <bool> filters-active: false;
+    in property <string> empty-text;
+    callback select-server(string);
+    callback details-server(string);
+    callback refresh-clicked;
+    callback filter-clicked;
+
+    // FAB spin: while loading wrap [0,360); on stop finish the current turn then settle at 0.
+    property <angle> refresh-spin: 0deg;
+    property <bool> refresh-finishing: false;
+
+    changed loading => {
+        if root.loading {
+            root.refresh-finishing = false;
+        } else if root.refresh-spin > 1deg {
+            root.refresh-finishing = true;
+        } else {
+            root.refresh-spin = 0deg;
+            root.refresh-finishing = false;
+        }
+    }
+
+    Timer {
+        interval: 16ms;
+        running: root.loading || root.refresh-finishing;
+        triggered => {
+            root.refresh-spin += 360deg * 16ms / 700ms;
+            if root.refresh-finishing {
+                if root.refresh-spin >= 360deg {
+                    root.refresh-spin = 0deg;
+                    root.refresh-finishing = false;
+                }
+            } else if root.refresh-spin >= 360deg {
+                root.refresh-spin -= 360deg;
+            }
+        }
+    }
+
+    background: transparent;
+
+    Flickable {
+        width: 100%;
+        height: 100%;
+        content-width: self.width;
+        content-y: 0;
+
+        VerticalLayout {
+            alignment: start;
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-top: 8px;
+            padding-bottom: 148px;
+            spacing: 10px;
+
+            VerticalLayout {
+                padding-top: 4px;
+                padding-bottom: 8px;
+                Text {
+                    text: @tr("Servers");
+                    color: DemarTheme.text;
+                    font-size: 32px;
+                    font-weight: 700;
+                }
+            }
+
+            if root.rows.length == 0: VerticalLayout {
+                padding-top: 40px;
+                Text {
+                    text: root.empty-text;
+                    color: DemarTheme.text-muted;
+                    font-size: 14px;
+                    horizontal-alignment: center;
+                }
+            }
+
+            for row in root.rows: ServerRow {
+                data: row;
+                select-clicked => { root.select-server(row.id); }
+                details-clicked => { root.details-server(row.id); }
+            }
+        }
+    }
+
+    // C#: FilterFab 32 above RefreshFab 64, right/bottom; refresh = on-tertiary + spin
+    if root.signed-in: VerticalLayout {
+        width: 100%;
+        height: 100%;
+        alignment: end;
+        cross-axis-alignment: end;
+        padding-right: 16px;
+        padding-bottom: 8px;
+        spacing: 12px;
+
+        Rectangle {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            // Same gray as server list rows
+            background: DemarTheme.surface-highest;
+            horizontal-stretch: 0;
+            DemarIcon {
+                width: 100%;
+                height: 100%;
+                name: root.filters-active ? DemarTheme.icon-filter-off : DemarTheme.icon-filter;
+                size: 12px;
+                fill: DemarTheme.secondary;
+                active: false;
+            }
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.filter-clicked(); }
+            }
+        }
+
+        Rectangle {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            background: DemarTheme.on-tertiary;
+            horizontal-stretch: 0;
+            // Rotate wrapper (cached Path) — Timer-driven angle, no animation-tick jitter
+            Rectangle {
+                width: 30px;
+                height: 30px;
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                background: transparent;
+                transform-origin: { x: self.width / 2, y: self.height / 2 };
+                transform-rotation: root.refresh-spin;
+                Path {
+                    width: 100%;
+                    height: 100%;
+                    viewbox-x: 0;
+                    viewbox-y: 0;
+                    viewbox-width: 24;
+                    viewbox-height: 24;
+                    stroke: DemarTheme.tertiary;
+                    stroke-width: 1.75px;
+                    fill: #00000000;
+                    commands: "M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5";
+                }
+            }
+            TouchArea {
+                mouse-cursor: pointer;
+                enabled: !root.loading && !root.refresh-finishing;
+                clicked => { root.refresh-clicked(); }
+            }
+        }
+    }
+}

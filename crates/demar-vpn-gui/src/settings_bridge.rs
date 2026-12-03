@@ -60,7 +60,7 @@ pub fn apply_locale_ui(ui: &AppWindow) {
     if !ui.get_vpn_connected() {
         ui.set_vpn_status(demar_vpn_core::i18n::t("Disconnected").into());
     }
-    ui.set_server_title(demar_vpn_core::i18n::t("Not selected").into());
+    crate::servers_bridge::apply_ui(ui);
 }
 
 fn load_device_async(ui_weak: slint::Weak<AppWindow>) {

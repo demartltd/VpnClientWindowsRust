@@ -184,16 +184,22 @@ pub fn bootstrap_async(ui_weak: Weak<AppWindow>) {
             };
             if ok {
                 let _ = vpn_account::refresh();
+                let _ = demar_vpn_core::servers::vpn::refresh_servers(false);
             } else if auth_session::current().is_none() {
                 vpn_account::clear();
+                demar_vpn_core::servers::vpn::clear_session_local();
             }
             windows_release::fetch_latest_label()
         },
         |ui, latest| {
             suppress_notify(true);
             apply_account_ui(ui);
+            crate::servers_bridge::apply_ui(ui);
             ui.set_latest_version(latest.into());
             suppress_notify(false);
+            if auth_session::current().is_some() {
+                crate::servers_bridge::refresh_async(ui.as_weak(), true);
+            }
         },
     );
 }
@@ -228,9 +234,11 @@ fn finish_signed_in(ui: &AppWindow) {
     reset_login(ui);
     suppress_notify(true);
     apply_account_ui(ui);
+    crate::servers_bridge::apply_ui(ui);
     suppress_notify(false);
     show_snack(SnackKind::Success, i18n::t("Signed in"));
     refresh_account_async(ui.as_weak());
+    crate::servers_bridge::refresh_async(ui.as_weak(), true);
 }
 
 pub enum AuthBg {
@@ -388,11 +396,12 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
             let ui_weak = ui_weak.clone();
             thread::spawn(move || {
                 auth_repo::sign_out();
-                vpn_account::clear();
+                demar_vpn_core::servers::vpn::on_signed_out();
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = ui_weak.upgrade() else { return };
                     suppress_notify(true);
                     apply_account_ui(&ui);
+                    crate::servers_bridge::on_signed_out(&ui);
                     suppress_notify(false);
                     show_snack(SnackKind::Info, i18n::t("Signed out"));
                 });

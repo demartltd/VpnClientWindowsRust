@@ -1,0 +1,241 @@
+import { DemarTheme } from "../theme.slint";
+import { DemarIcon } from "./demar_icon.slint";
+import { ServerBadge } from "./server_badge.slint";
+import { BottomSheetChrome } from "./bottom_sheet.slint";
+
+component Divider inherits Rectangle {
+    in property <bool> strong: false;
+    height: 1px;
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        Rectangle {
+            height: 1px;
+            horizontal-stretch: 1;
+            background: DemarTheme.outline-variant;
+            opacity: root.strong ? 0.6 : 0.45;
+        }
+    }
+}
+
+component MetricRow inherits VerticalLayout {
+    in property <string> label;
+    in property <string> value;
+    in property <bool> first: false;
+
+    Divider { strong: root.first; }
+    HorizontalLayout {
+        width: 100%;
+        padding-top: 14px;
+        padding-bottom: 14px;
+        padding-left: 16px;
+        padding-right: 16px;
+        alignment: stretch;
+        cross-axis-alignment: center;
+        Text {
+            text: root.label;
+            color: DemarTheme.text;
+            font-size: 16px;
+            vertical-alignment: center;
+            horizontal-stretch: 0;
+        }
+        Rectangle { horizontal-stretch: 1; }
+        Text {
+            text: root.value;
+            color: DemarTheme.text;
+            font-size: 16px;
+            font-weight: 700;
+            vertical-alignment: center;
+            horizontal-stretch: 0;
+        }
+    }
+}
+
+/// Server details — parity C# `ServerDetailsSheet`.
+/// Header HorizontalLayout.alignment: center == align-items: center.
+export component ServerDetailsSheetHost inherits Rectangle {
+    in property <image> flag;
+    in property <string> display-name;
+    in property <string> tier-label;
+    in property <int> tier-kind: 0;
+    in property <bool> show-tier: false;
+    in property <string> proto-label;
+    in property <bool> favorite: false;
+    in property <bool> locked: false;
+    in property <float> load-ratio: 0.1;
+    in property <string> tcp-text;
+    in property <string> ping-label;
+    in property <string> ping-text;
+    in property <string> traffic-text;
+    in property <[image]> direct-flags;
+    in property <bool> show-direct: false;
+    callback dismissed;
+    callback favorite-toggled;
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    BottomSheetChrome {
+        width: 100%;
+        height: 100%;
+        pad-h: 20px;
+        pad-bottom: 32px;
+        dismissed => { root.dismissed(); }
+
+        VerticalLayout {
+            spacing: 0px;
+            width: 100%;
+            alignment: stretch;
+
+            // Header: flush left flag+name, heart flush right
+            HorizontalLayout {
+                spacing: 12px;
+                padding-bottom: 12px;
+                width: 100%;
+                alignment: stretch;
+                cross-axis-alignment: center;
+
+                Rectangle {
+                    width: 36px;
+                    height: 36px;
+                    border-radius: 8px;
+                    background: DemarTheme.primary-muted;
+                    vertical-stretch: 0;
+                    horizontal-stretch: 0;
+                    Image {
+                        x: 5px;
+                        y: 5px;
+                        width: 26px;
+                        height: 26px;
+                        source: root.flag;
+                        image-fit: contain;
+                    }
+                }
+
+                Text {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 0;
+                    text: root.display-name;
+                    color: DemarTheme.text;
+                    font-size: 22px;
+                    font-weight: 700;
+                    wrap: word-wrap;
+                    vertical-alignment: center;
+                    horizontal-alignment: left;
+                }
+
+                if !root.locked: Rectangle {
+                    width: 40px;
+                    height: 40px;
+                    vertical-stretch: 0;
+                    horizontal-stretch: 0;
+                    DemarIcon {
+                        width: 100%;
+                        height: 100%;
+                        name: root.favorite ? DemarTheme.icon-heart : DemarTheme.icon-heart-outline;
+                        size: 28px;
+                        fill: root.favorite ? DemarTheme.error : DemarTheme.secondary;
+                        active: root.favorite;
+                    }
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.favorite-toggled(); }
+                    }
+                }
+            }
+
+            // Badges flush left (alignment:start = к левому краю)
+            HorizontalLayout {
+                spacing: 6px;
+                padding-bottom: 16px;
+                width: 100%;
+                alignment: start;
+                cross-axis-alignment: center;
+                if root.show-tier && root.tier-label != "": ServerBadge {
+                    text: root.tier-label;
+                    kind: root.tier-kind;
+                    large: true;
+                }
+                if root.proto-label != "": ServerBadge {
+                    text: root.proto-label;
+                    kind: 0;
+                    large: true;
+                }
+            }
+
+            Rectangle {
+                width: 100%;
+                border-radius: 16px;
+                background: DemarTheme.surface-highest;
+                VerticalLayout {
+                    spacing: 0px;
+
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 10px;
+                        Text {
+                            text: @tr("Load");
+                            color: DemarTheme.text;
+                            font-size: 14px;
+                        }
+                        track := Rectangle {
+                            width: 100%;
+                            height: 12px;
+                            border-radius: 6px;
+                            background: root.load-ratio > 0.8 ? DemarTheme.load-track-error
+                                : root.load-ratio > 0.5 ? DemarTheme.load-track-tertiary
+                                : DemarTheme.load-track-secondary;
+                            Rectangle {
+                                x: 0px;
+                                y: 0px;
+                                width: track.width * root.load-ratio;
+                                height: 12px;
+                                border-radius: 6px;
+                                background: root.load-ratio > 0.8 ? DemarTheme.error
+                                    : root.load-ratio > 0.5 ? DemarTheme.tertiary
+                                    : DemarTheme.secondary;
+                            }
+                        }
+                    }
+
+                    MetricRow { label: "TCP"; value: root.tcp-text; first: true; }
+                    MetricRow { label: root.ping-label; value: root.ping-text; }
+                    MetricRow { label: @tr("Traffic"); value: root.traffic-text; }
+
+                    if root.show-direct: VerticalLayout {
+                        Divider { }
+                        HorizontalLayout {
+                            width: 100%;
+                            padding-top: 14px;
+                            padding-bottom: 14px;
+                            padding-left: 16px;
+                            padding-right: 16px;
+                            alignment: stretch;
+                            cross-axis-alignment: center;
+                            Text {
+                                text: @tr("Direct");
+                                color: DemarTheme.text;
+                                font-size: 16px;
+                                vertical-alignment: center;
+                                horizontal-stretch: 0;
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                            HorizontalLayout {
+                                spacing: 6px;
+                                horizontal-stretch: 0;
+                                cross-axis-alignment: center;
+                                for f in root.direct-flags: Image {
+                                    width: 28px;
+                                    height: 28px;
+                                    source: f;
+                                    image-fit: contain;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

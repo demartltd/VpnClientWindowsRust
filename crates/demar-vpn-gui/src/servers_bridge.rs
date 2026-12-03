@@ -1,0 +1,470 @@
+//! Servers list / Home card / filters / details — Slint ↔ demar-vpn-core.
+
+use std::cell::{Cell, RefCell};
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread;
+use std::time::Duration;
+
+use demar_vpn_core::domain::vpn::{
+    ApiBypassRuleSet, ServerProfile, ServerProtocol, ServerReachState, ServerTier,
+};
+use demar_vpn_core::i18n;
+use demar_vpn_core::servers::{prefs, vpn as controller};
+use demar_vpn_core::{auth_session, vpn_account};
+use slint::{ComponentHandle, Image, ModelRc, SharedString, Timer, TimerMode, VecModel, Weak};
+
+use crate::auth_bridge;
+use crate::snackbar::{Kind as SnackKind, Snackbar};
+use crate::{AppWindow, FilterChip, FilterRow, ServerRowData};
+
+thread_local! {
+    static SNACKS: RefCell<Option<Rc<RefCell<Snackbar>>>> = const { RefCell::new(None) };
+}
+
+static DETAILS_ID: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+static UI_DIRTY: AtomicBool = AtomicBool::new(false);
+
+fn show_snack(kind: SnackKind, text: impl Into<String>) {
+    SNACKS.with(|slot| {
+        if let Some(s) = slot.borrow().as_ref() {
+            let mut s = s.borrow_mut();
+            match kind {
+                SnackKind::Info => s.show_info(text),
+                SnackKind::Success => s.show_success(text),
+                SnackKind::Warning => s.show_warning(text),
+                SnackKind::Error => s.show_error(text),
+            }
+        }
+    });
+}
+
+fn flags_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("ui/flags/countries")
+}
+
+pub fn country_flag(code: Option<&str>) -> Image {
+    let file = code
+        .map(str::trim)
+        .filter(|c| c.len() == 2 && c.chars().all(|ch| ch.is_ascii_alphabetic()))
+        .map(|c| format!("{}.png", c.to_ascii_lowercase()))
+        .unwrap_or_else(|| "unknown.png".into());
+    let path = flags_dir().join(file);
+    Image::load_from_path(&path).unwrap_or_else(|_| {
+        Image::load_from_path(&flags_dir().join("unknown.png")).unwrap_or_default()
+    })
+}
+
+fn tier_kind(tier: ServerTier) -> i32 {
+    match tier {
+        ServerTier::Plus => 1,
+        ServerTier::Vip => 2,
+        _ => 0,
+    }
+}
+
+fn row_data(p: &ServerProfile, selected_id: Option<&str>) -> ServerRowData {
+    let reach = controller::reach_for(&p.id);
+    ServerRowData {
+        id: p.id.clone().into(),
+        title: p.title_name().into(),
+        subtitle: p.list_subtitle().into(),
+        flag: country_flag(p.country_code.as_deref()),
+        tier_label: p.tier().label().into(),
+        tier_kind: tier_kind(p.tier()),
+        show_tier: true,
+        proto_label: p.protocol().label().into(),
+        latency: ServerReachState::format_ms(reach.tls_ms).into(),
+        favorite: prefs::is_favorite(&p.id) && !p.is_locked(),
+        locked: p.is_locked(),
+        selected: selected_id == Some(p.id.as_str()) && !p.is_locked(),
+    }
+}
+
+pub fn apply_ui(ui: &AppWindow) {
+    let selected = controller::selected();
+    let selected_id = selected.as_ref().map(|s| s.id.as_str());
+    let rows: Vec<ServerRowData> = controller::filtered_servers()
+        .iter()
+        .map(|p| row_data(p, selected_id))
+        .collect();
+    let visible_tiers = ServerProfile::visible_tiers(&controller::servers());
+    let visible_protos = ServerProfile::visible_protocols(&controller::servers());
+    ui.set_server_rows(ModelRc::new(VecModel::from(rows)));
+    ui.set_servers_loading(controller::loading());
+    ui.set_servers_filters_active(prefs::filters_active(&visible_tiers, &visible_protos));
+    ui.set_servers_empty_text(if !ui.get_signed_in() {
+        SharedString::default()
+    } else if controller::loading() {
+        i18n::t("Load").into()
+    } else if let Some(err) = controller::error() {
+        err.into()
+    } else {
+        i18n::t("No servers available for your subscription").into()
+    });
+
+    if let Some(sel) = selected.as_ref() {
+        ui.set_has_server(true);
+        ui.set_server_flag(country_flag(sel.country_code.as_deref()));
+        ui.set_server_title(sel.title_name().into());
+        ui.set_server_subtitle(sel.list_subtitle().into());
+        ui.set_server_favorite(prefs::is_favorite(&sel.id) && !sel.is_locked());
+        ui.set_server_tier_label(sel.tier().label().into());
+        ui.set_server_tier_kind(tier_kind(sel.tier()));
+        ui.set_server_proto_label(sel.protocol().label().into());
+    } else {
+        ui.set_has_server(false);
+        ui.set_server_title(i18n::t("Not selected").into());
+        ui.set_server_subtitle(SharedString::default());
+        ui.set_server_favorite(false);
+        ui.set_server_tier_label(SharedString::default());
+        ui.set_server_proto_label(SharedString::default());
+    }
+
+    refresh_details_if_open(ui);
+    refresh_filter_chips(ui);
+}
+
+fn refresh_filter_chips(ui: &AppWindow) {
+    if !ui.get_filters_open() {
+        return;
+    }
+    let servers = controller::servers();
+    let tiers = prefs::tiers();
+    let protocols = prefs::protocols();
+    let mut chips = Vec::new();
+    // §9 — only badges present in the current server list
+    for t in ServerProfile::visible_tiers(&servers) {
+        chips.push(FilterChip {
+            id: t.as_str().into(),
+            label: t.label().into(),
+            kind: "tier".into(),
+            on: tiers.contains(&t),
+        });
+    }
+    for p in ServerProfile::visible_protocols(&servers) {
+        chips.push(FilterChip {
+            id: p.as_str().into(),
+            label: p.label().into(),
+            kind: "proto".into(),
+            on: protocols.contains(&p),
+        });
+    }
+    // §6–7 — rows of ≤3, equal spacing; short rows stretch (no empty slots)
+    let mut rows = Vec::new();
+    for chunk in chips.chunks(3) {
+        rows.push(FilterRow {
+            chips: ModelRc::new(VecModel::from(chunk.to_vec())),
+        });
+    }
+    ui.set_filter_rows(ModelRc::new(VecModel::from(rows)));
+}
+
+fn open_details(ui: &AppWindow, id: &str) {
+    let Some(p) = controller::servers().into_iter().find(|s| s.id == id) else {
+        return;
+    };
+    *DETAILS_ID.lock().unwrap_or_else(|e| e.into_inner()) = Some(id.to_string());
+    fill_details(ui, &p);
+    ui.set_details_open(true);
+}
+
+fn fill_details(ui: &AppWindow, p: &ServerProfile) {
+    let reach = controller::reach_for(&p.id);
+    let load = p.effective_load_percent();
+    ui.set_details_flag(country_flag(p.country_code.as_deref()));
+    ui.set_details_name(p.display_name.clone().into());
+    ui.set_details_tier_label(p.tier().label().into());
+    ui.set_details_tier_kind(tier_kind(p.tier()));
+    ui.set_details_show_tier(true);
+    ui.set_details_proto_label(p.protocol().full_label().into());
+    ui.set_details_favorite(prefs::is_favorite(&p.id));
+    ui.set_details_locked(p.is_locked());
+    ui.set_details_load_ratio((load as f32) / 100.0);
+    ui.set_details_tcp_text(ServerReachState::format_ms(reach.latency_ms).into());
+    ui.set_details_ping_label(
+        if p.protocol() == ServerProtocol::Hysteria2 {
+            "QUIC"
+        } else {
+            "TLS"
+        }
+        .into(),
+    );
+    ui.set_details_ping_text(ServerReachState::format_ms(reach.tls_ms).into());
+    ui.set_details_traffic_text(traffic_for(&p.display_name).into());
+    let direct = ApiBypassRuleSet::direct_country_codes(&p.bypass_rule_sets);
+    let flags: Vec<Image> = direct
+        .iter()
+        .map(|c| country_flag(Some(c.as_str())))
+        .collect();
+    ui.set_details_show_direct(!flags.is_empty());
+    ui.set_details_direct_flags(ModelRc::new(VecModel::from(flags)));
+}
+
+fn traffic_for(name: &str) -> String {
+    let Some(t) = vpn_account::traffic() else {
+        return "—".into();
+    };
+    t.servers
+        .iter()
+        .find(|s| s.name == name)
+        .map(|s| format_bytes(s.bytes))
+        .unwrap_or_else(|| "—".into())
+}
+
+fn format_bytes(n: i64) -> String {
+    const KB: f64 = 1024.0;
+    const MB: f64 = KB * 1024.0;
+    const GB: f64 = MB * 1024.0;
+    let v = n as f64;
+    if v >= GB {
+        format!("{:.1} GB", v / GB)
+    } else if v >= MB {
+        format!("{:.1} MB", v / MB)
+    } else if v >= KB {
+        format!("{:.0} KB", v / KB)
+    } else {
+        format!("{n} B")
+    }
+}
+
+fn refresh_details_if_open(ui: &AppWindow) {
+    if !ui.get_details_open() {
+        return;
+    }
+    let id = DETAILS_ID
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .clone();
+    let Some(id) = id else { return };
+    if let Some(p) = controller::servers().into_iter().find(|s| s.id == id) {
+        fill_details(ui, &p);
+    }
+}
+
+pub fn on_signed_out(ui: &AppWindow) {
+    controller::on_signed_out();
+    ui.set_details_open(false);
+    ui.set_filters_open(false);
+    apply_ui(ui);
+}
+
+pub fn refresh_async(ui_weak: Weak<AppWindow>, probe: bool) {
+    if let Some(ui) = ui_weak.upgrade() {
+        ui.set_servers_loading(probe);
+    }
+    thread::spawn(move || {
+        let result = controller::refresh_servers(probe);
+        let _ = slint::invoke_from_event_loop(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            match result {
+                Ok(()) => {
+                    apply_ui(&ui);
+                    if probe {
+                        show_snack(SnackKind::Success, i18n::t("Servers updated"));
+                    }
+                }
+                Err(e) if e.is_session_invalid() => {
+                    demar_vpn_core::auth_repo::clear_local();
+                    controller::on_signed_out();
+                    auth_bridge::apply_account_ui(&ui);
+                    apply_ui(&ui);
+                    show_snack(SnackKind::Error, i18n::t("Could not refresh servers"));
+                }
+                Err(_) => {
+                    apply_ui(&ui);
+                    if probe {
+                        show_snack(SnackKind::Error, i18n::t("Could not refresh servers"));
+                    }
+                }
+            }
+        });
+        // Reachability updates trickle in — poll UI for a bit.
+        if probe {
+            for _ in 0..40 {
+                thread::sleep(Duration::from_millis(250));
+                UI_DIRTY.store(true, Ordering::SeqCst);
+            }
+        }
+    });
+}
+
+pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
+    SNACKS.with(|slot| *slot.borrow_mut() = Some(snacks));
+
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_tab_changed(move |tab| {
+            if tab != 1 {
+                return;
+            }
+            let Some(ui) = ui_weak.upgrade() else { return };
+            if !ui.get_signed_in() {
+                apply_ui(&ui);
+                return;
+            }
+            if controller::servers().is_empty() && !controller::loading() {
+                refresh_async(ui_weak.clone(), true);
+            } else if controller::reachability().is_empty() {
+                controller::spawn_reachability();
+                UI_DIRTY.store(true, Ordering::SeqCst);
+            }
+            apply_ui(&ui);
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_select_server(move |id| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let id = id.as_str();
+            let Some(p) = controller::servers().into_iter().find(|s| s.id == id) else {
+                return;
+            };
+            if p.is_locked() {
+                show_snack(SnackKind::Warning, i18n::t("Premium servers"));
+                return;
+            }
+            controller::select(&p);
+            apply_ui(&ui);
+            show_snack(
+                SnackKind::Success,
+                i18n::t("Server {0}").replace("{0}", p.title_name()),
+            );
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_details_server(move |id| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            open_details(&ui, id.as_str());
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_server_clicked(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            if let Some(sel) = controller::selected() {
+                open_details(&ui, &sel.id);
+            } else {
+                ui.set_tab(1);
+            }
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_servers_refresh(move || {
+            if auth_session::current().is_none() {
+                return;
+            }
+            refresh_async(ui_weak.clone(), true);
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_servers_filter(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            ui.set_filters_open(true);
+            refresh_filter_chips(&ui);
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_filters_dismissed(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_filters_open(false);
+            }
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_filter_toggled(move |kind, id| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let kind = kind.as_str();
+            let id = id.as_str();
+            let servers = controller::servers();
+            if kind == "tier" {
+                let Some(t) = ServerTier::parse(id) else { return };
+                let mut set = prefs::tiers();
+                if !set.remove(&t) {
+                    set.insert(t);
+                }
+                let protocols = prefs::protocols();
+                if !ServerProfile::matches_filters(&servers, &set, &protocols) {
+                    return;
+                }
+                prefs::set_tiers(set);
+            } else {
+                let Some(p) = ServerProtocol::parse(id) else { return };
+                let mut set = prefs::protocols();
+                if !set.remove(&p) {
+                    set.insert(p);
+                }
+                let tiers = prefs::tiers();
+                if !ServerProfile::matches_filters(&servers, &tiers, &set) {
+                    return;
+                }
+                prefs::set_protocols(set);
+            }
+            apply_ui(&ui);
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_details_dismissed(move || {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_details_open(false);
+            }
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_details_favorite_toggled(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let id = DETAILS_ID
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .clone();
+            let Some(id) = id else { return };
+            prefs::toggle_favorite(&id);
+            apply_ui(&ui);
+        });
+    }
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_connect_clicked(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            if ui.get_vpn_busy() {
+                return;
+            }
+            if ui.get_vpn_connected() {
+                ui.set_vpn_connected(false);
+                ui.set_vpn_status(i18n::t("Disconnected").into());
+                return;
+            }
+            if auth_session::current().is_none() {
+                auth_bridge::open_login(&ui);
+                return;
+            }
+            if controller::selected().is_none_or(|s| s.is_locked()) {
+                ui.set_tab(1);
+                return;
+            }
+            show_snack(SnackKind::Info, i18n::t("VPN core not wired"));
+        });
+    }
+
+    // Poll reachability / loading dirty flag into UI.
+    let ui_weak = ui.as_weak();
+    let timer = Timer::default();
+    let tick = Cell::new(0u32);
+    timer.start(TimerMode::Repeated, Duration::from_millis(400), move || {
+        let Some(ui) = ui_weak.upgrade() else { return };
+        tick.set(tick.get().wrapping_add(1));
+        let dirty = UI_DIRTY.swap(false, Ordering::SeqCst);
+        if dirty || controller::loading() != ui.get_servers_loading() || tick.get() % 5 == 0 {
+            apply_ui(&ui);
+        }
+    });
+    std::mem::forget(timer);
+}

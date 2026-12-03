@@ -1,0 +1,70 @@
+import { DemarTheme } from "../theme.slint";
+import { BottomSheetChrome } from "./bottom_sheet.slint";
+
+export struct FilterChip {
+    id: string,
+    label: string,
+    /// "tier" | "proto"
+    kind: string,
+    on: bool,
+}
+
+/// One sheet row — ≤3 chips, equal stretch (no empty slots).
+export struct FilterRow {
+    chips: [FilterChip],
+}
+
+/// Tier + protocol filter chips — md §1–10 / C# `ServerFiltersSheet` (no title).
+export component ServerFiltersSheetHost inherits Rectangle {
+    in property <[FilterRow]> rows;
+    callback dismissed;
+    callback toggled(string, string);
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    BottomSheetChrome {
+        width: 100%;
+        height: 100%;
+        pad-h: 16px;
+        dismissed => { root.dismissed(); }
+
+        VerticalLayout {
+            spacing: 8px;
+            width: 100%;
+            alignment: stretch;
+
+            for row in root.rows: HorizontalLayout {
+                spacing: 8px;
+                width: 100%;
+                alignment: stretch;
+
+                for chip in row.chips: Rectangle {
+                    min-height: 48px;
+                    horizontal-stretch: 1;
+                    border-radius: DemarTheme.corner-sm;
+                    background: DemarTheme.surface-high;
+                    opacity: chip.on ? 1 : 0.45;
+
+                    Text {
+                        width: 100%;
+                        height: 100%;
+                        text: chip.label;
+                        color: DemarTheme.secondary;
+                        opacity: chip.on ? 1 : 0.65;
+                        font-size: 13px;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.toggled(chip.kind, chip.id); }
+                    }
+                }
+            }
+        }
+    }
+}

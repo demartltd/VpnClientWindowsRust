@@ -1,6 +1,9 @@
 {
   "Connected": "Connected",
+  "Disconnected": "Disconnected",
   "Not selected": "Not selected",
+  "VPN core not wired": "VPN core not wired",
+  "sing-box — not bundled": "sing-box — not bundled",
   "Account": "Account",
   "Sign in to manage subscription and profile": "Sign in to manage subscription and profile",
   "ID copied": "ID copied",

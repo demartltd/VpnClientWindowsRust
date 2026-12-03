@@ -5,6 +5,7 @@
 mod auth_bridge;
 mod docs_bridge;
 mod journal_bridge;
+mod servers_bridge;
 mod settings_bridge;
 mod snackbar;
 mod traffic_bridge;
@@ -37,6 +38,7 @@ fn main() -> Result<(), slint::PlatformError> {
     demar_vpn_core::http::init(env);
     demar_vpn_core::windows_release::init_channel();
     demar_vpn_core::auth_session::load();
+    demar_vpn_core::servers::vpn::hydrate_from_cache();
     demar_vpn_core::protocol::ensure_registered(
         std::env::current_exe()
             .ok()
@@ -53,19 +55,23 @@ fn main() -> Result<(), slint::PlatformError> {
     let ver = format!("{name} ({code})");
     ui.set_app_title(format!("Demar VPN {ver}").into());
     ui.set_version_line(format!("Demar VPN - {name} - Windows").into());
-    ui.set_core_line(demar_vpn_core::i18n::t("sing-box — not bundled").into());
+    let core = demar_vpn_core::paths::singbox_label();
+    ui.set_core_line(core.clone().into());
+    ui.set_about_core(core.into());
     ui.set_about_version(ver.into());
     ui.set_prefer_beta(demar_vpn_core::windows_release::prefer_beta());
     ui.set_account_purchase_label(demar_vpn_core::i18n::t("Buy subscription").into());
     ui.set_journal_count(demar_vpn_core::app_log::snapshot().len() as i32);
     ui.set_journal_text(SharedString::default());
     auth_bridge::apply_account_ui(&ui);
+    servers_bridge::apply_ui(&ui);
 
     let snacks = snackbar::Snackbar::new(ui.as_weak());
     auth_bridge::wire(&ui, snacks.clone());
     docs_bridge::wire(&ui);
     journal_bridge::wire(&ui, snacks.clone());
     settings_bridge::wire(&ui, snacks.clone());
+    servers_bridge::wire(&ui, snacks.clone());
     auth_bridge::bootstrap_async(ui.as_weak());
 
     {
@@ -80,34 +86,6 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     std::mem::forget(auth_bridge::start_handoff_poll(ui.as_weak()));
 
-    {
-        let snacks = snacks.clone();
-        let ui_weak = ui.as_weak();
-        ui.on_connect_clicked(move || {
-            let Some(ui) = ui_weak.upgrade() else { return };
-            if ui.get_vpn_busy() {
-                return;
-            }
-            if ui.get_vpn_connected() {
-                ui.set_vpn_connected(false);
-                ui.set_vpn_status(demar_vpn_core::i18n::t("Disconnected").into());
-                return;
-            }
-            snacks
-                .borrow_mut()
-                .show_info(demar_vpn_core::i18n::t("VPN core not wired"));
-        });
-    }
-    {
-        let snacks = snacks.clone();
-        let ui_weak = ui.as_weak();
-        ui.on_server_clicked(move || {
-            if let Some(ui) = ui_weak.upgrade() {
-                ui.set_tab(1);
-            }
-            snacks.borrow_mut().show_soon();
-        });
-    }
     {
         let snacks = snacks.clone();
         ui.on_snack_dismissed(move || snacks.borrow_mut().dismiss());

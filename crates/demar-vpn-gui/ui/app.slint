@@ -10,14 +10,16 @@ import { NotifySheetHost } from "./components/notify_sheet.slint";
 import { ConfirmAlertHost } from "./components/confirm_alert.slint";
 import { TrafficSheetHost, TrafficSlice } from "./components/traffic_sheet.slint";
 import { HomePage } from "./pages/home.slint";
-import { StubPage } from "./pages/stub_page.slint";
+import { ServersPage, ServerRowData } from "./pages/servers.slint";
 import { SettingsPage } from "./pages/settings.slint";
 import { AppSettingsPage } from "./pages/app_settings.slint";
 import { DocumentPage, DocBlock } from "./pages/document.slint";
 import { ServiceMenuPage, DeviceKv } from "./pages/service_menu.slint";
 import { AccountPage } from "./pages/account.slint";
+import { FilterChip, FilterRow, ServerFiltersSheetHost } from "./components/server_filters_sheet.slint";
+import { ServerDetailsSheetHost } from "./components/server_details_sheet.slint";
 
-export { DemarTheme, DeviceKv, DocBlock, LangItem, TrafficSlice }
+export { DemarTheme, DeviceKv, DocBlock, LangItem, TrafficSlice, ServerRowData, FilterChip, FilterRow }
 
 export component AppWindow inherits Window {
     in-out property <string> app-title: "Demar VPN";
@@ -36,7 +38,37 @@ export component AppWindow inherits Window {
     in-out property <bool> vpn-connected: false;
     in-out property <bool> vpn-busy: false;
     in-out property <string> vpn-status;
+    in-out property <bool> has-server: false;
+    in-out property <image> server-flag;
     in-out property <string> server-title;
+    in-out property <string> server-subtitle;
+    in-out property <bool> server-favorite: false;
+    in-out property <string> server-tier-label;
+    in-out property <int> server-tier-kind: 0;
+    in-out property <string> server-proto-label;
+    in-out property <string> throughput-text: "↓ 0 KB/s   ↑ 0 KB/s";
+    in-out property <[ServerRowData]> server-rows;
+    in-out property <bool> servers-loading: false;
+    in-out property <bool> servers-filters-active: false;
+    in-out property <string> servers-empty-text;
+    in-out property <bool> filters-open: false;
+    in-out property <[FilterRow]> filter-rows;
+    in-out property <bool> details-open: false;
+    in-out property <image> details-flag;
+    in-out property <string> details-name;
+    in-out property <string> details-tier-label;
+    in-out property <int> details-tier-kind: 0;
+    in-out property <bool> details-show-tier: false;
+    in-out property <string> details-proto-label;
+    in-out property <bool> details-favorite: false;
+    in-out property <bool> details-locked: false;
+    in-out property <float> details-load-ratio: 0.1;
+    in-out property <string> details-tcp-text;
+    in-out property <string> details-ping-label: "TLS";
+    in-out property <string> details-ping-text;
+    in-out property <string> details-traffic-text: "—";
+    in-out property <[image]> details-direct-flags;
+    in-out property <bool> details-show-direct: false;
     in-out property <bool> snack-open: false;
     in-out property <string> snack-text;
     in-out property <int> snack-kind: 0;
@@ -110,6 +142,15 @@ export component AppWindow inherits Window {
 
     callback connect-clicked;
     callback server-clicked;
+    callback tab-changed(int);
+    callback select-server(string);
+    callback details-server(string);
+    callback servers-refresh;
+    callback servers-filter;
+    callback filters-dismissed;
+    callback filter-toggled(string, string);
+    callback details-dismissed;
+    callback details-favorite-toggled;
     callback snack-dismissed;
     callback snack-copy;
     callback minimize-clicked;
@@ -208,15 +249,30 @@ export component AppWindow inherits Window {
                         height: 100%;
                         connected: root.vpn-connected;
                         busy: root.vpn-busy;
-                        status-text: root.vpn-status;
+                        has-server: root.has-server;
+                        server-flag: root.server-flag;
                         server-title: root.server-title;
+                        server-subtitle: root.server-subtitle;
+                        server-favorite: root.server-favorite;
+                        server-tier-label: root.server-tier-label;
+                        server-tier-kind: root.server-tier-kind;
+                        server-proto-label: root.server-proto-label;
+                        throughput-text: root.throughput-text;
                         connect-clicked => { root.connect-clicked(); }
                         server-clicked => { root.server-clicked(); }
                     }
-                    if root.tab == 1: StubPage {
+                    if root.tab == 1: ServersPage {
                         width: 100%;
                         height: 100%;
-                        title: @tr("Servers");
+                        rows: root.server-rows;
+                        signed-in: root.signed-in;
+                        loading: root.servers-loading;
+                        filters-active: root.servers-filters-active;
+                        empty-text: root.servers-empty-text;
+                        select-server(id) => { root.select-server(id); }
+                        details-server(id) => { root.details-server(id); }
+                        refresh-clicked => { root.servers-refresh(); }
+                        filter-clicked => { root.servers-filter(); }
                     }
                     if root.tab == 2: SettingsPage {
                         width: 100%;
@@ -312,6 +368,7 @@ export component AppWindow inherits Window {
                             wide: root.width >= DemarTheme.toolbar-wide-breakpoint;
                             tab-changed(i) => {
                                 root.tab = i;
+                                root.tab-changed(i);
                             }
                         }
                     }
@@ -327,6 +384,40 @@ export component AppWindow inherits Window {
                 highlight: root.sheet-highlight;
                 dismissed => { root.sheet-dismissed(); }
                 action => { root.sheet-action(); }
+            }
+
+            if root.filters-open: ServerFiltersSheetHost {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                rows: root.filter-rows;
+                dismissed => { root.filters-dismissed(); }
+                toggled(kind, id) => { root.filter-toggled(kind, id); }
+            }
+
+            if root.details-open: ServerDetailsSheetHost {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                flag: root.details-flag;
+                display-name: root.details-name;
+                tier-label: root.details-tier-label;
+                tier-kind: root.details-tier-kind;
+                show-tier: root.details-show-tier;
+                proto-label: root.details-proto-label;
+                favorite: root.details-favorite;
+                locked: root.details-locked;
+                load-ratio: root.details-load-ratio;
+                tcp-text: root.details-tcp-text;
+                ping-label: root.details-ping-label;
+                ping-text: root.details-ping-text;
+                traffic-text: root.details-traffic-text;
+                direct-flags: root.details-direct-flags;
+                show-direct: root.details-show-direct;
+                dismissed => { root.details-dismissed(); }
+                favorite-toggled => { root.details-favorite-toggled(); }
             }
 
             if root.language-open: LanguageSheetHost {

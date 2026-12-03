@@ -1,7 +1,8 @@
-//! Demar VPN Windows core — version, env, paths, AppLog, device, auth, account.
+//! Demar VPN Windows core — version, env, paths, AppLog, device, auth, account, servers.
 
 pub mod app_log;
 pub mod auth;
+pub mod country;
 pub mod device;
 pub mod domain;
 pub mod env;
@@ -11,6 +12,7 @@ pub mod legal;
 pub mod locale;
 pub mod paths;
 pub mod protocol;
+pub mod servers;
 pub mod social;
 pub mod subscription_alert;
 pub mod version;
@@ -21,4 +23,7 @@ pub use auth::api as auth_api;
 pub use auth::repo as auth_repo;
 pub use auth::session as auth_session;
 
-pub use domain::vpn::ConnectTimeouts;
+pub use domain::vpn::{
+    ApiBypassRuleSet, ConnectTimeouts, ProxyProfile, ServerProfile, ServerProtocol,
+    ServerReachState, ServerReachStatus, ServerTier,
+};

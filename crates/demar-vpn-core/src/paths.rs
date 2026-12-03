@@ -59,6 +59,78 @@ pub fn instance_pid_path() -> PathBuf {
     data_dir().join("instance.pid")
 }
 
+/// `%LOCALAPPDATA%\DemarVpn\session_cache.json`
+pub fn session_cache_path() -> PathBuf {
+    data_dir().join("session_cache.json")
+}
+
+/// `%LOCALAPPDATA%\DemarVpn\servers_prefs.json`
+pub fn servers_prefs_path() -> PathBuf {
+    data_dir().join("servers_prefs.json")
+}
+
+/// `%LOCALAPPDATA%\DemarVpn\last_profile_id`
+pub fn last_profile_id_path() -> PathBuf {
+    data_dir().join("last_profile_id")
+}
+
+/// Workspace / install `native/bin` (sing-box.exe, wintun, libcronet).
+pub fn native_bin_dir() -> PathBuf {
+    if let Ok(exe) = std::env::current_exe() {
+        let beside = exe
+            .parent()
+            .map(|p| p.join("native").join("bin"))
+            .filter(|p| p.is_dir());
+        if let Some(p) = beside {
+            return p;
+        }
+    }
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join("native")
+        .join("bin")
+}
+
+pub fn singbox_exe() -> PathBuf {
+    native_bin_dir().join("sing-box.exe")
+}
+
+/// Prefer `assets/singbox/bundled_version.txt` near exe, else workspace.
+pub fn bundled_singbox_version() -> Option<String> {
+    let candidates = [
+        std::env::current_exe()
+            .ok()
+            .and_then(|e| e.parent().map(|p| p.join("assets").join("singbox").join("bundled_version.txt"))),
+        Some(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../..")
+                .join("assets")
+                .join("singbox")
+                .join("bundled_version.txt"),
+        ),
+    ];
+    for path in candidates.into_iter().flatten() {
+        if let Ok(s) = read_text(&path) {
+            let t = s.trim();
+            if !t.is_empty() {
+                return Some(t.to_string());
+            }
+        }
+    }
+    None
+}
+
+pub fn singbox_label() -> String {
+    match (
+        singbox_exe().is_file(),
+        bundled_singbox_version(),
+    ) {
+        (true, Some(v)) => format!("sing-box {v}"),
+        (true, None) => "sing-box".into(),
+        _ => "sing-box — not bundled".into(),
+    }
+}
+
 pub fn ensure_parent(path: &Path) -> io::Result<()> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;

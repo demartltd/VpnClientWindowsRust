@@ -8,7 +8,7 @@ Platform: **Windows only** (x64). Android/iOS/macOS are out of scope.
 
 Core: **sing-box latest** (**Hysteria2 + Trojan + VLESS Reality**). Docs: https://sing-box.sagernet.org/
 
-**UI:** Slint, **dark theme only** (DemarTheme tokens; WinUI fallback parity). Shell + Home connect stub + Account (email OTP / TOTP / Telegram OAuth + notify toggles) + API session (`demar_auth_session.json`) + latest version check (Service menu / beta channel) + SnackBar + ServiceMenu + Settings + Documents + **13 languages**. VPN connect pipeline not wired yet.
+**UI:** Slint, **dark theme only** (DemarTheme tokens; WinUI fallback parity). Shell + Home (centered connect + server card with flag/badges) + Servers (list, filters, details, favorites, reachability) + Account (email OTP / TOTP / Telegram OAuth + notify toggles) + API session (`demar_auth_session.json`) + latest version check (Service menu / beta channel) + SnackBar + ServiceMenu + Settings + Documents + **13 languages**. VPN **connect** pipeline (sing-box process) not wired yet — profiles/API/cache ready.
 
 **Language:** App settings → Language. Persist `%LOCALAPPDATA%\DemarVpn\locale` (shared with C#). Sync catalogs: `pwsh scripts/sync_locales.ps1`.
 

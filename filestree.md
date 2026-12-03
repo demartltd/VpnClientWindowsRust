@@ -14,13 +14,15 @@ demar_vpn_windows_rust/
 ├── LICENSE                        # GPLv3 + Demar trademark rider
 ├── readme.md / readme-core.md / filestree.md
 ├── crates/
-│   ├── demar-vpn-core/            # lib: version, env, paths, AppLog, device, auth, account
+│   ├── demar-vpn-core/            # lib: version, env, paths, AppLog, device, auth, account, servers
 │   │   ├── locales/               # *.json string tables (EN keys, parity C# Locales)
 │   │   └── src/
-│   │       ├── paths.rs           # %LOCALAPPDATA%\DemarVpn (+ helpers)
+│   │       ├── paths.rs           # %LOCALAPPDATA%\DemarVpn (+ servers/sing-box helpers)
 │   │       ├── http.rs            # DemarHttp (ureq) + ApiError
+│   │       ├── country.rs         # ISO2 → English name (Win32 locale)
 │   │       ├── auth/              # api / repo / session
 │   │       ├── vpn_account.rs     # /vpn/account|traffic|notify + AccountStore
+│   │       ├── servers/           # api / session_cache / prefs / controller / reach_probe
 │   │       ├── subscription_alert.rs
 │   │       ├── windows_release.rs # GET /windows/version + prefer_beta
 │   │       ├── protocol.rs        # demarvpn:// + oauth handoff
@@ -29,12 +31,14 @@ demar_vpn_windows_rust/
 │   │       ├── locale.rs          # LocaleStore + plurals
 │   │       ├── i18n.rs            # Catalog::t from JSON
 │   │       ├── legal.rs           # ToS/PP
-│   │       └── social.rs          # SocialLinks
-│   └── demar-vpn-gui/             # bin demar-vpn-gui — Slint dark Demar MVP
+│   │       ├── social.rs          # SocialLinks
+│   │       └── domain/vpn/        # timeouts, ServerProfile, ProxyProfile, reach
+│   └── demar-vpn-gui/             # bin demar-vpn-gui — Slint dark Demar
 │       ├── build.rs
 │       ├── src/
 │       │   ├── main.rs            # init + thin shell wire
 │       │   ├── auth_bridge.rs     # login / session / notify / handoff
+│       │   ├── servers_bridge.rs  # servers list / home card / filters / details
 │       │   ├── traffic_bridge.rs  # traffic sheet + donut
 │       │   ├── docs_bridge.rs     # legal documents
 │       │   ├── journal_bridge.rs  # AppLog journal UI
@@ -47,14 +51,14 @@ demar_vpn_windows_rust/
 │           ├── theme.slint
 │           ├── translations/
 │           ├── fonts/             # Material Icons
-│           ├── flags/
-│           ├── components/        # overlay_header, demar_card, settings_toggle_row, …
-│           └── pages/             # home, settings, app_settings, document,
-│                                  # service_menu, account, stub
+│           ├── flags/             # language ISO + countries/ (ISO2 PNG)
+│           ├── components/        # server_row/card/badge/filters/details, …
+│           └── pages/             # home, servers, settings, app_settings, document,
+│                                  # service_menu, account
 ├── assets/
 │   ├── singbox/
 │   └── rule-sets/
-├── native/bin/                    # gitignore
+├── native/bin/                    # gitignore — sing-box.exe, wintun, libcronet
 └── scripts/
     ├── journal.ps1
     ├── sync_locales.ps1

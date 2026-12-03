@@ -1,0 +1,58 @@
+import { DemarTheme } from "../theme.slint";
+import { DemarIcon } from "./demar_icon.slint";
+
+/// Tier / protocol chip — parity C# `ServerBadge` / Apple·Android `ServerBadge`.
+/// Compact: pad 4×1, r=4, font 10. Large: pad 8×0, h=24, r=6, font 12.
+/// Must set `width` — bare Rectangle otherwise fills the parent and chips overlap.
+export component ServerBadge inherits Rectangle {
+    in property <string> text;
+    /// 0 default (protocol/free), 1 Plus, 2 Vip
+    in property <int> kind: 0;
+    in property <bool> large: false;
+
+    width: lay.preferred-width;
+    height: root.large ? 24px : lay.preferred-height;
+    border-radius: root.large ? 6px : 4px;
+    background: root.kind == 1 ? DemarTheme.badge-plus-bg
+        : root.kind == 2 ? DemarTheme.badge-vip-bg
+        : DemarTheme.badge-default-bg;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    lay := HorizontalLayout {
+        padding-left: root.large ? 8px : 4px;
+        padding-right: root.large ? 8px : 4px;
+        padding-top: root.large ? 0px : 1px;
+        padding-bottom: root.large ? 0px : 1px;
+        cross-axis-alignment: center;
+
+        Text {
+            text: root.text;
+            color: root.kind == 1 ? DemarTheme.badge-plus-fg
+                : root.kind == 2 ? DemarTheme.badge-vip-fg
+                : DemarTheme.badge-default-fg;
+            font-size: root.large ? 12px : 10px;
+            font-weight: 600;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+/// Favorite 24×24 chip — square stays; heart inside larger.
+export component FavBadgeChip inherits Rectangle {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: DemarTheme.badge-fav-bg;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    DemarIcon {
+        width: 100%;
+        height: 100%;
+        name: DemarTheme.icon-heart;
+        size: 16px;
+        fill: DemarTheme.error;
+        active: true;
+    }
+}

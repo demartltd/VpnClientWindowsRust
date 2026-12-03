@@ -1,0 +1,165 @@
+import { DemarTheme } from "../theme.slint";
+import { DemarIcon } from "./demar_icon.slint";
+import { ServerBadge } from "./server_badge.slint";
+
+export struct ServerRowData {
+    id: string,
+    title: string,
+    subtitle: string,
+    flag: image,
+    tier-label: string,
+    tier-kind: int,
+    show-tier: bool,
+    proto-label: string,
+    latency: string,
+    favorite: bool,
+    locked: bool,
+    selected: bool,
+}
+
+/// List row — left content / right ping+chevron; alignment: center == align-items: center.
+export component ServerRow inherits Rectangle {
+    in property <ServerRowData> data;
+    callback select-clicked;
+    callback details-clicked;
+
+    private property <color> fg: root.data.selected ? DemarTheme.on-primary-container : DemarTheme.secondary;
+
+    min-height: 72px;
+    border-radius: DemarTheme.corner-sm;
+    border-width: 1px;
+    border-color: root.data.selected ? DemarTheme.seed-border : DemarTheme.row-border;
+    background: root.data.selected ? DemarTheme.primary-container : DemarTheme.surface-highest;
+    opacity: root.data.locked ? 0.72 : 1;
+
+    HorizontalLayout {
+        padding-top: 14px;
+        padding-bottom: 14px;
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 12px;
+        alignment: stretch;
+        cross-axis-alignment: center;
+
+        // LEFT: flag + texts + badges
+        Rectangle {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: DemarTheme.primary-muted;
+            vertical-stretch: 0;
+            Image {
+                x: 5px;
+                y: 5px;
+                width: 26px;
+                height: 26px;
+                source: root.data.flag;
+                image-fit: contain;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: start;
+            spacing: 2px;
+
+            HorizontalLayout {
+                spacing: 4px;
+                alignment: start;
+                cross-axis-alignment: center;
+                width: 100%;
+                if root.data.favorite && !root.data.locked: DemarIcon {
+                    width: 16px;
+                    height: 16px;
+                    horizontal-stretch: 0;
+                    vertical-stretch: 0;
+                    name: DemarTheme.icon-heart;
+                    size: 14px;
+                    fill: DemarTheme.error;
+                    active: true;
+                }
+                Text {
+                    text: root.data.title;
+                    color: root.fg;
+                    font-size: 15px;
+                    font-weight: 600;
+                    overflow: elide;
+                    horizontal-stretch: 0;
+                    vertical-alignment: center;
+                }
+                if root.data.show-tier && root.data.tier-label != "": ServerBadge {
+                    text: root.data.tier-label;
+                    kind: root.data.tier-kind;
+                }
+                if root.data.proto-label != "": ServerBadge {
+                    text: root.data.proto-label;
+                    kind: 0;
+                }
+                // leftover space stays on the right — badges stay right after title
+                Rectangle { horizontal-stretch: 1; height: 0px; }
+            }
+
+            if root.data.subtitle != "": Text {
+                text: root.data.subtitle;
+                color: root.fg;
+                font-size: 12px;
+                opacity: 0.75;
+                overflow: elide;
+            }
+        }
+
+        // RIGHT: ping + chevron (or Premium)
+        if !root.data.locked: HorizontalLayout {
+            spacing: 4px;
+            cross-axis-alignment: center;
+            horizontal-stretch: 0;
+            Text {
+                text: root.data.latency;
+                color: root.fg;
+                font-size: 10px;
+                opacity: 0.75;
+                vertical-alignment: center;
+            }
+            DemarIcon {
+                width: 14px;
+                height: 14px;
+                name: DemarTheme.icon-chevron;
+                size: 14px;
+                fill: root.fg;
+            }
+        }
+
+        if root.data.locked: Rectangle {
+            horizontal-stretch: 0;
+            border-radius: 8px;
+            background: DemarTheme.primary;
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                padding-top: 6px;
+                padding-bottom: 6px;
+                Text {
+                    text: @tr("Premium");
+                    color: DemarTheme.on-primary;
+                    font-size: 12px;
+                    font-weight: 700;
+                }
+            }
+        }
+    }
+
+    HorizontalLayout {
+        width: 100%;
+        height: 100%;
+        TouchArea {
+            width: parent.width * 0.8;
+            mouse-cursor: pointer;
+            clicked => { root.select-clicked(); }
+        }
+        TouchArea {
+            horizontal-stretch: 1;
+            mouse-cursor: pointer;
+            clicked => { root.details-clicked(); }
+        }
+    }
+}

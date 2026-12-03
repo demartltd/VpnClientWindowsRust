@@ -2,7 +2,10 @@
 export global DemarTheme {
     out property <color> background: #1A1C1E;
     out property <color> surface: #1A222C;
+    // Toolbar / cards — C# DemarSurfaceHighBrush #252E3A
     out property <color> surface-high: #252E3A;
+    // Server rows + details metrics — Apple demarSurfaceContainerHighest
+    out property <color> surface-highest: #343941;
     out property <color> primary: #A5C8FF;
     out property <color> on-primary: #00315C;
     out property <color> primary-container: #2A4A6E;
@@ -17,6 +20,8 @@ export global DemarTheme {
     out property <color> text-muted: #B3B3B3;
     out property <color> secondary: #B8C8DA;
     out property <color> tertiary: #C8B8E8;
+    // Refresh FAB fill (Servers tab)
+    out property <color> on-tertiary: #3B2947;
     out property <color> error: #FFB4AB;
     out property <color> success: #81C784;
     out property <color> warning: #FFB74D;
@@ -88,4 +93,26 @@ export global DemarTheme {
     out property <string> icon-notify: "\u{e7f4}";
     out property <string> icon-logout: "\u{e9ba}";
     out property <string> icon-star: "\u{e838}";
+    out property <string> icon-filter: "\u{e152}";
+    out property <string> icon-filter-off: "\u{e0b8}";
+    out property <string> icon-heart: "\u{e87d}";
+    out property <string> icon-heart-outline: "\u{e87e}";
+    out property <string> icon-signal: "\u{e63e}";
+    // C# DemarSeedColor #3A6EA5 — Connected + selected row border @ 35%
+    out property <color> seed: #3A6EA5;
+    out property <color> seed-border: #3A6EA559;
+    out property <color> row-border: #B8C8DA33;
+    // ServerBadge — C# ARGB → Slint #RRGGBBAA
+    out property <color> badge-plus-bg: #43A04747;
+    out property <color> badge-plus-fg: #43A047F2;
+    out property <color> badge-vip-bg: #8E24AA47;
+    out property <color> badge-vip-fg: #8E24AAF2;
+    out property <color> badge-default-bg: #FFFFFF1A;
+    out property <color> badge-default-fg: #B0B0B0B3;
+    // Favorite chip bg — error @ 16% (C# Border Opacity 0.16 / Apple·Android)
+    out property <color> badge-fav-bg: #FFB4AB29;
+    // Load bar track @ ~25% of fill (C# 0x40 alpha)
+    out property <color> load-track-secondary: #B8C8DA40;
+    out property <color> load-track-tertiary: #C8B8E840;
+    out property <color> load-track-error: #FFB4AB40;
 }

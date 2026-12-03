@@ -1,53 +1,100 @@
 import { DemarTheme } from "../theme.slint";
 import { ConnectButton } from "../components/connect_button.slint";
-import { ActionRow } from "../components/action_row.slint";
+import { ServerCard } from "../components/server_card.slint";
 
+/// Home — parity C# `HomePage` (5-row centering; card + throughput).
 export component HomePage inherits Rectangle {
     in property <bool> connected: false;
     in property <bool> busy: false;
-    in property <string> status-text;
+    in property <bool> has-server: false;
+    in property <image> server-flag;
     in property <string> server-title;
+    in property <string> server-subtitle;
+    in property <bool> server-favorite: false;
+    in property <string> server-tier-label;
+    in property <int> server-tier-kind: 0;
+    in property <string> server-proto-label;
+    in property <string> throughput-text: "↓ 0 KB/s   ↑ 0 KB/s";
     callback connect-clicked;
     callback server-clicked;
 
     background: transparent;
 
     VerticalLayout {
-        padding: 16px;
-        spacing: 20px;
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 8px;
 
         Text {
             text: "Demar VPN";
             color: DemarTheme.text;
-            font-size: 28px;
-            font-weight: 700;
+            font-size: 22px;
+            font-weight: 600;
+            horizontal-alignment: center;
         }
+
+        Rectangle { vertical-stretch: 1; }
 
         VerticalLayout {
             alignment: center;
-            horizontal-stretch: 1;
-            vertical-stretch: 1;
-            spacing: 16px;
+            spacing: 14px;
 
-            ConnectButton {
-                connected: root.connected;
-                busy: root.busy;
-                clicked => { root.connect-clicked(); }
+            HorizontalLayout {
+                alignment: center;
+                ConnectButton {
+                    horizontal-stretch: 0;
+                    connected: root.connected;
+                    busy: root.busy;
+                    clicked => { root.connect-clicked(); }
+                }
             }
 
-            Text {
-                text: root.status-text;
-                color: DemarTheme.text-muted;
+            if root.connected: Text {
+                text: @tr("Connected");
+                color: DemarTheme.seed;
+                font-size: 18px;
+                font-weight: 700;
                 horizontal-alignment: center;
-                font-size: 14px;
             }
         }
 
-        ActionRow {
-            title: root.server-title;
-            subtitle: @tr("Tap to choose a server");
-            leading: DemarTheme.icon-servers;
-            clicked => { root.server-clicked(); }
+        VerticalLayout {
+            padding-top: 20px;
+            spacing: 6px;
+            alignment: center;
+
+            if !root.has-server: Text {
+                text: @tr("Not selected");
+                color: DemarTheme.text;
+                font-size: 16px;
+                font-weight: 600;
+                horizontal-alignment: center;
+            }
+
+            if root.has-server: HorizontalLayout {
+                alignment: center;
+                ServerCard {
+                    horizontal-stretch: 0;
+                    flag: root.server-flag;
+                    title: root.server-title;
+                    subtitle: root.server-subtitle;
+                    favorite: root.server-favorite;
+                    tier-label: root.server-tier-label;
+                    tier-kind: root.server-tier-kind;
+                    proto-label: root.server-proto-label;
+                    clicked => { root.server-clicked(); }
+                }
+            }
+
+            if root.has-server: Text {
+                text: root.throughput-text;
+                color: DemarTheme.text;
+                opacity: 0.8;
+                font-size: 13px;
+                horizontal-alignment: center;
+            }
         }
+
+        Rectangle { vertical-stretch: 1; }
     }
 }
