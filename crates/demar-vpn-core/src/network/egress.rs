@@ -35,6 +35,8 @@ pub enum EgressRouteKind {
 pub struct PublicEgressInfo {
     pub ip: String,
     pub country: String,
+    /// `AS12345` or `"—"`.
+    pub asn: String,
 }
 
 impl PublicEgressInfo {
@@ -42,6 +44,15 @@ impl PublicEgressInfo {
         Self {
             ip: "localhost".into(),
             country: "Unknown".into(),
+            asn: "—".into(),
+        }
+    }
+
+    fn with_ip_country(ip: String, country: String) -> Self {
+        Self {
+            ip,
+            country,
+            asn: "—".into(),
         }
     }
 }
@@ -105,7 +116,7 @@ pub fn resolve_route(demar_connected: bool) -> EgressRouteKind {
 
 pub fn fetch_geo(use_tunnel: bool) -> PublicEgressInfo {
     let deadline = Instant::now() + GEO_BUDGET;
-    let result = if use_tunnel {
+    let mut info = if use_tunnel {
         first_geo(deadline, &[|| fetch_cloudflare_trace(true)])
     } else {
         first_geo(
@@ -117,8 +128,14 @@ pub fn fetch_geo(use_tunnel: bool) -> PublicEgressInfo {
                 fetch_ipify_then_whois,
             ],
         )
-    };
-    result.unwrap_or_else(PublicEgressInfo::fallback)
+    }
+    .unwrap_or_else(PublicEgressInfo::fallback);
+    if info.asn == "—" && is_public_ipv4(&info.ip) && Instant::now() < deadline {
+        if let Some(asn) = enrich_asn(&info.ip, use_tunnel) {
+            info.asn = asn;
+        }
+    }
+    info
 }
 
 /// Probe all Service Menu hosts (parallel). `on_ready(index, probe)` for progressive UI.
@@ -209,7 +226,7 @@ pub fn parse_cloudflare_trace(body: &str) -> Option<PublicEgressInfo> {
         .as_deref()
         .map(country_name)
         .unwrap_or_else(|| "Unknown".into());
-    Some(PublicEgressInfo { ip, country })
+    Some(PublicEgressInfo::with_ip_country(ip, country))
 }
 
 fn fetch_ipwhois() -> Option<PublicEgressInfo> {
@@ -223,15 +240,22 @@ fn fetch_ipapi() -> Option<PublicEgressInfo> {
 fn fetch_ipify_then_whois() -> Option<PublicEgressInfo> {
     let ip = parse_ipify(&http_get("https://api.ipify.org?format=json")?)?;
     match http_get(&format!("https://ipwho.is/{ip}")) {
-        Some(body) => parse_ipwhois(&body).or(Some(PublicEgressInfo {
-            ip,
-            country: "Unknown".into(),
-        })),
-        None => Some(PublicEgressInfo {
-            ip,
-            country: "Unknown".into(),
+        Some(body) => parse_ipwhois(&body).or_else(|| {
+            Some(PublicEgressInfo::with_ip_country(ip, "Unknown".into()))
         }),
+        None => Some(PublicEgressInfo::with_ip_country(ip, "Unknown".into())),
     }
+}
+
+fn enrich_asn(ip: &str, use_tunnel: bool) -> Option<String> {
+    let url = format!("https://ipwho.is/{ip}");
+    let body = if use_tunnel {
+        tunnel_diag::diag_http_get(&url)?
+    } else {
+        http_get(&url)?
+    };
+    let info = parse_ipwhois(&body)?;
+    (info.asn != "—").then_some(info.asn)
 }
 
 fn parse_ipwhois(json: &str) -> Option<PublicEgressInfo> {
@@ -255,7 +279,8 @@ fn parse_ipwhois(json: &str) -> Option<PublicEgressInfo> {
                 .map(country_name)
         })
         .unwrap_or_else(|| "Unknown".into());
-    Some(PublicEgressInfo { ip, country })
+    let asn = format_asn(root.get("connection").and_then(|c| c.get("asn")));
+    Some(PublicEgressInfo { ip, country, asn })
 }
 
 fn parse_ipapi(json: &str) -> Option<PublicEgressInfo> {
@@ -276,7 +301,30 @@ fn parse_ipapi(json: &str) -> Option<PublicEgressInfo> {
                 .map(country_name)
         })
         .unwrap_or_else(|| "Unknown".into());
-    Some(PublicEgressInfo { ip, country })
+    let asn = format_asn(root.get("asn"));
+    Some(PublicEgressInfo { ip, country, asn })
+}
+
+/// `AS12345` or `"—"`.
+fn format_asn(asn: Option<&Value>) -> String {
+    match asn {
+        Some(Value::Number(n)) => n
+            .as_u64()
+            .map(|v| format!("AS{v}"))
+            .or_else(|| n.as_i64().filter(|&v| v > 0).map(|v| format!("AS{v}")))
+            .unwrap_or_else(|| "—".into()),
+        Some(Value::String(s)) => {
+            let t = s.trim();
+            if t.is_empty() {
+                "—".into()
+            } else if t.to_ascii_uppercase().starts_with("AS") {
+                t.to_string()
+            } else {
+                format!("AS{t}")
+            }
+        }
+        _ => "—".into(),
+    }
 }
 
 fn parse_ipify(json: &str) -> Option<String> {
@@ -340,6 +388,31 @@ mod tests {
         let info = parse_cloudflare_trace(body).unwrap();
         assert_eq!(info.ip, "203.0.113.10");
         assert_eq!(info.country, "Finland");
+        assert_eq!(info.asn, "—");
+    }
+
+    #[test]
+    fn parse_ipwhois_asn_and_org() {
+        let json = r#"{
+            "success": true,
+            "ip": "203.0.113.10",
+            "country": "Finland",
+            "connection": { "asn": 15169, "org": "Google LLC", "isp": "Google LLC" }
+        }"#;
+        let info = parse_ipwhois(json).unwrap();
+        assert_eq!(info.asn, "AS15169");
+    }
+
+    #[test]
+    fn parse_ipapi_asn_string() {
+        let json = r#"{
+            "ip": "203.0.113.10",
+            "country_name": "Finland",
+            "asn": "AS15169",
+            "org": "Google LLC"
+        }"#;
+        let info = parse_ipapi(json).unwrap();
+        assert_eq!(info.asn, "AS15169");
     }
 
     #[test]

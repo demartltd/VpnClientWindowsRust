@@ -28,6 +28,7 @@ export component ConfirmAlertHost inherits Rectangle {
         height: 100%;
         mouse-cursor: pointer;
         clicked => { root.dismissed(); }
+        scroll-event(_) => { accept }
         Rectangle {
             width: 100%;
             height: 100%;
@@ -45,8 +46,12 @@ export component ConfirmAlertHost inherits Rectangle {
         border-width: 1px;
         border-color: DemarTheme.outline-variant;
 
-        // Absorb taps so scrim dismiss does not fire through the card.
-        TouchArea { width: 100%; height: 100%; }
+        // Absorb taps/wheel so scrim dismiss and background scroll do not fire through the card.
+        TouchArea {
+            width: 100%;
+            height: 100%;
+            scroll-event(_) => { accept }
+        }
 
         col := VerticalLayout {
             padding: 24px;

@@ -18,6 +18,7 @@ export component ServiceMenuPage inherits Rectangle {
     in property <string> egress-route: "…";
     in property <string> egress-ip: "…";
     in property <string> egress-country: "…";
+    in property <string> egress-asn: "…";
     in property <[DeviceKv]> egress-hosts;
     in property <bool> egress-busy: false;
     in property <bool> device-busy: false;
@@ -99,6 +100,7 @@ export component ServiceMenuPage inherits Rectangle {
                         KvRow { key: "Route"; value: root.egress-route; copy-fallback(t) => { root.copy-fallback(t); } }
                         KvRow { key: "IP"; value: root.egress-ip; copy-fallback(t) => { root.copy-fallback(t); } }
                         KvRow { key: "Country"; value: root.egress-country; copy-fallback(t) => { root.copy-fallback(t); } }
+                        KvRow { key: "ASN"; value: root.egress-asn; copy-fallback(t) => { root.copy-fallback(t); } }
                         for row in root.egress-hosts: KvRow {
                             key: row.key;
                             value: row.value;

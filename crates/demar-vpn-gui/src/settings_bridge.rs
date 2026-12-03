@@ -101,6 +101,7 @@ fn load_egress_async(ui_weak: slint::Weak<AppWindow>, demar_connected: bool) {
         ui.set_egress_route("…".into());
         ui.set_egress_ip("…".into());
         ui.set_egress_country("…".into());
+        ui.set_egress_asn("…".into());
         ui.set_egress_hosts(placeholder_hosts());
     }
     let ui_geo = ui_weak.clone();
@@ -122,6 +123,7 @@ fn load_egress_async(ui_weak: slint::Weak<AppWindow>, demar_connected: bool) {
         let route_s = route_label(route).to_string();
         let ip_s = censor_public_ipv4(&geo.ip);
         let country_s = geo.country.clone();
+        let asn_s = geo.asn.clone();
         let _ = ui_geo.upgrade_in_event_loop(move |ui| {
             if EGRESS_GEN.load(Ordering::SeqCst) != gen {
                 return;
@@ -129,6 +131,7 @@ fn load_egress_async(ui_weak: slint::Weak<AppWindow>, demar_connected: bool) {
             ui.set_egress_route(route_s.into());
             ui.set_egress_ip(ip_s.into());
             ui.set_egress_country(country_s.into());
+            ui.set_egress_asn(asn_s.into());
         });
 
         let ui_hosts = ui_weak.clone();

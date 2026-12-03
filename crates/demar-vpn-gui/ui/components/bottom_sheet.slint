@@ -20,6 +20,7 @@ export component BottomSheetChrome inherits Rectangle {
                 root.dismissed();
             }
         }
+        scroll-event(_) => { accept }
         Rectangle {
             width: 100%;
             height: 100%;
@@ -37,8 +38,12 @@ export component BottomSheetChrome inherits Rectangle {
         border-top-right-radius: DemarTheme.corner-sheet;
         animate slide { duration: 280ms; easing: ease-out; }
 
-        // Absorb taps so scrim dismiss does not fire through the panel.
-        TouchArea { width: 100%; height: 100%; }
+        // Absorb taps/wheel so scrim dismiss and background scroll do not fire through the panel.
+        TouchArea {
+            width: 100%;
+            height: 100%;
+            scroll-event(_) => { accept }
+        }
 
         // Kick enter animation on first frame (parity C# 360→0).
         Timer {

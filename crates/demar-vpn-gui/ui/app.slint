@@ -112,6 +112,7 @@ export component AppWindow inherits Window {
     in-out property <string> egress-route: "…";
     in-out property <string> egress-ip: "…";
     in-out property <string> egress-country: "…";
+    in-out property <string> egress-asn: "…";
     in-out property <[DeviceKv]> egress-hosts;
     in-out property <bool> egress-busy: false;
     /// -1 closed; 0 expiry 1 free 2 traffic 3 pay-ok 4 pay-fail
@@ -407,6 +408,7 @@ export component AppWindow inherits Window {
                     egress-route: root.egress-route;
                     egress-ip: root.egress-ip;
                     egress-country: root.egress-country;
+                    egress-asn: root.egress-asn;
                     egress-hosts: root.egress-hosts;
                     egress-busy: root.egress-busy;
                     device-busy: root.device-busy;

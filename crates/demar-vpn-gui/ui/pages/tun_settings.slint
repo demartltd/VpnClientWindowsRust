@@ -472,6 +472,7 @@ export struct TunExeRow {
     label: string,
     icon: image,
     has-icon: bool,
+    is-header: bool,
 }
 
 /// Pick running .exe / Browse / type name — parity C# PickExeAsync.
@@ -488,11 +489,16 @@ export component TunAppPickerHost inherits Rectangle {
     height: 100%;
     background: transparent;
 
+    // List viewport cap: card hugs below this; scroll when list is taller.
+    // 136px ≈ padding+title+spacings+buttons; 64px = window margin.
+    private property <length> max-list-h: min(304px, root.height - 200px);
+
     TouchArea {
         width: 100%;
         height: 100%;
         mouse-cursor: pointer;
         clicked => { root.dismissed(); }
+        scroll-event(_) => { accept }
         Rectangle {
             width: 100%;
             height: 100%;
@@ -504,16 +510,14 @@ export component TunAppPickerHost inherits Rectangle {
         width: min(400px, parent.width - 48px);
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;
-        // List: fixed tall card. Type: hug content (no empty gap).
-        height: root.mode == 0
-            ? min(440px, parent.height - 64px)
-            : card-body.preferred-height;
+        height: card-body.preferred-height;
         border-radius: DemarTheme.corner-lg;
         background: DemarTheme.surface;
         border-width: 1px;
         border-color: DemarTheme.outline-variant;
         clip: true;
-        // Absolute — must not inflate preferred-height in type mode
+        // Absolute — must not inflate preferred-height in type mode.
+        // No scroll-event here: list Flickable must receive the wheel.
         TouchArea {
             x: 0px;
             y: 0px;
@@ -534,8 +538,8 @@ export component TunAppPickerHost inherits Rectangle {
             }
 
             if root.mode == 0: Flickable {
-                vertical-stretch: 1;
                 width: 100%;
+                height: min(list.preferred-height, root.max-list-h);
                 mouse-drag-pan-enabled: false;
                 content-width: self.width;
                 content-height: list.preferred-height;
@@ -549,47 +553,62 @@ export component TunAppPickerHost inherits Rectangle {
                         font-size: 13px;
                         opacity: 0.7;
                     }
-                    for exe[i] in root.running: TouchArea {
-                        mouse-cursor: pointer;
-                        clicked => { root.picked(exe.label); }
-                        height: 40px;
+                    for exe[i] in root.running: Rectangle {
                         width: 100%;
-                        Rectangle {
+                        height: exe.is-header ? 28px : 40px;
+                        if exe.is-header: Text {
+                            x: 8px;
+                            width: parent.width - 16px;
+                            height: 100%;
+                            text: exe.label;
+                            color: DemarTheme.text-muted;
+                            font-size: 12px;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                            opacity: 0.75;
+                        }
+                        if !exe.is-header: TouchArea {
                             width: 100%;
                             height: 100%;
-                            border-radius: DemarTheme.corner-xs;
-                            background: parent.has-hover ? DemarTheme.hover-wash : transparent;
-                            HorizontalLayout {
-                                padding-left: 8px;
-                                padding-right: 8px;
-                                spacing: 10px;
-                                alignment: stretch;
+                            mouse-cursor: pointer;
+                            clicked => { root.picked(exe.label); }
+                            Rectangle {
                                 width: 100%;
-                                VerticalLayout {
-                                    alignment: center;
-                                    width: 20px;
-                                    if exe.has-icon: Image {
-                                        source: exe.icon;
+                                height: 100%;
+                                border-radius: DemarTheme.corner-xs;
+                                background: parent.has-hover ? DemarTheme.hover-wash : transparent;
+                                HorizontalLayout {
+                                    padding-left: 8px;
+                                    padding-right: 8px;
+                                    spacing: 10px;
+                                    alignment: stretch;
+                                    width: 100%;
+                                    VerticalLayout {
+                                        alignment: center;
                                         width: 20px;
-                                        height: 20px;
+                                        if exe.has-icon: Image {
+                                            source: exe.icon;
+                                            width: 20px;
+                                            height: 20px;
+                                        }
+                                        if !exe.has-icon: DemarIcon {
+                                            width: 20px;
+                                            height: 20px;
+                                            name: DemarTheme.icon-apps;
+                                            size: 18px;
+                                            fill: DemarTheme.secondary;
+                                            opacity: 0.55;
+                                        }
                                     }
-                                    if !exe.has-icon: DemarIcon {
-                                        width: 20px;
-                                        height: 20px;
-                                        name: DemarTheme.icon-apps;
-                                        size: 18px;
-                                        fill: DemarTheme.secondary;
-                                        opacity: 0.55;
+                                    Text {
+                                        text: exe.label;
+                                        color: DemarTheme.text;
+                                        font-size: 14px;
+                                        overflow: elide;
+                                        vertical-alignment: center;
+                                        horizontal-stretch: 1;
+                                        min-width: 0px;
                                     }
-                                }
-                                Text {
-                                    text: exe.label;
-                                    color: DemarTheme.text;
-                                    font-size: 14px;
-                                    overflow: elide;
-                                    vertical-alignment: center;
-                                    horizontal-stretch: 1;
-                                    min-width: 0px;
                                 }
                             }
                         }

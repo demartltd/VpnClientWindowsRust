@@ -286,27 +286,48 @@ fn close_picker(ui: &AppWindow) {
     ui.set_tun_picker_type_text(SharedString::default());
 }
 
-fn exe_row(exe: win32::RunningExe) -> TunExeRow {
+fn header_row(label: &str) -> TunExeRow {
+    TunExeRow {
+        label: label.into(),
+        icon: Image::default(),
+        has_icon: false,
+        is_header: true,
+    }
+}
+
+fn exe_row(exe: win32::RunningExe, with_icon: bool) -> TunExeRow {
     // Extract @2x (40) — Slint scales down to 20px with better filtering than GDI@20
-    let (icon, has_icon) = match win32::exe_icon_rgba(&exe.path, 40) {
-        Some((w, h, rgba)) => {
-            let buf = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(&rgba, w, h);
-            (Image::from_rgba8(buf), true)
+    let (icon, has_icon) = if with_icon {
+        match win32::exe_icon_rgba(&exe.path, 40) {
+            Some((w, h, rgba)) => {
+                let buf = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(&rgba, w, h);
+                (Image::from_rgba8(buf), true)
+            }
+            None => (Image::default(), false),
         }
-        None => (Image::default(), false),
+    } else {
+        (Image::default(), false)
     };
     TunExeRow {
         label: exe.name.into(),
         icon,
         has_icon,
+        is_header: false,
     }
 }
 
 fn open_picker(ui: &AppWindow) {
-    let running: Vec<TunExeRow> = win32::running_window_exes()
-        .into_iter()
-        .map(exe_row)
-        .collect();
+    let (windowed, rest) = win32::running_picker_exes();
+    let mut running = Vec::with_capacity(windowed.len() + rest.len() + 2);
+    if !windowed.is_empty() {
+        running.push(header_row("Apps"));
+        running.extend(windowed.into_iter().map(|e| exe_row(e, true)));
+    }
+    if !rest.is_empty() {
+        running.push(header_row("Processes"));
+        // Skip icons for the long process list — keep picker open snappy.
+        running.extend(rest.into_iter().map(|e| exe_row(e, false)));
+    }
     ui.set_tun_picker_running(ModelRc::new(VecModel::from(running)));
     ui.set_tun_picker_mode(0);
     ui.set_tun_picker_type_text(SharedString::default());

@@ -26,6 +26,94 @@ component HRule inherits Rectangle {
     opacity: root.line-opacity;
 }
 
+/// Shared comparison: Without VPN ✗ | With VPN ✓ (expiry + free sheets).
+component VpnCompareGrid inherits GridLayout {
+    padding-left: 16px;
+    padding-right: 16px;
+    spacing: 0px;
+
+    Row {
+        Rectangle { horizontal-stretch: 1.3; min-height: 36px; }
+        Text {
+            text: @tr("Without VPN");
+            color: DemarTheme.text;
+            font-size: 13px;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            min-height: 36px;
+        }
+        Text {
+            text: @tr("With VPN");
+            color: DemarTheme.text;
+            font-size: 13px;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            min-height: 36px;
+        }
+    }
+    Row {
+        HorizontalLayout {
+            colspan: 3;
+            HRule { horizontal-stretch: 1; }
+        }
+    }
+    Row {
+        Text {
+            text: @tr("Secure internet");
+            color: DemarTheme.text;
+            font-size: 14px;
+            vertical-alignment: center;
+            wrap: word-wrap;
+            horizontal-stretch: 1.3;
+            min-height: 42px;
+        }
+        StatusIcon { ok: false; horizontal-stretch: 1; min-height: 42px; }
+        StatusIcon { ok: true; horizontal-stretch: 1; min-height: 42px; }
+    }
+    Row {
+        HorizontalLayout {
+            colspan: 3;
+            HRule { horizontal-stretch: 1; }
+        }
+    }
+    Row {
+        Text {
+            text: "Ad Block";
+            color: DemarTheme.text;
+            font-size: 14px;
+            vertical-alignment: center;
+            wrap: word-wrap;
+            horizontal-stretch: 1.3;
+            min-height: 42px;
+        }
+        StatusIcon { ok: false; horizontal-stretch: 1; min-height: 42px; }
+        StatusIcon { ok: true; horizontal-stretch: 1; min-height: 42px; }
+    }
+    Row {
+        HorizontalLayout {
+            colspan: 3;
+            HRule { horizontal-stretch: 1; }
+        }
+    }
+    Row {
+        Text {
+            text: @tr("Routing");
+            color: DemarTheme.text;
+            font-size: 14px;
+            vertical-alignment: center;
+            wrap: word-wrap;
+            horizontal-stretch: 1.3;
+            min-height: 42px;
+        }
+        StatusIcon { ok: false; horizontal-stretch: 1; min-height: 42px; }
+        StatusIcon { ok: true; horizontal-stretch: 1; min-height: 42px; }
+    }
+}
+
 /// 0=expiry 1=free 3=pay-ok 4=pay-fail (traffic uses TrafficSheetHost)
 export component InfoSheetHost inherits Rectangle {
     in property <int> kind: 0;
@@ -38,7 +126,6 @@ export component InfoSheetHost inherits Rectangle {
     background: transparent;
 
     private property <bool> free: root.kind == 1;
-    private property <bool> after-ok: root.kind == 1;
 
     BottomSheetChrome {
         width: 100%;
@@ -81,103 +168,13 @@ export component InfoSheetHost inherits Rectangle {
                         }
                     }
 
-                    // Inset rules (parity C# margin 12).
                     HorizontalLayout {
                         padding-left: 12px;
                         padding-right: 12px;
                         HRule { line-opacity: 0.6; horizontal-stretch: 1; }
                     }
 
-                    // One grid: shared 1.3* | 1* | 1* columns; glyphs vertically centered in cell.
-                    GridLayout {
-                        padding-left: 16px;
-                        padding-right: 16px;
-                        spacing: 0px;
-
-                        Row {
-                            Rectangle { horizontal-stretch: 1.3; min-height: 36px; }
-                            Text {
-                                text: @tr("With VPN");
-                                color: DemarTheme.text;
-                                font-size: 13px;
-                                font-weight: 600;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                                horizontal-stretch: 1;
-                                min-height: 36px;
-                            }
-                            Text {
-                                text: @tr("Without VPN");
-                                color: DemarTheme.text;
-                                font-size: 13px;
-                                font-weight: 600;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                                horizontal-stretch: 1;
-                                min-height: 36px;
-                            }
-                        }
-                        Row {
-                            HorizontalLayout {
-                                colspan: 3;
-                                padding-left: 0px;
-                                padding-right: 0px;
-                                // Grid already inset 16; rule spans content width (≈ C# 12–16).
-                                HRule { horizontal-stretch: 1; }
-                            }
-                        }
-                        Row {
-                            Text {
-                                text: @tr("Secure internet");
-                                color: DemarTheme.text;
-                                font-size: 14px;
-                                vertical-alignment: center;
-                                wrap: word-wrap;
-                                horizontal-stretch: 1.3;
-                                min-height: 42px;
-                            }
-                            StatusIcon { ok: !root.after-ok; horizontal-stretch: 1; min-height: 42px; }
-                            StatusIcon { ok: root.after-ok; horizontal-stretch: 1; min-height: 42px; }
-                        }
-                        Row {
-                            HorizontalLayout {
-                                colspan: 3;
-                                HRule { horizontal-stretch: 1; }
-                            }
-                        }
-                        Row {
-                            Text {
-                                text: "Ad Block";
-                                color: DemarTheme.text;
-                                font-size: 14px;
-                                vertical-alignment: center;
-                                wrap: word-wrap;
-                                horizontal-stretch: 1.3;
-                                min-height: 42px;
-                            }
-                            StatusIcon { ok: !root.after-ok; horizontal-stretch: 1; min-height: 42px; }
-                            StatusIcon { ok: root.after-ok; horizontal-stretch: 1; min-height: 42px; }
-                        }
-                        Row {
-                            HorizontalLayout {
-                                colspan: 3;
-                                HRule { horizontal-stretch: 1; }
-                            }
-                        }
-                        Row {
-                            Text {
-                                text: @tr("Routing");
-                                color: DemarTheme.text;
-                                font-size: 14px;
-                                vertical-alignment: center;
-                                wrap: word-wrap;
-                                horizontal-stretch: 1.3;
-                                min-height: 42px;
-                            }
-                            StatusIcon { ok: !root.after-ok; horizontal-stretch: 1; min-height: 42px; }
-                            StatusIcon { ok: root.after-ok; horizontal-stretch: 1; min-height: 42px; }
-                        }
-                    }
+                    VpnCompareGrid { }
                 }
             }
             DemarButton {
