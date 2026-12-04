@@ -5,9 +5,11 @@ pub mod auth;
 pub mod country;
 pub mod device;
 pub mod domain;
+pub mod elevation;
 pub mod env;
 pub mod http;
 pub mod i18n;
+pub mod ipc;
 pub mod legal;
 pub mod locale;
 pub mod network;
@@ -19,6 +21,7 @@ pub mod subscription_alert;
 pub mod tun_groups;
 pub mod tun_settings;
 pub mod version;
+pub mod vpn;
 pub mod vpn_account;
 pub mod windows_release;
 
@@ -28,5 +31,5 @@ pub use auth::session as auth_session;
 
 pub use domain::vpn::{
     ApiBypassRuleSet, ConnectTimeouts, ProxyProfile, ServerProfile, ServerProtocol,
-    ServerReachState, ServerReachStatus, ServerTier, SingBoxDiag,
+    ServerReachState, ServerReachStatus, ServerTier, SingBoxConnectPlan, SingBoxDiag, SingBoxTags,
 };

@@ -5,6 +5,7 @@ mod probe;
 mod route_snapshot;
 pub(crate) mod tcp_tls;
 mod tunnel_diag;
+pub mod uplink;
 
 pub use egress::{
     censor_public_ipv4, classify_route, fetch_geo, parse_cloudflare_trace, probe_all_hosts,
@@ -14,3 +15,6 @@ pub use egress::{
 pub use probe::{probe_host, EgressHostProbe, TIMEOUT_MS as PROBE_TIMEOUT_MS};
 pub use route_snapshot::{capture as capture_route_snapshot, EgressRouteSnapshot};
 pub use tunnel_diag::{diag_http_get, TRACE_IP_URL};
+pub use uplink::{
+    diag_port_open, flush_dns_cache, resolve_detailed, tcp443_via_diag, wait_diag_closed, warmup,
+};

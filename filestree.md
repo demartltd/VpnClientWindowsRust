@@ -1,6 +1,6 @@
 # Структура проекта
 
-Windows-only. Rust (Cargo workspace) + Slint GUI + sing-box subprocess.
+Windows-only. Rust (Cargo workspace) + Slint GUI + отдельный daemon + sing-box subprocess.
 
 По мере появления файлов синхронизируй дерево.
 
@@ -14,16 +14,19 @@ demar_vpn_windows_rust/
 ├── LICENSE                        # GPLv3 + Demar trademark rider
 ├── readme.md / readme-core.md / filestree.md
 ├── crates/
-│   ├── demar-vpn-core/            # lib: version, env, paths, AppLog, device, auth, account, servers
+│   ├── demar-vpn-core/            # lib: auth, servers, config builder, IPC, elevation, VpnController
 │   │   ├── locales/               # *.json string tables (EN keys, parity C# Locales)
 │   │   └── src/
-│   │       ├── paths.rs           # %LOCALAPPDATA%\DemarVpn (+ servers/sing-box helpers)
+│   │       ├── paths.rs           # %LOCALAPPDATA%\DemarVpn + grant/rule-sets/sing-box helpers
 │   │       ├── http.rs            # DemarHttp (ureq) + ApiError
 │   │       ├── country.rs         # ISO2 → English name (Win32 locale)
 │   │       ├── auth/              # api / repo / session
 │   │       ├── vpn_account.rs     # /vpn/account|traffic|notify + AccountStore
 │   │       ├── servers/           # api / session_cache / prefs / controller / reach_probe
-│   │       ├── network/           # egress + tcp_tls + site probes (Service Menu)
+│   │       ├── network/           # egress + tcp_tls + uplink + tunnel_diag
+│   │       ├── vpn/               # config_builder / rule_sets / controller / supervisor / state
+│   │       ├── ipc/               # named-pipe frames + protocol (GUI↔daemon)
+│   │       ├── elevation/         # grant + Scheduled Task (lean Throne)
 │   │       ├── tun_settings.rs    # tun_settings.json (shared C#) + EffectiveBypass
 │   │       ├── tun_groups.rs      # GET /tun → windows[] + sites[]
 │   │       ├── subscription_alert.rs
@@ -35,13 +38,19 @@ demar_vpn_windows_rust/
 │   │       ├── i18n.rs            # Catalog::t from JSON
 │   │       ├── legal.rs           # ToS/PP
 │   │       ├── social.rs          # SocialLinks
-│   │       └── domain/vpn/        # timeouts, SingBoxDiag, profiles, reach, tun/
+│   │       └── domain/vpn/        # timeouts, tags, plan, profiles, reach, tun/
+│   ├── demar-vpn-daemon/          # bin demar-vpn-daemon — supervises sing-box (Throne-style)
+│   │   └── src/
+│   │       ├── main.rs            # --elevated-helper grant | --elevated core
+│   │       ├── engine.rs          # sing-box JobObject + diag wait
+│   │       ├── rpc.rs             # named-pipe client + RPC
+│   │       └── wintun.rs          # netsh delete DemarVPN
 │   └── demar-vpn-gui/             # bin demar-vpn-gui — Slint dark Demar
 │       ├── build.rs
 │       ├── src/
-│       │   ├── main.rs            # init + thin shell wire
+│       │   ├── main.rs            # init + thin shell wire + ensure_stopped on close
 │       │   ├── auth_bridge/       # account / login / handoff / promo
-│       │   ├── servers_bridge.rs  # servers list / home card / filters / details
+│       │   ├── servers_bridge.rs  # servers list / home card / VPN connect UI
 │       │   ├── traffic_bridge.rs  # traffic sheet + donut
 │       │   ├── docs_bridge.rs     # legal documents
 │       │   ├── journal_bridge.rs  # AppLog journal UI
@@ -67,7 +76,7 @@ demar_vpn_windows_rust/
     ├── journal.ps1
     ├── sync_locales.ps1
     └── for_builds/
-        ├── build_windows.ps1
+        ├── build_windows.ps1      # test + build + copy daemon/native/rule-sets beside exe
         ├── singbox-fetch.ps1
         └── sync_rulesets.ps1
 ```

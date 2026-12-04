@@ -357,7 +357,8 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
     {
         let snacks = snacks.clone();
         ui.on_service_restart_core(move || {
-            demar_vpn_core::app_log::append("[ui] restart sing-box (stub)");
+            demar_vpn_core::app_log::append("[ui] restart sing-box");
+            demar_vpn_core::vpn::hard_restart();
             snacks.borrow_mut().show_soon();
         });
     }

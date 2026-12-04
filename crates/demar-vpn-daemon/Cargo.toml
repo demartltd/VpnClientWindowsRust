@@ -1,0 +1,25 @@
+[package]
+name = "demar-vpn-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Demar VPN Windows daemon (sing-box supervisor)"
+
+[[bin]]
+name = "demar-vpn-daemon"
+path = "src/main.rs"
+
+[dependencies]
+demar-vpn-core = { path = "../demar-vpn-core" }
+interprocess = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "3", default-features = true, features = ["json"] }
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+] }

@@ -8,15 +8,26 @@
 - [Trojan outbound](https://sing-box.sagernet.org/configuration/outbound/trojan/)
 - [VLESS outbound](https://sing-box.sagernet.org/configuration/outbound/vless/)
 - [TLS / Reality](https://sing-box.sagernet.org/configuration/shared/tls/)
-- [NaiveProxy outbound](https://sing-box.sagernet.org/configuration/outbound/naive/) (Windows → `libcronet.dll`)
 - [DNS rule action](https://sing-box.sagernet.org/configuration/dns/rule_action/)
 - [Dial Fields](https://sing-box.sagernet.org/configuration/shared/dial/) — `domain_resolver`
 
-Платформа: **Windows only** (Rust core + sing-box.exe subprocess; GUI = `demar-vpn-gui` / Slint).
+Платформа: **Windows only**. GUI = Slint `demar-vpn-gui`. Ядро = отдельный процесс `demar-vpn-daemon` (как Throne `ThroneCore`), **не** subprocess внутри UI (в отличие от C# `--core-watch`).
 
-Стек (цель): `VpnController` (list/select/reach — готово), `SingBoxConfigBuilder`, `SingBoxProcessEngine` в `crates/demar-vpn-core`. Auth — `auth_api` / `auth_repo` / `auth_session` (готово); account — `vpn_account`; servers — `POST /vpn/servers` + session cache / prefs / last_profile_id (готово). Connect engine — next.
+## Process model
 
-Connect pipeline: `UplinkIpv4` (attempts=2) → DNS resolve success → config → subprocess (full stop before start) → diag `:10808` → `TunnelPathProbe` (poll CONNECT). Hysteria2 = QUIC/UDP — **без TCP preflight**; Trojan/VLESS — `preferResolvedDial` → `withResolvedUplink`.
+```
+demar-vpn-gui.exe (asInvoker)
+  └─ named pipe server  ←  demar-vpn-daemon.exe (elevated via Scheduled Task grant)
+                              └─ sing-box.exe (JobObject KILL_ON_JOB_CLOSE)
+```
+
+- Разовый UAC: `demar-vpn-daemon --elevated-helper grant` → copy to `%ProgramFiles%\Demar VPN Core\<key>\` + task `HighestAvailable`.
+- Каждый старт: GUI пишет `core_launch.json`, `schtasks /Run` (без UAC), daemon подключается к pipe.
+- IPC методы: `Hello`, `Start{config_json}`, `Stop`, `QueryStats`, `IsPrivileged`, `Shutdown`.
+
+Стек lib: `SingBoxConnectPlan` → `SingBoxConfigBuilder` → supervisor IPC → daemon engine. Auth / servers / TUN prefs — в GUI-процессе.
+
+Connect pipeline: `UplinkIpv4` (attempts=2) → DNS resolve → config → daemon `Start` → diag `:10808` → `TunnelPathProbe` (CONNECT). Hysteria2 = QUIC/UDP — **без TCP preflight**; Trojan/VLESS — `preferResolvedDial` → `withResolvedUplink`.
 
 ### Таймауты (`ConnectTimeouts`)
 
@@ -33,14 +44,14 @@ Connect pipeline: `UplinkIpv4` (attempts=2) → DNS resolve success → config �
 | `SWITCH_SETTLE_MS` | 100 | пауза stop→connect при смене сервера |
 | `DIAG_PORT_CLOSE_MS` | 1 200 | ожидание закрытия diag при stop |
 
-Реализация v0: `crates/demar-vpn-core/src/domain/vpn/timeouts.rs`.
+Реализация: `crates/demar-vpn-core/src/domain/vpn/timeouts.rs`.
 
 ---
 
 ## Pipeline
 
 ```
-ServerProfile → SingBoxConnectPlan → [resolveUplinkIpv4s] → SingBoxConfigBuilder → config.json
+ServerProfile → SingBoxConnectPlan → [resolveUplinkIpv4s] → SingBoxConfigBuilder → IPC Start → sing-box
 ```
 
 Список: `POST /vpn/servers` → `hysteria2` / `trojan` / `vless_reality` (остальное skip).
@@ -50,9 +61,9 @@ ServerProfile → SingBoxConnectPlan → [resolveUplinkIpv4s] → SingBoxConfigB
 ## DNS / Route / TUN
 
 - TUN: **Wintun**, `strict_route: true`, `172.19.0.1/30`
-- Diag mixed `127.0.0.1:10808`; Clash API `127.0.0.1:19090`
+- Diag mixed `127.0.0.1:10808`; Clash API `127.0.0.1:19090` (daemon only)
 - Bundled `.srs` local (ads + geosite/geoip RU/IR/CN) — `assets/rule-sets/` via `sync_rulesets.ps1`
-- User Routing prefs: `%LOCALAPPDATA%\DemarVpn\tun_settings.json` + `GET /tun` (`tun_settings` / `tun_groups`; shared with C#) — applied on Connect (engine next)
+- User Routing prefs: `%LOCALAPPDATA%\DemarVpn\tun_settings.json` + `GET /tun` — applied on Connect
 - Headers: `X-Demar-Client: demar-vpn`, `User-Agent: DemarVPN/{ver} (windows)`
 
 ---
@@ -63,9 +74,10 @@ ServerProfile → SingBoxConnectPlan → [resolveUplinkIpv4s] → SingBoxConfigB
 cargo build --release
 .\scripts\for_builds\singbox-fetch.ps1
 .\scripts\for_builds\sync_rulesets.ps1
+.\scripts\for_builds\build_windows.ps1
 ```
 
-Runtime в `native/bin/`: `sing-box.exe`, `wintun.dll`, `libcronet.dll`.
+Runtime в `native/bin/`: `sing-box.exe`, `wintun.dll`, `libcronet.dll`. Build script копирует их + daemon + rule-sets рядом с GUI.
 
 ---
 
@@ -73,11 +85,11 @@ Runtime в `native/bin/`: `sing-box.exe`, `wintun.dll`, `libcronet.dll`.
 
 | Путь | Роль |
 |------|------|
-| `crates/demar-vpn-core/src/domain/vpn/` | timeouts, ServerProfile, ProxyProfile, reach, tun |
-| `crates/demar-vpn-core/src/tun_settings.rs` / `tun_groups.rs` | Routing JSON + GET /tun catalog |
-| `crates/demar-vpn-core/src/servers/` | API, cache, prefs, controller, lean TCP/TLS probe |
-| `crates/demar-vpn-core/src/version.rs` | `version.properties` |
-| `crates/demar-vpn-core/src/env.rs` | `.env` API bases |
-| `crates/demar-vpn-gui/` | Slint shell (`demar-vpn-gui`) |
+| `crates/demar-vpn-core/src/domain/vpn/` | timeouts, tags, plan, profiles, reach, tun |
+| `crates/demar-vpn-core/src/vpn/` | config_builder, rule_sets, controller, supervisor |
+| `crates/demar-vpn-core/src/ipc/` | named-pipe frames |
+| `crates/demar-vpn-core/src/elevation/` | grant + schtasks |
+| `crates/demar-vpn-daemon/` | elevated sing-box supervisor |
+| `crates/demar-vpn-gui/` | Slint shell |
 
-Синхронизировать TAGS / pipeline с [demar_vpn_android/readme-core.md](../demar_vpn_android/readme-core.md) и C# `demar_vpn_windows`.
+Синхронизировать TAGS / pipeline с Android `readme-core.md` и C# `demar_vpn_windows` (поведение), процессная модель — Throne.

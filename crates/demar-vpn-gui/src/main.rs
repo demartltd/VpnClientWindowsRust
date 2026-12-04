@@ -108,6 +108,7 @@ fn main() -> Result<(), slint::PlatformError> {
     ui.on_close_clicked(move || {
         if let Some(ui) = ui_weak.upgrade() {
             win32::save_window_size(ui.window());
+            demar_vpn_core::vpn::ensure_stopped();
             let _ = ui.window().hide();
         }
     });
@@ -116,6 +117,7 @@ fn main() -> Result<(), slint::PlatformError> {
         if let Some(ui) = ui_weak.upgrade() {
             win32::save_window_size(ui.window());
         }
+        demar_vpn_core::vpn::ensure_stopped();
         slint::CloseRequestResponse::HideWindow
     });
 

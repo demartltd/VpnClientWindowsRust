@@ -8,7 +8,9 @@ Platform: **Windows only** (x64). Android/iOS/macOS are out of scope.
 
 Core: **sing-box latest** (**Hysteria2 + Trojan + VLESS Reality**). Docs: https://sing-box.sagernet.org/
 
-**UI:** Slint, **dark theme only** (DemarTheme tokens; WinUI fallback parity). Shell + Home (centered connect + server card with flag/badges) + Servers (list, filters, details, favorites, reachability) + Account (email OTP / TOTP / Telegram OAuth + notify toggles) + API session (`demar_auth_session.json`) + latest version check (Service menu / beta channel) + SnackBar + ServiceMenu (Internet: Route / IP / Country / site TCP·TLS·HTTPS probes; diag-proxy hook for future tunnel) + Settings + **Routing** (Ad Block / master rules / custom apps·sites / API groups; shared `tun_settings.json`) + Documents + **13 languages**. VPN **connect** pipeline (sing-box process) not wired yet — profiles/API/cache + egress diagnostics + TUN prefs ready.
+**UI:** Slint, **dark theme only** (DemarTheme tokens; WinUI fallback parity). Shell + Home (centered connect + server card with flag/badges) + Servers (list, filters, details, favorites, reachability) + Account (email OTP / TOTP / Telegram OAuth + notify toggles) + API session (`demar_auth_session.json`) + latest version check (Service menu / beta channel) + SnackBar + ServiceMenu + Settings + **Routing** (Ad Block / master rules / custom apps·sites / API groups; shared `tun_settings.json`) + Documents + **13 languages**.
+
+**VPN:** Throne-style architecture — GUI never hosts sing-box. Separate `demar-vpn-daemon.exe` over named-pipe IPC; one-shot elevation grant (Scheduled Task) then connect without UAC every time. Config built in `demar-vpn-core` (HY2 / Trojan / VLESS Reality), daemon supervises `sing-box.exe` + Wintun. (https://github.com/throneproj/Throne )
 
 **Language:** App settings → Language. Persist `%LOCALAPPDATA%\DemarVpn\locale` (shared with C#). Sync catalogs: `pwsh scripts/sync_locales.ps1`.
 
@@ -52,15 +54,16 @@ GUI:
 cargo run -p demar-vpn-gui
 ```
 
-Native runtime (for future connect, not needed for `cargo test` core):
+Native runtime:
 
 ```powershell
 .\scripts\for_builds\singbox-fetch.ps1
+.\scripts\for_builds\build_windows.ps1 -Fast
 ```
 
 Version: `version.properties` (`1.0.45` / `49`).
 
-Artifact: `target/debug/demar-vpn-gui.exe` or `target/release/demar-vpn-gui.exe`.
+Artifacts (after build script): `target/debug|release/demar-vpn-gui.exe`, `demar-vpn-daemon.exe`, `native/bin/*`, `assets/rule-sets/*.srs`.
 
 ---
 

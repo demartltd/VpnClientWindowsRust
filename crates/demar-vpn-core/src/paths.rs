@@ -97,7 +97,88 @@ pub fn native_bin_dir() -> PathBuf {
 }
 
 pub fn singbox_exe() -> PathBuf {
-    native_bin_dir().join("sing-box.exe")
+    // Prefer beside exe, then native/bin, then PATH-style search.
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            let beside = dir.join("sing-box.exe");
+            if beside.is_file() {
+                return beside;
+            }
+            let nested = dir.join("native").join("bin").join("sing-box.exe");
+            if nested.is_file() {
+                return nested;
+            }
+        }
+    }
+    let bundled = native_bin_dir().join("sing-box.exe");
+    if bundled.is_file() {
+        return bundled;
+    }
+    PathBuf::from("sing-box.exe")
+}
+
+/// `%LOCALAPPDATA%\DemarVpn\demar\config.json`
+pub fn singbox_config_path() -> PathBuf {
+    journal_dir().join("config.json")
+}
+
+pub fn singbox_log_path() -> PathBuf {
+    journal_dir().join("sing-box.log")
+}
+
+pub fn singbox_cache_path() -> PathBuf {
+    journal_dir().join("cache.db")
+}
+
+pub fn singbox_startup_log_path() -> PathBuf {
+    journal_dir().join("sing-box-startup.log")
+}
+
+/// Bundled / beside-exe rule-sets directory.
+pub fn rule_sets_dir() -> PathBuf {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            for cand in [
+                dir.join("assets").join("rule-sets"),
+                dir.join("rule-sets"),
+            ] {
+                if cand.is_dir() {
+                    return cand;
+                }
+            }
+        }
+    }
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join("assets")
+        .join("rule-sets")
+}
+
+pub fn daemon_exe() -> PathBuf {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            let p = dir.join("demar-vpn-daemon.exe");
+            if p.is_file() {
+                return p;
+            }
+        }
+    }
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/debug/demar-vpn-daemon.exe")
+}
+
+/// `%ProgramFiles%\Demar VPN Core\<key>`
+pub fn grant_root() -> PathBuf {
+    let pf = std::env::var_os("ProgramFiles").unwrap_or_else(|| r"C:\Program Files".into());
+    PathBuf::from(pf).join("Demar VPN Core")
+}
+
+pub fn grant_dir(key: &str) -> PathBuf {
+    grant_root().join(key)
+}
+
+pub fn grant_json(key: &str) -> PathBuf {
+    grant_dir(key).join("grant.json")
 }
 
 /// Prefer `assets/singbox/bundled_version.txt` near exe, else workspace.

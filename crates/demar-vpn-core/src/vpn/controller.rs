@@ -1,0 +1,367 @@
+//! VPN UX state machine — parity C# `VpnController` (daemon via supervisor).
+
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use crate::app_log;
+use crate::domain::vpn::plan::SingBoxConnectPlan;
+use crate::domain::vpn::ConnectTimeouts;
+use crate::i18n;
+use crate::network::uplink;
+use crate::servers::controller as servers;
+use crate::tun_settings;
+use crate::vpn::state::{VpnState, VpnStateKind};
+use crate::vpn::{config_builder, rule_sets, supervisor};
+
+struct Ctrl {
+    state: VpnState,
+    throughput: (i64, i64),
+    cancel: AtomicBool,
+    switch_pending: AtomicU8,
+    session_refreshed: bool,
+}
+
+static CTRL: OnceLock<Mutex<Ctrl>> = OnceLock::new();
+static OPS: OnceLock<Mutex<()>> = OnceLock::new();
+static UI_DIRTY: AtomicBool = AtomicBool::new(false);
+
+fn ctrl() -> std::sync::MutexGuard<'static, Ctrl> {
+    CTRL.get_or_init(|| {
+        Mutex::new(Ctrl {
+            state: VpnState::disconnected(),
+            throughput: (0, 0),
+            cancel: AtomicBool::new(false),
+            switch_pending: AtomicU8::new(0),
+            session_refreshed: false,
+        })
+    })
+    .lock()
+    .unwrap_or_else(|e| e.into_inner())
+}
+
+fn ops() -> std::sync::MutexGuard<'static, ()> {
+    OPS.get_or_init(|| Mutex::new(()))
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+}
+
+pub struct VpnBusy;
+
+pub fn state() -> VpnState {
+    ctrl().state.clone()
+}
+
+pub fn throughput() -> (i64, i64) {
+    ctrl().throughput
+}
+
+pub fn take_ui_dirty() -> bool {
+    UI_DIRTY.swap(false, Ordering::SeqCst) | supervisor::take_dirty()
+}
+
+fn set_state(s: VpnState) {
+    let mut c = ctrl();
+    c.state = s;
+    if c.state.kind != VpnStateKind::Connected {
+        c.throughput = (0, 0);
+    }
+    UI_DIRTY.store(true, Ordering::SeqCst);
+}
+
+pub fn connect() {
+    thread::spawn(|| {
+        let _ = connect_blocking();
+    });
+}
+
+pub fn disconnect() {
+    thread::spawn(|| {
+        let _ = disconnect_blocking();
+    });
+}
+
+pub fn hard_restart() {
+    thread::spawn(|| {
+        if state().kind != VpnStateKind::Connected {
+            set_state(VpnState::error("VPN not connected"));
+            return;
+        }
+        let _ = disconnect_blocking();
+        let _ = connect_blocking();
+    });
+}
+
+pub fn ensure_stopped() {
+    ctrl().cancel.store(true, Ordering::SeqCst);
+    if state().kind == VpnStateKind::Disconnected {
+        supervisor::shutdown_daemon();
+        return;
+    }
+    let (tx, rx) = std::sync::mpsc::channel();
+    thread::spawn(move || {
+        let _ = stop_to_disconnected();
+        supervisor::shutdown_daemon();
+        let _ = tx.send(());
+    });
+    let _ = rx.recv_timeout(Duration::from_secs(8));
+}
+
+pub fn select_triggers_switch() {
+    let kind = state().kind;
+    if !matches!(
+        kind,
+        VpnStateKind::Connected | VpnStateKind::Connecting | VpnStateKind::Error
+    ) {
+        return;
+    }
+    ctrl().switch_pending.store(1, Ordering::SeqCst);
+    ctrl().cancel.store(true, Ordering::SeqCst);
+    thread::spawn(drain_switch);
+}
+
+fn drain_switch() {
+    loop {
+        {
+            let _gate = ops();
+            if ctrl().switch_pending.swap(0, Ordering::SeqCst) != 1 {
+                return;
+            }
+            let _ = stop_to_disconnected_unlocked();
+            thread::sleep(Duration::from_millis(ConnectTimeouts::SWITCH_SETTLE_MS as u64));
+            if ctrl().switch_pending.load(Ordering::SeqCst) == 1 {
+                continue;
+            }
+        }
+        let _ = connect_blocking();
+        return;
+    }
+}
+
+fn connect_blocking() -> Result<(), String> {
+    {
+        let mut c = ctrl();
+        if !c.session_refreshed {
+            c.session_refreshed = true;
+            drop(c);
+            let _ = servers::refresh_servers(false);
+        }
+    }
+
+    let _gate = ops();
+    if state().kind == VpnStateKind::Connected {
+        return Ok(());
+    }
+    if state().is_busy() {
+        drop(_gate);
+        let _ = stop_to_disconnected();
+        return connect_blocking();
+    }
+
+    if servers::traffic_exceeded() {
+        app_log::append("[vpn] connect blocked: traffic limit");
+        UI_DIRTY.store(true, Ordering::SeqCst);
+        return Err("traffic".into());
+    }
+
+    ctrl().cancel.store(false, Ordering::SeqCst);
+    set_state(VpnState::connecting());
+    app_log::append("[ui] windows home: connect");
+
+    let cancel = Arc::new(AtomicBool::new(false));
+    let cancel_w = Arc::clone(&cancel);
+    thread::spawn(move || {
+        thread::sleep(Duration::from_millis(ConnectTimeouts::WATCHDOG_MS as u64));
+        if cancel_w.load(Ordering::SeqCst) {
+            return;
+        }
+        if state().kind == VpnStateKind::Connecting {
+            ctrl().cancel.store(true, Ordering::SeqCst);
+            let _ = supervisor::stop_core();
+            set_state(VpnState::error(i18n::t("Could not connect")));
+        }
+    });
+
+    let deadline = Instant::now() + Duration::from_millis(ConnectTimeouts::CONNECT_MS as u64);
+    let result = connect_core(deadline);
+    cancel.store(true, Ordering::SeqCst);
+
+    match result {
+        Ok(()) => {
+            set_state(VpnState::connected());
+            uplink::flush_dns_cache();
+            spawn_health();
+            spawn_traffic();
+            Ok(())
+        }
+        Err(e) if e == "cancel" => {
+            let _ = supervisor::stop_core();
+            if state().kind == VpnStateKind::Connecting {
+                set_state(VpnState::disconnected());
+            }
+            Err(e)
+        }
+        Err(e) => {
+            let _ = supervisor::stop_core();
+            set_state(VpnState::error(e.clone()));
+            supervisor::set_last_error(&e);
+            Err(e)
+        }
+    }
+}
+
+fn connect_core(deadline: Instant) -> Result<(), String> {
+    if ctrl().cancel.load(Ordering::SeqCst) {
+        return Err("cancel".into());
+    }
+    let selected = servers::selected().ok_or_else(|| i18n::t("Not selected"))?;
+    if servers::traffic_exceeded() {
+        set_state(VpnState::disconnected());
+        return Err("traffic".into());
+    }
+
+    let mut plan = SingBoxConnectPlan::from_profile(&selected.profile, &selected.bypass_rule_sets);
+    let resolved = uplink::resolve_detailed(&plan.uplink_host);
+    if !resolved.ips.is_empty() {
+        plan = plan.with_extra_direct_ips(resolved.ips.iter().map(|s| s.as_str()));
+        if SingBoxConnectPlan::prefer_resolved_dial(&selected.profile) {
+            plan = plan.with_resolved_uplink(&resolved.ips[0]);
+        }
+    }
+    let connect_target = resolved.ips.first().cloned().or_else(|| {
+        if crate::domain::vpn::is_literal_ipv4(&plan.uplink_host) {
+            Some(plan.uplink_host.clone())
+        } else {
+            None
+        }
+    });
+    if connect_target.is_none() {
+        let why = resolved.error.unwrap_or_else(|| "empty".into());
+        return Err(format!(
+            "{}: {} ({why})",
+            i18n::t("Server unavailable"),
+            plan.uplink_host
+        ));
+    }
+
+    ensure_prereqs();
+    let is_free = tun_settings::is_free();
+    let settings = tun_settings::settings();
+    let catalog = tun_settings::catalog();
+    let bypass = settings.effective_bypass(&catalog, is_free);
+    let want_ads = settings.is_ad_block_enabled(is_free);
+    let ads = rule_sets::prepare(&mut plan, want_ads);
+    app_log::append(&format!(
+        "[vpn] connect uplinkHost={} target={} adblock={} {}",
+        plan.uplink_host,
+        connect_target.as_deref().unwrap_or(""),
+        ads,
+        settings.fingerprint(&catalog, is_free)
+    ));
+
+    let config =
+        config_builder::build_tun_config_json(&plan, &bypass, ads, "DemarVPN", 1492, "warning");
+
+    if Instant::now() > deadline || ctrl().cancel.load(Ordering::SeqCst) {
+        return Err("cancel".into());
+    }
+
+    supervisor::ensure_connected(Duration::from_secs(20))?;
+    if !supervisor::elevated() {
+        return Err(i18n::t(
+            "No permission for TUN. Confirm the UAC prompt when connecting.",
+        ));
+    }
+
+    let rsp = supervisor::start_config(&config)?;
+    if !rsp.ok {
+        return Err(if rsp.detail.is_empty() {
+            i18n::t("Could not connect")
+        } else {
+            rsp.detail
+        });
+    }
+
+    let probe = uplink::tcp443_via_diag("1.1.1.1");
+    if !probe.ok {
+        let _ = supervisor::stop_core();
+        return Err(format!("{}: {}", i18n::t("Could not connect"), probe.detail));
+    }
+    Ok(())
+}
+
+fn ensure_prereqs() {
+    if crate::auth_session::current().is_some() && crate::vpn_account::account().is_none() {
+        let _ = crate::vpn_account::refresh();
+    }
+    let cat = tun_settings::catalog();
+    if cat.app_groups.is_empty() && cat.site_groups.is_empty() {
+        let _ = tun_settings::refresh_groups();
+    }
+}
+
+fn disconnect_blocking() -> Result<(), String> {
+    let st = state();
+    if matches!(
+        st.kind,
+        VpnStateKind::Disconnected | VpnStateKind::Disconnecting
+    ) {
+        return Ok(());
+    }
+    ctrl().switch_pending.store(0, Ordering::SeqCst);
+    stop_to_disconnected()
+}
+
+fn stop_to_disconnected() -> Result<(), String> {
+    let _gate = ops();
+    stop_to_disconnected_unlocked()
+}
+
+fn stop_to_disconnected_unlocked() -> Result<(), String> {
+    ctrl().cancel.store(true, Ordering::SeqCst);
+    set_state(VpnState::disconnecting());
+    let _ = supervisor::stop_core();
+    set_state(VpnState::disconnected());
+    Ok(())
+}
+
+fn spawn_health() {
+    thread::spawn(|| {
+        let mut fails = 0u32;
+        loop {
+            thread::sleep(Duration::from_millis(
+                ConnectTimeouts::HEALTH_INTERVAL_MS as u64,
+            ));
+            if state().kind != VpnStateKind::Connected {
+                return;
+            }
+            if servers::loading() {
+                fails = 0;
+                continue;
+            }
+            if uplink::diag_port_open(Duration::from_millis(500)) {
+                fails = 0;
+            } else {
+                fails += 1;
+                if fails >= ConnectTimeouts::HEALTH_FAIL_LIMIT {
+                    let _ = supervisor::stop_core();
+                    set_state(VpnState::error(i18n::t("Connection lost")));
+                    return;
+                }
+            }
+        }
+    });
+}
+
+fn spawn_traffic() {
+    thread::spawn(|| {
+        while state().kind == VpnStateKind::Connected {
+            if let Ok(s) = supervisor::query_stats() {
+                ctrl().throughput = (s.down, s.up);
+                UI_DIRTY.store(true, Ordering::SeqCst);
+            }
+            thread::sleep(Duration::from_millis(1000));
+        }
+    });
+}

@@ -8,16 +8,28 @@ description = "Demar VPN Windows core (sing-box pipeline)"
 
 [dependencies]
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+interprocess = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
 ureq = { version = "3", default-features = true, features = ["json"] }
+uuid = { version = "1", features = ["v4"] }
 windows = { version = "0.61", features = [
+    "Win32_Foundation",
     "Win32_Globalization",
     "Win32_NetworkManagement_IpHelper",
     "Win32_NetworkManagement_Ndis",
     "Win32_Networking_WinSock",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_System_Com",
+    "Win32_System_JobObjects",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
     "Win32_System_SystemInformation",
+    "Win32_System_Threading",
     "Win32_System_Time",
+    "Win32_System_Variant",
+    "Win32_UI_Shell",
 ] }
 windows-registry = "0.5"

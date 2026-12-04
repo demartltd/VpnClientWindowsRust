@@ -210,10 +210,48 @@ fn refresh_details_if_open(ui: &AppWindow) {
 }
 
 pub fn on_signed_out(ui: &AppWindow) {
+    demar_vpn_core::vpn::ensure_stopped();
     controller::on_signed_out();
     ui.set_details_open(false);
     ui.set_filters_open(false);
+    apply_vpn_ui(ui);
     apply_ui(ui);
+}
+
+fn format_rate(bps: i64) -> String {
+    let n = if bps < 0 { 0.0 } else { bps as f64 };
+    if n < 1024.0 {
+        format!("{n:.0} B/s")
+    } else if n < 1024.0 * 1024.0 {
+        format!("{:.1} KB/s", n / 1024.0)
+    } else {
+        format!("{:.1} MB/s", n / (1024.0 * 1024.0))
+    }
+}
+
+pub fn apply_vpn_ui(ui: &AppWindow) {
+    use demar_vpn_core::vpn::{self as vpn, VpnStateKind};
+    let st = vpn::state();
+    let busy = st.is_busy();
+    let connected = st.kind == VpnStateKind::Connected;
+    ui.set_vpn_busy(busy);
+    ui.set_vpn_connected(connected);
+    let status = match st.kind {
+        VpnStateKind::Disconnected => i18n::t("Disconnected"),
+        VpnStateKind::Connecting => i18n::t("Connecting…"),
+        VpnStateKind::Connected => i18n::t("Connected"),
+        VpnStateKind::Disconnecting => i18n::t("Disconnecting…"),
+        VpnStateKind::Error => {
+            if st.message.is_empty() {
+                i18n::t("Could not connect")
+            } else {
+                st.message.clone()
+            }
+        }
+    };
+    ui.set_vpn_status(status.into());
+    let (down, up) = vpn::throughput();
+    ui.set_throughput_text(format!("↓ {}   ↑ {}", format_rate(down), format_rate(up)).into());
 }
 
 pub fn refresh_async(ui_weak: Weak<AppWindow>, probe: bool) {
@@ -291,6 +329,8 @@ pub fn wire(ui: &AppWindow, _snacks: Rc<RefCell<Snackbar>>) {
                 return;
             }
             controller::select(&p);
+            demar_vpn_core::vpn::select_triggers_switch();
+            demar_vpn_core::network::uplink::warmup(p.profile.server());
             apply_ui(&ui);
             snackbar::show(
                 SnackKind::Success,
@@ -402,33 +442,54 @@ pub fn wire(ui: &AppWindow, _snacks: Rc<RefCell<Snackbar>>) {
             if ui.get_vpn_busy() {
                 return;
             }
-            if ui.get_vpn_connected() {
-                ui.set_vpn_connected(false);
-                ui.set_vpn_status(i18n::t("Disconnected").into());
+            use demar_vpn_core::vpn::{self as vpn, VpnStateKind};
+            let st = vpn::state();
+            if matches!(st.kind, VpnStateKind::Connected) {
+                vpn::disconnect();
+                apply_vpn_ui(&ui);
                 return;
             }
             if auth_session::current().is_none() {
                 auth_bridge::open_login(&ui);
                 return;
             }
+            if controller::traffic_exceeded() {
+                crate::traffic_bridge::open_traffic_sheet(&ui);
+                return;
+            }
             if controller::selected().is_none_or(|s| s.is_locked()) {
                 ui.set_tab(1);
                 return;
             }
-            snackbar::show(SnackKind::Info, i18n::t("VPN core not wired"));
+            vpn::connect();
+            apply_vpn_ui(&ui);
         });
     }
 
-    // Poll reachability / loading dirty flag into UI.
+    // Poll reachability / loading / VPN dirty flag into UI.
     let ui_weak = ui.as_weak();
     let timer = Timer::default();
     let tick = Cell::new(0u32);
+    let last_vpn_msg = Rc::new(RefCell::new(String::new()));
     timer.start(TimerMode::Repeated, Duration::from_millis(400), move || {
         let Some(ui) = ui_weak.upgrade() else { return };
         tick.set(tick.get().wrapping_add(1));
         let dirty = UI_DIRTY.swap(false, Ordering::SeqCst);
-        if dirty || controller::loading() != ui.get_servers_loading() || tick.get() % 5 == 0 {
+        let vpn_dirty = demar_vpn_core::vpn::take_ui_dirty();
+        if vpn_dirty {
+            apply_vpn_ui(&ui);
+            let st = demar_vpn_core::vpn::state();
+            if st.kind == demar_vpn_core::vpn::VpnStateKind::Error && !st.message.is_empty() {
+                let mut prev = last_vpn_msg.borrow_mut();
+                if *prev != st.message {
+                    *prev = st.message.clone();
+                    snackbar::show(SnackKind::Error, st.message.clone());
+                }
+            }
+        }
+        if dirty || vpn_dirty || controller::loading() != ui.get_servers_loading() || tick.get() % 5 == 0 {
             apply_ui(&ui);
+            apply_vpn_ui(&ui);
         }
     });
     std::mem::forget(timer);
