@@ -23,6 +23,7 @@ pub mod tun_settings;
 pub mod version;
 pub mod vpn;
 pub mod vpn_account;
+pub mod win_cmd;
 pub mod windows_release;
 
 pub use auth::api as auth_api;

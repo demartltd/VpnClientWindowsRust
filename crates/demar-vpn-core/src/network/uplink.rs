@@ -193,13 +193,8 @@ fn connect_attempt(target_host: &str, timeout: Duration) -> Result<(), String> {
 }
 
 pub fn flush_dns_cache() {
-    use std::os::windows::process::CommandExt;
-    use std::process::{Command, Stdio};
-    let _ = Command::new("ipconfig")
-        .args(["/flushdns"])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .creation_flags(0x0800_0000)
-        .status();
+    use std::process::Command;
+    let mut cmd = Command::new("ipconfig");
+    cmd.args(["/flushdns"]);
+    let _ = crate::win_cmd::null_stdio(&mut cmd).status();
 }

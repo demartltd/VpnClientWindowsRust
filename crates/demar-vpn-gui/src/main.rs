@@ -122,6 +122,7 @@ fn main() -> Result<(), slint::PlatformError> {
     });
 
     ui.show()?;
+    std::thread::spawn(|| demar_vpn_core::vpn::warm_daemon());
     win32::clear_maximize_box(ui.window());
     win32::apply_saved_size_and_center(ui.window());
     win32::apply_dwm_shadow(ui.window());

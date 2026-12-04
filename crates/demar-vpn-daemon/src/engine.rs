@@ -1,9 +1,8 @@
 //! sing-box subprocess + JobObject.
 
 use std::fs;
-use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Command};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -12,6 +11,7 @@ use demar_vpn_core::domain::vpn::{ConnectTimeouts, SingBoxDiag};
 use demar_vpn_core::network::uplink;
 use demar_vpn_core::paths;
 use demar_vpn_core::vpn::inject_runtime_paths;
+use demar_vpn_core::win_cmd;
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
 use windows::Win32::System::JobObjects::{
     AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
@@ -20,8 +20,6 @@ use windows::Win32::System::JobObjects::{
 use windows::Win32::System::Threading::GetCurrentProcess;
 
 use crate::wintun;
-
-const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 struct JobHandle(HANDLE);
 // HANDLE is a raw pointer; we only move it under Mutex and never share across threads unsafely.
@@ -71,11 +69,8 @@ pub fn start(config_json: &str) -> Result<(), String> {
     let mut cmd = Command::new(&exe);
     cmd.args(["run", "-c"])
         .arg(&config_path)
-        .current_dir(exe.parent().unwrap_or(work.as_path()))
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .creation_flags(CREATE_NO_WINDOW);
+        .current_dir(exe.parent().unwrap_or(work.as_path()));
+    win_cmd::null_stdio(&mut cmd);
 
     // Prepend workdir to PATH for wintun.dll
     if let Some(dir) = exe.parent() {
@@ -239,10 +234,7 @@ fn scan_log_fatal(path: &PathBuf) -> Option<String> {
 }
 
 fn kill_singbox_by_name() {
-    let _ = Command::new("taskkill")
-        .args(["/IM", "sing-box.exe", "/F", "/T"])
-        .creation_flags(CREATE_NO_WINDOW)
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
+    let mut cmd = Command::new("taskkill");
+    cmd.args(["/IM", "sing-box.exe", "/F", "/T"]);
+    let _ = win_cmd::null_stdio(&mut cmd).status();
 }

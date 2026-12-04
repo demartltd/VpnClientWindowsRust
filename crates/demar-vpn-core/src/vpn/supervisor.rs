@@ -39,11 +39,24 @@ pub fn ensure_connected(timeout: Duration) -> Result<(), String> {
     if live().is_some() {
         return Ok(());
     }
-
     if elevation::evaluate() != GrantStatus::Granted {
         elevation::ensure_grant()?;
     }
+    connect_daemon(timeout)
+}
 
+/// Warm elevated daemon at GUI start when grant already exists (no UAC, no sing-box).
+pub fn warm_start(timeout: Duration) -> Result<(), String> {
+    if live().is_some() {
+        return Ok(());
+    }
+    if elevation::evaluate() != GrantStatus::Granted {
+        return Ok(());
+    }
+    connect_daemon(timeout)
+}
+
+fn connect_daemon(timeout: Duration) -> Result<(), String> {
     let pipe_name = proto::new_pipe_name();
     let path = proto::pipe_path(&pipe_name);
     let gui_pid = std::process::id();

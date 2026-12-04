@@ -11,5 +11,13 @@ pub use controller::{
     connect, disconnect, ensure_stopped, hard_restart, select_triggers_switch, state, take_ui_dirty,
     throughput, VpnBusy,
 };
+
+/// Background-friendly warm of elevated daemon (skip if no grant).
+pub fn warm_daemon() {
+    match supervisor::warm_start(std::time::Duration::from_secs(20)) {
+        Ok(()) => {}
+        Err(e) => crate::app_log::append(&format!("[vpn] warm daemon: {e}")),
+    }
+}
 pub use rule_sets::{path_for as rule_set_path, prepare as prepare_rule_sets, RuleSetsDir};
 pub use state::{VpnState, VpnStateKind};

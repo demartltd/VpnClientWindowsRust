@@ -9,6 +9,7 @@ use sha2::{Digest, Sha256};
 
 use crate::app_log;
 use crate::paths;
+use crate::win_cmd;
 
 pub const LAUNCH_FILE: &str = "core_launch.json";
 pub const TASK_PREFIX: &str = "Demar VPN Core ";
@@ -178,6 +179,7 @@ fn register_task(key: &str, daemon: &Path, sid: &str) -> Result<(), String> {
     <AllowHardTerminate>true</AllowHardTerminate>
     <StartWhenAvailable>true</StartWhenAvailable>
     <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <Hidden>true</Hidden>
   </Settings>
   <Actions Context="Author">
     <Exec>
@@ -194,18 +196,19 @@ fn register_task(key: &str, daemon: &Path, sid: &str) -> Result<(), String> {
     }
     fs::write(&xml_path, bytes).map_err(|e| e.to_string())?;
 
-    let _ = Command::new("schtasks")
-        .args(["/Delete", "/TN", &name, "/F"])
-        .output();
-    let out = Command::new("schtasks")
-        .args([
-            "/Create",
-            "/TN",
-            &name,
-            "/XML",
-            &xml_path.to_string_lossy(),
-            "/F",
-        ])
+    let mut del = Command::new("schtasks");
+    del.args(["/Delete", "/TN", &name, "/F"]);
+    let _ = win_cmd::no_window(&mut del).output();
+    let mut create = Command::new("schtasks");
+    create.args([
+        "/Create",
+        "/TN",
+        &name,
+        "/XML",
+        &xml_path.to_string_lossy(),
+        "/F",
+    ]);
+    let out = win_cmd::no_window(&mut create)
         .output()
         .map_err(|e| e.to_string())?;
     if !out.status.success() {
@@ -295,7 +298,9 @@ pub fn read_launch() -> Result<LaunchParams, String> {
 fn current_sid() -> Option<String> {
     // Lightweight: USERNAME + USERDOMAIN as grant identity proxy when SID API is heavy.
     // Prefer real SID via whoami /user when available.
-    if let Ok(out) = Command::new("whoami").args(["/user", "/fo", "csv", "/nh"]).output() {
+    let mut who = Command::new("whoami");
+    who.args(["/user", "/fo", "csv", "/nh"]);
+    if let Ok(out) = win_cmd::no_window(&mut who).output() {
         if out.status.success() {
             let s = String::from_utf8_lossy(&out.stdout);
             // "domain\user","S-1-5-..."
