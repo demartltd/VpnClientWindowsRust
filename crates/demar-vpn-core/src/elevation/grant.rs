@@ -3,9 +3,17 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use windows::core::PWSTR;
+use windows::Win32::Foundation::{CloseHandle, LocalFree, HANDLE, HLOCAL};
+use windows::Win32::Security::{
+    GetTokenInformation, TokenUser, TOKEN_QUERY, TOKEN_USER,
+};
+use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
+use windows::Win32::Security::Authorization::ConvertSidToStringSidW;
 
 use crate::app_log;
 use crate::paths;
@@ -296,25 +304,52 @@ pub fn read_launch() -> Result<LaunchParams, String> {
 }
 
 fn current_sid() -> Option<String> {
-    // Lightweight: USERNAME + USERDOMAIN as grant identity proxy when SID API is heavy.
-    // Prefer real SID via whoami /user when available.
-    let mut who = Command::new("whoami");
-    who.args(["/user", "/fo", "csv", "/nh"]);
-    if let Ok(out) = win_cmd::no_window(&mut who).output() {
-        if out.status.success() {
-            let s = String::from_utf8_lossy(&out.stdout);
-            // "domain\user","S-1-5-..."
-            if let Some(sid) = s.split(',').nth(1) {
-                let sid = sid.trim().trim_matches('"');
-                if sid.starts_with("S-") {
-                    return Some(sid.to_string());
-                }
-            }
+    static SID: OnceLock<String> = OnceLock::new();
+    Some(
+        SID.get_or_init(|| {
+            query_process_sid().unwrap_or_else(|| {
+                let user = std::env::var("USERNAME").unwrap_or_else(|_| "user".into());
+                let dom = std::env::var("USERDOMAIN").unwrap_or_default();
+                format!("{dom}\\{user}")
+            })
+        })
+        .clone(),
+    )
+}
+
+fn query_process_sid() -> Option<String> {
+    unsafe {
+        let mut token = HANDLE::default();
+        OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token).ok()?;
+        let mut needed = 0u32;
+        let _ = GetTokenInformation(token, TokenUser, None, 0, &mut needed);
+        if needed == 0 {
+            let _ = CloseHandle(token);
+            return None;
         }
+        let mut buf = vec![0u8; needed as usize];
+        if GetTokenInformation(
+            token,
+            TokenUser,
+            Some(buf.as_mut_ptr().cast()),
+            needed,
+            &mut needed,
+        )
+        .is_err()
+        {
+            let _ = CloseHandle(token);
+            return None;
+        }
+        let _ = CloseHandle(token);
+        let user = &*(buf.as_ptr() as *const TOKEN_USER);
+        let mut str_sid = PWSTR::null();
+        ConvertSidToStringSidW(user.User.Sid, &mut str_sid).ok()?;
+        let sid = str_sid.to_string().ok()?;
+        if !str_sid.is_null() {
+            let _ = LocalFree(Some(HLOCAL(str_sid.0 as _)));
+        }
+        Some(sid)
     }
-    let user = std::env::var("USERNAME").ok()?;
-    let dom = std::env::var("USERDOMAIN").unwrap_or_default();
-    Some(format!("{dom}\\{user}"))
 }
 
 fn hex_prefix(bytes: &[u8], n: usize) -> String {

@@ -3,6 +3,7 @@
 use std::fs;
 use std::path::PathBuf;
 use std::process::{Child, Command};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -13,11 +14,14 @@ use demar_vpn_core::paths;
 use demar_vpn_core::vpn::inject_runtime_paths;
 use demar_vpn_core::win_cmd;
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
+use windows::Win32::System::Diagnostics::ToolHelp::{
+    CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
+};
 use windows::Win32::System::JobObjects::{
     AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
     SetInformationJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
 };
-use windows::Win32::System::Threading::GetCurrentProcess;
+use windows::Win32::System::Threading::{OpenProcess, TerminateProcess, PROCESS_TERMINATE};
 
 use crate::wintun;
 
@@ -38,14 +42,14 @@ static ENG: Mutex<Eng> = Mutex::new(Eng {
     up: 0,
     down: 0,
 });
+static STOPPED: AtomicBool = AtomicBool::new(true);
 
 fn eng() -> std::sync::MutexGuard<'static, Eng> {
     ENG.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 pub fn start(config_json: &str) -> Result<(), String> {
-    stop();
-    wintun::remove_demar_adapter();
+    stop_local();
 
     let work = runtime_dir();
     let _ = fs::create_dir_all(&work);
@@ -83,6 +87,7 @@ pub fn start(config_json: &str) -> Result<(), String> {
 
     let mut child = cmd.spawn().map_err(|e| e.to_string())?;
     let job = create_kill_job(&mut child);
+    STOPPED.store(false, Ordering::SeqCst);
 
     wait_diag(&log_path)?;
 
@@ -95,7 +100,8 @@ pub fn start(config_json: &str) -> Result<(), String> {
     Ok(())
 }
 
-pub fn stop() {
+/// Kill owned child + orphans by name. No netsh / diag wait.
+pub fn stop_local() {
     let mut g = eng();
     if let Some(mut c) = g.child.take() {
         let _ = c.kill();
@@ -107,10 +113,26 @@ pub fn stop() {
         }
     }
     kill_singbox_by_name();
-    wintun::remove_demar_adapter();
-    uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
     g.up = 0;
     g.down = 0;
+    STOPPED.store(true, Ordering::SeqCst);
+}
+
+/// Full stop: local kill, then netsh only if process/port still live (parity C# StopElevatedIfNeeded).
+pub fn stop() {
+    if STOPPED.swap(true, Ordering::SeqCst) && !any_singbox() && !diag_up() {
+        return;
+    }
+    stop_local();
+    if !any_singbox() && !diag_up() {
+        return;
+    }
+    wintun::remove_demar_adapter();
+    uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
+}
+
+pub fn already_stopped() -> bool {
+    STOPPED.load(Ordering::SeqCst)
 }
 
 pub fn set_stats(up: i64, down: i64) {
@@ -130,6 +152,10 @@ pub fn is_running() -> bool {
         Some(c) => matches!(c.try_wait(), Ok(None)),
         None => false,
     }
+}
+
+fn diag_up() -> bool {
+    uplink::diag_port_open(Duration::from_millis(150))
 }
 
 fn runtime_dir() -> PathBuf {
@@ -175,7 +201,8 @@ fn create_kill_job(child: &mut Child) -> Option<JobHandle> {
         use std::os::windows::io::AsRawHandle;
         let h = HANDLE(child.as_raw_handle() as _);
         if AssignProcessToJobObject(job, h).is_err() {
-            let _ = GetCurrentProcess();
+            let _ = CloseHandle(job);
+            return None;
         }
         Some(JobHandle(job))
     }
@@ -233,8 +260,45 @@ fn scan_log_fatal(path: &PathBuf) -> Option<String> {
     None
 }
 
+fn any_singbox() -> bool {
+    singbox_pids().next().is_some()
+}
+
 fn kill_singbox_by_name() {
-    let mut cmd = Command::new("taskkill");
-    cmd.args(["/IM", "sing-box.exe", "/F", "/T"]);
-    let _ = win_cmd::null_stdio(&mut cmd).status();
+    for pid in singbox_pids() {
+        unsafe {
+            if let Ok(h) = OpenProcess(PROCESS_TERMINATE, false, pid) {
+                let _ = TerminateProcess(h, 1);
+                let _ = CloseHandle(h);
+            }
+        }
+    }
+}
+
+fn singbox_pids() -> impl Iterator<Item = u32> {
+    let mut pids = Vec::new();
+    unsafe {
+        let Ok(snap) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else {
+            return pids.into_iter();
+        };
+        let mut pe = PROCESSENTRY32W {
+            dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32,
+            ..Default::default()
+        };
+        if Process32FirstW(snap, &mut pe).is_ok() {
+            loop {
+                let name = String::from_utf16_lossy(
+                    &pe.szExeFile[..pe.szExeFile.iter().position(|&c| c == 0).unwrap_or(pe.szExeFile.len())],
+                );
+                if name.eq_ignore_ascii_case("sing-box.exe") {
+                    pids.push(pe.th32ProcessID);
+                }
+                if Process32NextW(snap, &mut pe).is_err() {
+                    break;
+                }
+            }
+        }
+        let _ = CloseHandle(snap);
+    }
+    pids.into_iter()
 }

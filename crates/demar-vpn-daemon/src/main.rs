@@ -39,8 +39,9 @@ fn main() {
     wintun::remove_demar_adapter();
     if let Err(e) = rpc::serve(&launch.pipe, launch.gui_pid) {
         app_log::append(&format!("[daemon] serve: {e}"));
-        engine::stop();
+        if !engine::already_stopped() {
+            engine::stop();
+        }
         std::process::exit(1);
     }
-    engine::stop();
 }

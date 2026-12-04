@@ -95,14 +95,14 @@ pub fn hard_restart() {
 
 pub fn ensure_stopped() {
     ctrl().cancel.store(true, Ordering::SeqCst);
-    if state().kind == VpnStateKind::Disconnected {
-        supervisor::shutdown_daemon();
-        return;
-    }
     let (tx, rx) = std::sync::mpsc::channel();
     thread::spawn(move || {
-        let _ = stop_to_disconnected();
+        // SHUTDOWN stops core — no separate STOP (parity C# single StopAsync).
+        if state().kind != VpnStateKind::Disconnected {
+            set_state(VpnState::disconnecting());
+        }
         supervisor::shutdown_daemon();
+        set_state(VpnState::disconnected());
         let _ = tx.send(());
     });
     let _ = rx.recv_timeout(Duration::from_secs(8));
@@ -190,7 +190,7 @@ fn connect_blocking() -> Result<(), String> {
     match result {
         Ok(()) => {
             set_state(VpnState::connected());
-            uplink::flush_dns_cache();
+            thread::spawn(uplink::flush_dns_cache);
             spawn_health();
             spawn_traffic();
             Ok(())

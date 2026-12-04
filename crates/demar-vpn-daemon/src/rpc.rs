@@ -19,7 +19,7 @@ pub fn serve(pipe_name: &str, gui_pid: u32) -> Result<(), String> {
     let path = proto::pipe_path(pipe_name);
     let mut last_err = None;
     let mut stream = None;
-    for _ in 0..20 {
+    for _ in 0..40 {
         match DuplexPipeStream::<pipe_mode::Bytes>::connect_by_path(std::ffi::OsStr::new(&path)) {
             Ok(s) => {
                 stream = Some(s);
@@ -27,7 +27,7 @@ pub fn serve(pipe_name: &str, gui_pid: u32) -> Result<(), String> {
             }
             Err(e) => {
                 last_err = Some(e.to_string());
-                thread::sleep(Duration::from_millis(500));
+                thread::sleep(Duration::from_millis(50));
             }
         }
     }
@@ -59,7 +59,10 @@ pub fn serve(pipe_name: &str, gui_pid: u32) -> Result<(), String> {
             break;
         }
     }
-    engine::stop();
+    // STOP/SHUTDOWN already ran engine::stop; parent_watch may race — idempotent.
+    if !engine::already_stopped() {
+        engine::stop();
+    }
     Ok(())
 }
 
@@ -126,9 +129,9 @@ fn spawn_parent_watch(gui_pid: u32) {
         }
         app_log::append("[daemon] gui exited — stopping");
         SHUTDOWN.store(true, Ordering::SeqCst);
-        engine::stop();
-        // Force process exit so pipe reader unblocks on next iteration via kill... 
-        // reader blocks on read — exit process.
+        if !engine::already_stopped() {
+            engine::stop();
+        }
         std::process::exit(0);
     });
 }

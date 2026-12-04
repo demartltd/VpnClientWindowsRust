@@ -20,7 +20,7 @@ pub struct ResolveResult {
     pub error: Option<String>,
 }
 
-/// Two attempts × 3s; returns cache on failure.
+/// Two attempts × 3s; cache-first (parity C# UplinkIpv4).
 pub fn resolve_detailed(host: &str) -> ResolveResult {
     let key = host.trim().to_ascii_lowercase();
     if key.is_empty() {
@@ -32,6 +32,17 @@ pub fn resolve_detailed(host: &str) -> ResolveResult {
     if is_literal_ipv4(&key) {
         return ResolveResult {
             ips: vec![key],
+            error: None,
+        };
+    }
+    if let Some(ips) = cache()
+        .get_or_insert_with(HashMap::new)
+        .get(&key)
+        .filter(|v| !v.is_empty())
+        .cloned()
+    {
+        return ResolveResult {
+            ips,
             error: None,
         };
     }
@@ -192,9 +203,13 @@ fn connect_attempt(target_host: &str, timeout: Duration) -> Result<(), String> {
     }
 }
 
+/// Flush Windows DNS resolver cache (parity C# DnsFlushResolverCache).
 pub fn flush_dns_cache() {
-    use std::process::Command;
-    let mut cmd = Command::new("ipconfig");
-    cmd.args(["/flushdns"]);
-    let _ = crate::win_cmd::null_stdio(&mut cmd).status();
+    #[link(name = "dnsapi")]
+    unsafe extern "system" {
+        fn DnsFlushResolverCache() -> u32;
+    }
+    unsafe {
+        let _ = DnsFlushResolverCache();
+    }
 }

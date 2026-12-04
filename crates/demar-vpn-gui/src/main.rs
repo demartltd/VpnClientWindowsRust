@@ -13,9 +13,19 @@ mod tun_bridge;
 mod ui_spawn;
 mod win32;
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use slint::{SharedString, Timer};
+
+static STOP_ONCE: AtomicBool = AtomicBool::new(false);
+
+fn stop_once() {
+    if STOP_ONCE.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    std::thread::spawn(|| demar_vpn_core::vpn::ensure_stopped());
+}
 
 slint::include_modules!();
 
@@ -108,8 +118,8 @@ fn main() -> Result<(), slint::PlatformError> {
     ui.on_close_clicked(move || {
         if let Some(ui) = ui_weak.upgrade() {
             win32::save_window_size(ui.window());
-            demar_vpn_core::vpn::ensure_stopped();
             let _ = ui.window().hide();
+            stop_once();
         }
     });
     let ui_weak = ui.as_weak();
@@ -117,7 +127,7 @@ fn main() -> Result<(), slint::PlatformError> {
         if let Some(ui) = ui_weak.upgrade() {
             win32::save_window_size(ui.window());
         }
-        demar_vpn_core::vpn::ensure_stopped();
+        stop_once();
         slint::CloseRequestResponse::HideWindow
     });
 
