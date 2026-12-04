@@ -219,14 +219,9 @@ pub fn on_signed_out(ui: &AppWindow) {
 }
 
 fn format_rate(bps: i64) -> String {
-    let n = if bps < 0 { 0.0 } else { bps as f64 };
-    if n < 1024.0 {
-        format!("{n:.0} B/s")
-    } else if n < 1024.0 * 1024.0 {
-        format!("{:.1} KB/s", n / 1024.0)
-    } else {
-        format!("{:.1} MB/s", n / (1024.0 * 1024.0))
-    }
+    // Parity C# HomePage: always KB/s, integer.
+    let kb = if bps < 0 { 0 } else { bps / 1024 };
+    format!("{kb} KB/s")
 }
 
 pub fn apply_vpn_ui(ui: &AppWindow) {
