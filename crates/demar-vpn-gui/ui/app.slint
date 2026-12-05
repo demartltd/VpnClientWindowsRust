@@ -148,14 +148,13 @@ export component AppWindow inherits Window {
     in-out property <string> login-otp: "";
     in-out property <string> login-totp: "";
     in-out property <string> login-error: "";
-    in-out property <string> login-register-body: "";
     in-out property <bool> login-busy: false;
     in-out property <bool> notify-open: false;
     in-out property <bool> notify-news: true;
     in-out property <bool> notify-important: true;
     in-out property <bool> notify-loading: false;
     in-out property <bool> notify-busy: false;
-    /// Unified DemarDialog — 0 closed, 1 sign-out, 2 beta-off, 3 promo input, 4 promo result
+    /// Unified DemarDialog — 0 closed, 1 sign-out, 2 beta-off, 3 promo input, 4 promo result, 5 register confirm
     in-out property <int> alert-kind: 0;
     in-out property <string> alert-title;
     in-out property <string> alert-body;
@@ -229,7 +228,6 @@ export component AppWindow inherits Window {
     callback sheet-dismissed;
     callback sheet-action;
 
-    callback account-sign-in;
     callback account-copy-id;
     callback account-purchase;
     callback account-traffic;
@@ -240,8 +238,7 @@ export component AppWindow inherits Window {
     callback account-sign-out;
     callback login-dismissed;
     callback login-email-continue;
-    callback login-register-confirm;
-    callback login-register-fix;
+    callback login-email-edited;
     callback login-otp-submit;
     callback login-totp-submit;
     callback login-resend;
@@ -337,7 +334,6 @@ export component AppWindow inherits Window {
                     if root.tab == 3: AccountPage {
                         width: 100%;
                         height: 100%;
-                        signed-in: root.signed-in;
                         account-busy: root.account-busy;
                         username: root.account-username;
                         user-id: root.account-user-id;
@@ -348,7 +344,6 @@ export component AppWindow inherits Window {
                         traffic-subtitle: root.account-traffic-sub;
                         traffic-progress: root.account-traffic-progress;
                         traffic-danger: root.account-traffic-danger;
-                        sign-in-clicked => { root.account-sign-in(); }
                         copy-id => { root.account-copy-id(); }
                         purchase-clicked => { root.account-purchase(); }
                         traffic-clicked => { root.account-traffic(); }
@@ -445,12 +440,9 @@ export component AppWindow inherits Window {
                         padding-bottom: DemarTheme.toolbar-chrome-margin;
 
                         FloatingToolbar {
-                            selected: root.tab;
+                            selected <=> root.tab;
                             wide: root.width >= DemarTheme.toolbar-wide-breakpoint;
-                            tab-changed(i) => {
-                                root.tab = i;
-                                root.tab-changed(i);
-                            }
+                            tab-changed(i) => { root.tab-changed(i); }
                         }
                     }
                 }
@@ -530,12 +522,10 @@ export component AppWindow inherits Window {
                 otp <=> root.login-otp;
                 totp <=> root.login-totp;
                 error <=> root.login-error;
-                register-body <=> root.login-register-body;
                 busy <=> root.login-busy;
                 dismissed => { root.login-dismissed(); }
                 email-continue => { root.login-email-continue(); }
-                register-confirm => { root.login-register-confirm(); }
-                register-fix => { root.login-register-fix(); }
+                email-edited => { root.login-email-edited(); }
                 otp-submit => { root.login-otp-submit(); }
                 totp-submit => { root.login-totp-submit(); }
                 resend => { root.login-resend(); }

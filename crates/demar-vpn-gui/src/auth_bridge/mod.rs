@@ -29,19 +29,11 @@ pub use handoff::{handle_handoff, poll_pending_handoff, start_handoff_poll};
 pub use login::{looks_like_email, open_login, reset_login, run_auth_bg, send_otp, AuthBg};
 
 use account::{notify_suppressed, set_notify, suppress_notify};
-use login::{looks_like_email as email_ok, CHALLENGE, REGISTERING};
+use login::{looks_like_email as email_ok, ALERT_REGISTER, CHALLENGE, REGISTERING};
 use promo::{clear_alert, submit_promo};
 
 pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
     snackbar::install(snacks.clone());
-    {
-        let ui_weak = ui.as_weak();
-        ui.on_account_sign_in(move || {
-            if let Some(ui) = ui_weak.upgrade() {
-                open_login(&ui);
-            }
-        });
-    }
     {
         let snacks = snacks.clone();
         ui.on_account_copy_id(move || {
@@ -94,6 +86,13 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
                 submit_promo(&ui, ui_weak.clone());
                 return;
             }
+            if kind == ALERT_REGISTER {
+                let email = ui.get_login_email().to_string();
+                clear_alert(&ui);
+                REGISTERING.store(true, Ordering::SeqCst);
+                send_otp(ui_weak.clone(), email, "register".into());
+                return;
+            }
             clear_alert(&ui);
             match kind {
                 1 => {
@@ -108,6 +107,7 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
                             apply_account_ui(&ui);
                             crate::servers_bridge::on_signed_out(&ui);
                             suppress_notify(false);
+                            ui.set_tab(0); // parity C# GoToTab(0) after sign-out
                             snackbar::show(SnackKind::Info, i18n::t("Signed out"));
                         });
                     });
@@ -153,6 +153,9 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         let ui_weak = ui.as_weak();
         ui.on_login_dismissed(move || {
             if let Some(ui) = ui_weak.upgrade() {
+                if ui.get_alert_kind() == ALERT_REGISTER {
+                    clear_alert(&ui);
+                }
                 ui.set_login_open(false);
                 reset_login(&ui);
             }
@@ -176,22 +179,8 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         });
     }
     {
-        let ui_weak = ui.as_weak();
-        ui.on_login_register_confirm(move || {
-            let Some(ui) = ui_weak.upgrade() else { return };
-            let email = ui.get_login_email().to_string();
-            REGISTERING.store(true, Ordering::SeqCst);
-            send_otp(ui_weak.clone(), email, "register".into());
-        });
-    }
-    {
-        let ui_weak = ui.as_weak();
-        ui.on_login_register_fix(move || {
-            if let Some(ui) = ui_weak.upgrade() {
-                REGISTERING.store(false, Ordering::SeqCst);
-                ui.set_login_step(0);
-                ui.set_login_error(SharedString::default());
-            }
+        ui.on_login_email_edited(move || {
+            REGISTERING.store(false, Ordering::SeqCst);
         });
     }
     {

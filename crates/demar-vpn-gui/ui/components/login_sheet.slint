@@ -4,20 +4,18 @@ import { DemarButton } from "./demar_button.slint";
 import { DemarField } from "./demar_field.slint";
 import { IconLinkChip } from "./icon_link_chip.slint";
 
-/// Email OTP + TOTP login/register — parity C# `LoginBottomSheet`.
-/// step: 0 email, 1 register confirm, 2 otp, 3 totp
+/// Email OTP + TOTP login — parity C# `LoginBottomSheet`.
+/// step: 0 email, 2 otp, 3 totp (register confirm = ConfirmAlert kind 5)
 export component LoginSheetHost inherits Rectangle {
     in-out property <int> step: 0;
     in-out property <string> email: "";
     in-out property <string> otp: "";
     in-out property <string> totp: "";
     in-out property <string> error: "";
-    in-out property <string> register-body: "";
     in-out property <bool> busy: false;
     callback dismissed;
     callback email-continue;
-    callback register-confirm;
-    callback register-fix;
+    callback email-edited;
     callback otp-submit;
     callback totp-submit;
     callback resend;
@@ -37,8 +35,7 @@ export component LoginSheetHost inherits Rectangle {
             spacing: 12px;
 
             Text {
-                text: root.step == 1 ? @tr("Account not found")
-                    : root.step == 2 ? @tr("Sent to")
+                text: root.step == 2 ? @tr("Sent to")
                     : root.step == 3 ? @tr("Authenticator code")
                     : @tr("Sign in / Register");
                 color: DemarTheme.text;
@@ -56,15 +53,6 @@ export component LoginSheetHost inherits Rectangle {
                 horizontal-alignment: center;
             }
 
-            if root.step == 1: Text {
-                text: root.register-body;
-                color: DemarTheme.text;
-                font-size: 14px;
-                opacity: 0.7;
-                horizontal-alignment: center;
-                wrap: word-wrap;
-            }
-
             if root.error != "": Text {
                 text: root.error;
                 color: DemarTheme.error;
@@ -75,8 +63,12 @@ export component LoginSheetHost inherits Rectangle {
 
             if root.step == 0: DemarField {
                 text <=> root.email;
+                placeholder: "Email";
                 enabled: !root.busy;
-                edited => { root.error = ""; }
+                edited => {
+                    root.error = "";
+                    root.email-edited();
+                }
                 accepted => { if !root.busy { root.email-continue(); } }
             }
 
@@ -118,22 +110,6 @@ export component LoginSheetHost inherits Rectangle {
                 stretch: true;
                 text: root.busy ? @tr("Loading…") : @tr("Continue");
                 clicked => { if !root.busy { root.email-continue(); } }
-            }
-
-            if root.step == 1: HorizontalLayout {
-                spacing: 10px;
-                DemarButton {
-                    stretch: true;
-                    text: @tr("Fix email");
-                    fill: DemarTheme.surface-high;
-                    label: DemarTheme.text;
-                    clicked => { if !root.busy { root.register-fix(); } }
-                }
-                DemarButton {
-                    stretch: true;
-                    text: @tr("Create account");
-                    clicked => { if !root.busy { root.register-confirm(); } }
-                }
             }
 
             if root.step == 2: DemarButton {

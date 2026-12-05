@@ -200,7 +200,7 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         ui.on_promo_clicked(move || {
             let Some(ui) = ui_weak.upgrade() else { return };
             if !ui.get_signed_in() {
-                auth_bridge::open_login(&ui);
+                auth_bridge::open_login(&ui, 2);
                 return;
             }
             open_promo_prompt(&ui);

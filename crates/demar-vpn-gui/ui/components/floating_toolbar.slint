@@ -16,9 +16,9 @@ export component FloatingToolbar inherits Rectangle {
         return min(2, max(0, floor((x / w) * 3)));
     }
 
+    // Parent owns selection (`selected <=> root.tab`); do not assign here — assignment severs the binding.
     public function select(index: int) {
         if index == root.selected { return; }
-        root.selected = index;
         root.tab-changed(index);
     }
 

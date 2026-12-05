@@ -25,7 +25,7 @@ pub(super) fn notify_suppressed() -> bool {
 /// Open subscription info sheet with real highlight — parity C# `OpenSubscriptionAlert`.
 pub fn open_subscription_alert(ui: &AppWindow, kind: i32) {
     if auth_session::current().is_none() {
-        open_login(ui);
+        open_login(ui, 3);
         return;
     }
     ui.set_traffic_open(false);

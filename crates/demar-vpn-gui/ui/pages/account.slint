@@ -3,9 +3,8 @@ import { DemarIcon } from "../components/demar_icon.slint";
 import { DemarButton } from "../components/demar_button.slint";
 import { ActionRow } from "../components/action_row.slint";
 
-/// Account tab — parity C# `AccountPage` (signed-out CTA / signed-in profile).
+/// Account tab — parity C# `AccountPage` (signed-in only; gate opens login sheet).
 export component AccountPage inherits Rectangle {
-    in property <bool> signed-in: false;
     in property <bool> account-busy: false;
     in property <string> username;
     in property <string> user-id;
@@ -17,7 +16,6 @@ export component AccountPage inherits Rectangle {
     /// < 0 hidden; 0..1 bar fill (parity C# TrafficRow.Progress)
     in property <float> traffic-progress: -1;
     in property <bool> traffic-danger: false;
-    callback sign-in-clicked;
     callback copy-id;
     callback purchase-clicked;
     callback traffic-clicked;
@@ -27,47 +25,7 @@ export component AccountPage inherits Rectangle {
 
     background: transparent;
 
-    if !root.signed-in: VerticalLayout {
-        padding-left: 16px;
-        padding-right: 16px;
-        padding-top: 56px;
-        spacing: 16px;
-        alignment: center;
-
-        HorizontalLayout {
-            alignment: center;
-            DemarIcon {
-                width: 64px;
-                height: 64px;
-                name: DemarTheme.icon-account-circle;
-                active: true;
-                size: 64px;
-                fill: DemarTheme.primary;
-            }
-        }
-        Text {
-            text: @tr("Account");
-            color: DemarTheme.text;
-            font-size: 24px;
-            font-weight: 600;
-            horizontal-alignment: center;
-        }
-        Text {
-            text: @tr("Sign in to manage subscription and profile");
-            color: DemarTheme.text;
-            font-size: 14px;
-            opacity: 0.7;
-            horizontal-alignment: center;
-            wrap: word-wrap;
-        }
-        DemarButton {
-            stretch: true;
-            text: @tr("Sign in");
-            clicked => { root.sign-in-clicked(); }
-        }
-    }
-
-    if root.signed-in: Flickable {
+    Flickable {
         width: 100%;
         height: 100%;
         mouse-drag-pan-enabled: false;

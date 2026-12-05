@@ -326,12 +326,14 @@ pub fn wire(ui: &AppWindow, _snacks: Rc<RefCell<Snackbar>>) {
     {
         let ui_weak = ui.as_weak();
         ui.on_tab_changed(move |tab| {
-            if tab != 1 {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            // Servers (1) / Account (3) require sign-in — open login, do not switch tab.
+            if (tab == 1 || tab == 3) && !ui.get_signed_in() {
+                auth_bridge::open_login(&ui, tab);
                 return;
             }
-            let Some(ui) = ui_weak.upgrade() else { return };
-            if !ui.get_signed_in() {
-                apply_ui(&ui);
+            ui.set_tab(tab);
+            if tab != 1 {
                 return;
             }
             if controller::servers().is_empty() && !controller::loading() {
@@ -495,7 +497,7 @@ pub fn wire(ui: &AppWindow, _snacks: Rc<RefCell<Snackbar>>) {
                 return;
             }
             if auth_session::current().is_none() {
-                auth_bridge::open_login(&ui);
+                auth_bridge::open_login(&ui, 0);
                 return;
             }
             if controller::traffic_exceeded() {

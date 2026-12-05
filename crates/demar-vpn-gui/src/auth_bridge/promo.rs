@@ -37,7 +37,7 @@ pub(super) fn submit_promo(ui: &AppWindow, ui_weak: Weak<AppWindow>) {
     }
     let Some(session) = auth_session::current() else {
         clear_alert(ui);
-        open_login(ui);
+        open_login(ui, 2);
         return;
     };
     clear_alert(ui);

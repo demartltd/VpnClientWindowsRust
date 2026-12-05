@@ -1,6 +1,6 @@
 //! Email OTP / TOTP / register login flow.
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::sync::Mutex;
 use std::thread;
 
@@ -12,9 +12,14 @@ use crate::snackbar::{self, Kind as SnackKind};
 use crate::AppWindow;
 
 use super::account::{apply_account_ui, refresh_account_async, suppress_notify};
+use super::promo::clear_alert;
 
 pub(super) static REGISTERING: AtomicBool = AtomicBool::new(false);
 pub(super) static CHALLENGE: Mutex<Option<String>> = Mutex::new(None);
+static LOGIN_RETURN: AtomicI32 = AtomicI32::new(3);
+
+/// ConfirmAlert kind — account-not-found / create register.
+pub const ALERT_REGISTER: i32 = 5;
 
 pub fn looks_like_email(email: &str) -> bool {
     email.contains('@') && email.contains('.') && email.len() >= 5
@@ -28,18 +33,41 @@ pub fn reset_login(ui: &AppWindow) {
     ui.set_login_otp(SharedString::default());
     ui.set_login_totp(SharedString::default());
     ui.set_login_error(SharedString::default());
-    ui.set_login_register_body(SharedString::default());
     ui.set_login_busy(false);
 }
 
-pub fn open_login(ui: &AppWindow) {
+pub fn open_login(ui: &AppWindow, return_tab: i32) {
+    LOGIN_RETURN.store(return_tab, Ordering::SeqCst);
     reset_login(ui);
     ui.set_login_open(true);
+}
+
+fn post_login_tab() -> i32 {
+    let r = LOGIN_RETURN.load(Ordering::SeqCst);
+    if r == 1 || r == 3 {
+        r
+    } else {
+        3
+    }
+}
+
+pub(super) fn show_register_alert(ui: &AppWindow, email: &str) {
+    let body = i18n::t("Create a new account for {0}?").replace("{0}", email);
+    ui.set_alert_with_input(false);
+    ui.set_alert_input_text(SharedString::default());
+    ui.set_alert_kind(ALERT_REGISTER);
+    ui.set_alert_title(i18n::t("Account not found").into());
+    ui.set_alert_body(body.into());
+    ui.set_alert_primary(i18n::t("Create account").into());
+    ui.set_alert_secondary(i18n::t("Fix email").into());
+    ui.set_alert_confirm(true);
 }
 
 pub(super) fn finish_signed_in(ui: &AppWindow) {
     ui.set_login_open(false);
     reset_login(ui);
+    clear_alert(ui);
+    ui.set_tab(post_login_tab());
     suppress_notify(true);
     apply_account_ui(ui);
     crate::servers_bridge::apply_ui(ui);
@@ -81,10 +109,9 @@ pub fn run_auth_bg(
                     ui.set_login_otp(SharedString::default());
                 }
                 Ok(AuthBg::NeedsRegister { email }) => {
-                    let body = i18n::t("Create a new account for {0}?").replace("{0}", &email);
-                    ui.set_login_email(email.into());
-                    ui.set_login_register_body(body.into());
-                    ui.set_login_step(1);
+                    ui.set_login_email(email.clone().into());
+                    ui.set_login_step(0);
+                    show_register_alert(&ui, &email);
                 }
                 Ok(AuthBg::NeedsTotp { token }) => {
                     *CHALLENGE.lock().unwrap_or_else(|e| e.into_inner()) = Some(token);
