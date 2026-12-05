@@ -126,6 +126,13 @@ fn make_route(
     ads: bool,
 ) -> Value {
     let mut rules = Vec::new();
+    // Diag before process bypass: GUI CONNECT to :10808 must use PROXY (exit IP),
+    // not Direct — otherwise Service Menu geo shows the physical ISP country.
+    rules.push(out_route(
+        "inbound",
+        &[SingBoxTags::DIAG_INBOUND.into()],
+        SingBoxTags::PROXY,
+    ));
     if !bypass_exes.is_empty() {
         rules.push(out_route("process_name", bypass_exes, SingBoxTags::DIRECT));
     }
@@ -153,7 +160,6 @@ fn make_route(
         rules.push(out_route("domain", bootstrap, SingBoxTags::DIRECT));
     }
     rules.push(json!({"ip_version": 6, "action": "reject", "method": "default"}));
-    rules.push(out_route("inbound", &[SingBoxTags::DIAG_INBOUND.into()], SingBoxTags::PROXY));
     rules.push(out_route("inbound", &[SingBoxTags::TUN_INBOUND.into()], SingBoxTags::PROXY));
 
     let mut route = Map::new();
@@ -226,12 +232,15 @@ fn self_bypass_exes(user: &[String]) -> Vec<String> {
         .filter(|s| !s.is_empty())
         .collect();
     out.push(exe::SING_BOX.into());
-    let self_name = std::env::current_exe()
+    out.push("demar-vpn-gui.exe".into());
+    out.push("demar vpn.exe".into());
+    if let Some(self_name) = std::env::current_exe()
         .ok()
         .and_then(|p| p.file_name().map(|s| s.to_string_lossy().to_lowercase()))
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| "demar-vpn-gui.exe".into());
-    out.push(self_name);
+    {
+        out.push(self_name);
+    }
     let mut seen = std::collections::HashSet::new();
     out.retain(|x| seen.insert(x.to_ascii_lowercase()));
     out
@@ -282,6 +291,8 @@ mod tests {
         assert!(j.contains("\"listen_port\": 10808"));
         assert!(j.contains("\"stack\": \"system\""));
         assert!(j.contains("sing-box.exe"));
+        assert!(j.contains("demar-vpn-gui.exe"));
+        assert!(j.contains("demar vpn.exe"));
         assert!(j.contains("\"type\": \"hysteria2\""));
         assert!(j.contains("salamander"));
         assert!(j.contains("hijack-dns"));
@@ -295,6 +306,27 @@ mod tests {
         let p = j.find("process_name").unwrap();
         let s = j.find("\"action\": \"sniff\"").unwrap();
         assert!(p < s);
+    }
+
+    #[test]
+    fn diag_inbound_before_process_bypass() {
+        let j: Value = serde_json::from_str(&build_tun_config_json(
+            &hy2_plan(),
+            &TunBypassOptions::default(),
+            false,
+            "DemarVPN",
+            1492,
+            "warning",
+        ))
+        .unwrap();
+        let rules = j["route"]["rules"].as_array().expect("route.rules");
+        let first = rules[0].as_object().unwrap();
+        assert_eq!(
+            first.get("inbound").and_then(|v| v[0].as_str()),
+            Some(SingBoxTags::DIAG_INBOUND),
+            "first route rule must be diag-in → proxy"
+        );
+        assert_eq!(first.get("outbound").and_then(|v| v.as_str()), Some(SingBoxTags::PROXY));
     }
 
     #[test]

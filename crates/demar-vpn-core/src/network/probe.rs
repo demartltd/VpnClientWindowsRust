@@ -1,16 +1,14 @@
 //! TCP / TLS / HTTPS latency probes — parity C# `InternetProbe` (Service Menu hosts).
 
 use std::sync::OnceLock;
+use std::thread;
 use std::time::{Duration, Instant};
 
-use ureq::Agent;
-
-use crate::app_log;
+use ureq::{config::IpFamily, Agent};
 
 use super::tcp_tls;
 
 pub const TIMEOUT_MS: u64 = tcp_tls::TIMEOUT_MS;
-pub const ATTEMPTS: u32 = 3;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct EgressHostProbe {
@@ -27,37 +25,31 @@ fn https_agent() -> &'static Agent {
         Agent::config_builder()
             .timeout_global(Some(TIMEOUT))
             .http_status_as_error(false)
+            .proxy(None)
+            .ip_family(IpFamily::Ipv4Only)
             .build()
             .new_agent()
     })
 }
 
-/// TCP + TLS + HTTPS in parallel-ish (three sequential metrics with retries); fail → 0.
+/// TCP + TLS + HTTPS **in parallel** (parity C# `ProbeHostAsync`); fail → 0.
 pub fn probe_host(host: &str) -> EgressHostProbe {
-    let tcp = first_ok("tcp", host, || tcp_tls::tcp_ms(host, 443, true, true));
-    let tls = first_ok("tls", host, || tcp_tls::tls_ms(host, 443, true));
-    let https = first_ok("https", host, || https_once(host));
+    let host = host.to_string();
+    let h1 = host.clone();
+    let h2 = host.clone();
+    let h3 = host.clone();
+    let tcp_t = thread::spawn(move || {
+        tcp_tls::first_ok("tcp", &h1, || tcp_tls::tcp_ms(&h1, 443, true, true))
+    });
+    let tls_t = thread::spawn(move || {
+        tcp_tls::first_ok("tls", &h2, || tcp_tls::tls_ms(&h2, 443, true))
+    });
+    let https_t = thread::spawn(move || tcp_tls::first_ok("https", &h3, || https_once(&h3)));
     EgressHostProbe {
-        tcp_ms: tcp.max(0) as u32,
-        tls_ms: tls.max(0) as u32,
-        https_ms: https.max(0) as u32,
+        tcp_ms: tcp_t.join().unwrap_or(-1).max(0) as u32,
+        tls_ms: tls_t.join().unwrap_or(-1).max(0) as u32,
+        https_ms: https_t.join().unwrap_or(-1).max(0) as u32,
     }
-}
-
-fn first_ok(kind: &str, host: &str, attempt: impl Fn() -> i32) -> i32 {
-    for i in 1..=ATTEMPTS {
-        let ms = attempt();
-        if ms >= 0 {
-            app_log::append(&format!(
-                "InternetProbe {kind} {host}={ms}ms (attempt {i}/{ATTEMPTS})"
-            ));
-            return ms;
-        }
-    }
-    app_log::append(&format!(
-        "InternetProbe {kind} {host}=fail (attempts {ATTEMPTS})"
-    ));
-    -1
 }
 
 fn https_once(host: &str) -> i32 {

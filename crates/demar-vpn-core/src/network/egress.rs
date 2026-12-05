@@ -5,7 +5,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
-use ureq::Agent;
+use ureq::{config::IpFamily, Agent};
 
 use crate::country;
 use super::probe::{self, probe_host, EgressHostProbe};
@@ -135,6 +135,10 @@ pub fn fetch_geo(use_tunnel: bool) -> PublicEgressInfo {
             info.asn = asn;
         }
     }
+    crate::app_log::append(&format!(
+        "egress: geo tunnel={use_tunnel} ip={} country={}",
+        info.ip, info.country
+    ));
     info
 }
 
@@ -182,6 +186,8 @@ fn direct_agent() -> &'static Agent {
         Agent::config_builder()
             .timeout_global(Some(Duration::from_millis(probe::TIMEOUT_MS)))
             .http_status_as_error(false)
+            .proxy(None)
+            .ip_family(IpFamily::Ipv4Only)
             .user_agent("DemarVpn/1.0")
             .build()
             .new_agent()
@@ -198,7 +204,9 @@ fn http_get(url: &str) -> Option<String> {
 
 fn fetch_cloudflare_trace(use_tunnel: bool) -> Option<PublicEgressInfo> {
     let body = if use_tunnel {
-        tunnel_diag::diag_http_get(TRACE_IP_URL)?
+        // Host URL first — native-tls SNI to hostname is more reliable than IP.
+        tunnel_diag::diag_http_get(tunnel_diag::TRACE_HOST_URL)
+            .or_else(|| tunnel_diag::diag_http_get(TRACE_IP_URL))?
     } else {
         http_get("https://www.cloudflare.com/cdn-cgi/trace")?
     };

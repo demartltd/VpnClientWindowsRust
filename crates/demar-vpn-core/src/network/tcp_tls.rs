@@ -1,10 +1,11 @@
-//! Shared TCP / TLS RTT primitives (Service Menu + server reach).
+//! Shared TCP / TLS RTT primitives (Service Menu + server reach). IPv4-only — parity C#.
 
 use std::io::{Read, Write};
-use std::net::{TcpStream, ToSocketAddrs};
+use std::net::{Ipv4Addr, SocketAddr, TcpStream, ToSocketAddrs};
 use std::time::{Duration, Instant};
 
 pub const TIMEOUT_MS: u64 = 2_000;
+pub const ATTEMPTS: u32 = 3;
 const TIMEOUT: Duration = Duration::from_millis(TIMEOUT_MS);
 
 fn elapsed(start: Instant, floor_one: bool) -> i32 {
@@ -16,20 +17,30 @@ fn elapsed(start: Instant, floor_one: bool) -> i32 {
     }
 }
 
-/// TCP connect RTT. `count_refused`: ConnectionRefused counts as success (Service Menu parity).
+/// First IPv4 for `host:port` (parity C# `AddressFamily.InterNetwork`).
+pub fn resolve_v4(host: &str, port: u16) -> Option<SocketAddr> {
+    let host = host.trim();
+    if host.is_empty() {
+        return None;
+    }
+    if let Ok(ip) = host.parse::<Ipv4Addr>() {
+        return Some(SocketAddr::from((ip, port)));
+    }
+    (host, port)
+        .to_socket_addrs()
+        .ok()?
+        .find(|a| a.is_ipv4())
+}
+
+/// TCP connect RTT. `count_refused`: ConnectionRefused counts as success (Service Menu / salamander).
 pub fn tcp_ms(host: &str, port: u16, count_refused: bool, floor_one_ms: bool) -> i32 {
-    let Ok(mut addrs) = (host, port).to_socket_addrs() else {
-        return -1;
-    };
-    let Some(addr) = addrs.next() else {
+    let Some(addr) = resolve_v4(host, port) else {
         return -1;
     };
     let start = Instant::now();
     match TcpStream::connect_timeout(&addr, TIMEOUT) {
         Ok(_) => elapsed(start, floor_one_ms),
-        Err(e)
-            if count_refused && matches!(e.kind(), std::io::ErrorKind::ConnectionRefused) =>
-        {
+        Err(e) if count_refused && matches!(e.kind(), std::io::ErrorKind::ConnectionRefused) => {
             elapsed(start, floor_one_ms)
         }
         Err(_) => -1,
@@ -38,10 +49,7 @@ pub fn tcp_ms(host: &str, port: u16, count_refused: bool, floor_one_ms: bool) ->
 
 /// Minimal TLS ClientHello RTT (handshake/alert record proves reachability).
 pub fn tls_ms(host: &str, port: u16, floor_one_ms: bool) -> i32 {
-    let Ok(mut addrs) = (host, port).to_socket_addrs() else {
-        return -1;
-    };
-    let Some(addr) = addrs.next() else {
+    let Some(addr) = resolve_v4(host, port) else {
         return -1;
     };
     let start = Instant::now();
@@ -62,6 +70,31 @@ pub fn tls_ms(host: &str, port: u16, floor_one_ms: bool) -> i32 {
         return -1;
     }
     elapsed(start, floor_one_ms)
+}
+
+/// First success across up to [`ATTEMPTS`] tries; logs like C# `FirstSuccessAsync`.
+pub fn first_ok(kind: &str, host: &str, mut attempt: impl FnMut() -> i32) -> i32 {
+    for i in 1..=ATTEMPTS {
+        let ms = attempt();
+        if ms >= 0 {
+            probe_log(&format!(
+                "InternetProbe {kind} {host}={ms}ms (attempt {i}/{ATTEMPTS})"
+            ));
+            return ms;
+        }
+    }
+    probe_log(&format!(
+        "InternetProbe {kind} {host}=fail (attempts {ATTEMPTS})"
+    ));
+    -1
+}
+
+/// Skip journal in unit tests — shared `app_log` ring races with trim tests.
+fn probe_log(msg: &str) {
+    #[cfg(not(test))]
+    crate::app_log::append(msg);
+    #[cfg(test)]
+    let _ = msg;
 }
 
 fn tls_client_hello(sni: &str) -> Vec<u8> {
@@ -103,4 +136,22 @@ fn tls_client_hello(sni: &str) -> Vec<u8> {
     rec.extend_from_slice(&(hs.len() as u16).to_be_bytes());
     rec.extend_from_slice(&hs);
     rec
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolve_v4_literal() {
+        let a = resolve_v4("127.0.0.1", 443).unwrap();
+        assert!(a.is_ipv4());
+        assert_eq!(a.port(), 443);
+    }
+
+    #[test]
+    fn resolve_v4_rejects_empty() {
+        assert!(resolve_v4("", 443).is_none());
+        assert!(resolve_v4("   ", 80).is_none());
+    }
 }

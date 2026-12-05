@@ -94,7 +94,7 @@ fn load_device_async(ui_weak: slint::Weak<AppWindow>) {
     );
 }
 
-fn load_egress_async(ui_weak: slint::Weak<AppWindow>, demar_connected: bool) {
+fn load_egress_async(ui_weak: slint::Weak<AppWindow>) {
     let gen = EGRESS_GEN.fetch_add(1, Ordering::SeqCst) + 1;
     if let Some(ui) = ui_weak.upgrade() {
         ui.set_egress_busy(true);
@@ -110,12 +110,20 @@ fn load_egress_async(ui_weak: slint::Weak<AppWindow>, demar_connected: bool) {
             censor_public_ipv4, fetch_geo, probe_all_hosts, probe_label, resolve_route, route_label,
             should_use_tunnel, PROBE_HOSTS,
         };
+        use demar_vpn_core::vpn::{self as vpn, VpnStateKind};
 
+        // Core state — not Slint prop (can lag behind Connected).
+        let demar_connected = vpn::state().kind == VpnStateKind::Connected;
         let route = resolve_route(demar_connected);
         if EGRESS_GEN.load(Ordering::SeqCst) != gen {
             return;
         }
         let use_tunnel = should_use_tunnel(route);
+        demar_vpn_core::app_log::append(&format!(
+            "egress: route={} tunnel={}",
+            route_label(route),
+            use_tunnel
+        ));
         let geo = fetch_geo(use_tunnel);
         if EGRESS_GEN.load(Ordering::SeqCst) != gen {
             return;
@@ -281,9 +289,8 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
                     ui.set_app_settings_open(false);
                     ui.set_service_menu_open(true);
                     demar_vpn_core::app_log::append("[ui] service menu open");
-                    let demar = ui.get_vpn_connected();
                     load_device_async(ui.as_weak());
-                    load_egress_async(ui.as_weak(), demar);
+                    load_egress_async(ui.as_weak());
                     auth_bridge::check_version_async(ui.as_weak());
                 }
             }
@@ -305,8 +312,7 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         let ui_weak = ui.as_weak();
         ui.on_service_refresh_egress(move || {
             if let Some(ui) = ui_weak.upgrade() {
-                let demar = ui.get_vpn_connected();
-                load_egress_async(ui.as_weak(), demar);
+                load_egress_async(ui.as_weak());
             }
         });
     }
