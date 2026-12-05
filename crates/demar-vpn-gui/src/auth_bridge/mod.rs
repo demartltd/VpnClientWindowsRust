@@ -131,14 +131,6 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
     }
     {
         let ui_weak = ui.as_weak();
-        ui.on_alert_dismissed(move || {
-            if let Some(ui) = ui_weak.upgrade() {
-                clear_alert(&ui);
-            }
-        });
-    }
-    {
-        let ui_weak = ui.as_weak();
         ui.on_alert_input_edited(move || {
             let Some(ui) = ui_weak.upgrade() else { return };
             let filtered = vpn_account::normalize_promo_code(ui.get_alert_input_text().as_str());

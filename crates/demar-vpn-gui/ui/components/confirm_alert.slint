@@ -15,7 +15,6 @@ export component ConfirmAlertHost inherits Rectangle {
     in property <string> input-placeholder: "";
     callback primary-clicked;
     callback secondary-clicked;
-    callback dismissed;
     callback input-edited;
     callback input-accepted;
 
@@ -23,11 +22,10 @@ export component ConfirmAlertHost inherits Rectangle {
     height: 100%;
     background: transparent;
 
+    // Scrim blocks underlay; close only via Cancel / primary (no outside dismiss).
     TouchArea {
         width: 100%;
         height: 100%;
-        mouse-cursor: pointer;
-        clicked => { root.dismissed(); }
         scroll-event(_) => { accept }
         Rectangle {
             width: 100%;
@@ -46,7 +44,7 @@ export component ConfirmAlertHost inherits Rectangle {
         border-width: 1px;
         border-color: DemarTheme.outline-variant;
 
-        // Absorb taps/wheel so scrim dismiss and background scroll do not fire through the card.
+        // Absorb taps/wheel so background scroll does not fire through the card.
         TouchArea {
             width: 100%;
             height: 100%;

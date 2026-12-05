@@ -251,7 +251,6 @@ export component AppWindow inherits Window {
     callback notify-important-toggled(bool);
     callback alert-primary-clicked;
     callback alert-secondary-clicked;
-    callback alert-dismissed;
     callback alert-input-edited;
     callback alert-input-accepted;
 
@@ -602,7 +601,6 @@ export component AppWindow inherits Window {
                 input-placeholder: root.alert-input-placeholder;
                 primary-clicked => { root.alert-primary-clicked(); }
                 secondary-clicked => { root.alert-secondary-clicked(); }
-                dismissed => { root.alert-dismissed(); }
                 input-edited => { root.alert-input-edited(); }
                 input-accepted => { root.alert-input-accepted(); }
             }
