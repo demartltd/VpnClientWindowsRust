@@ -1,4 +1,5 @@
 import { DemarTheme } from "../theme.slint";
+import { EditShortcut, EditKeys } from "./edit_shortcut.slint";
 
 /// Ctrl+C → widget.copy() + Win32 ensure (plain fallback).
 export component CopyablePlain inherits Rectangle {
@@ -22,10 +23,12 @@ export component CopyablePlain inherits Rectangle {
         focus-on-tab-navigation: false;
 
         capture-key-pressed(event) => {
-            if (event.modifiers.control && !event.modifiers.shift
-                && (event.text == "c" || event.text == "с" || event.text == "\u{0003}")) {
+            if (EditKeys.resolve-ctrl(event.modifiers.control, event.modifiers.shift) == EditShortcut.copy) {
                 ti.copy();
                 root.copy-fallback(root.text);
+                accept
+            } else if (EditKeys.resolve-ctrl(event.modifiers.control, event.modifiers.shift) == EditShortcut.select-all) {
+                ti.select-all();
                 accept
             } else {
                 reject
@@ -67,8 +70,7 @@ export component CopyableMd inherits Rectangle {
         focus-on-tab-navigation: false;
 
         capture-key-pressed(event) => {
-            if (event.modifiers.control && !event.modifiers.shift
-                && (event.text == "c" || event.text == "с" || event.text == "\u{0003}")) {
+            if (EditKeys.resolve-ctrl(event.modifiers.control, event.modifiers.shift) == EditShortcut.copy) {
                 st.copy();
                 root.copy-fallback(root.plain);
                 accept

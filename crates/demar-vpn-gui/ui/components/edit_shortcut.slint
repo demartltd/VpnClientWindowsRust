@@ -1,0 +1,24 @@
+/// Ctrl edit shortcuts from physical VK (Rust `ToUnicodeEx` EN-US), not layout glyphs.
+export enum EditShortcut { none, copy, cut, paste, select-all, undo, redo }
+
+export global EditKeys {
+    /// Rust: held VK_A..Z → Latin letter via ToUnicodeEx(US HKL). Empty if none.
+    callback physical-letter() -> string;
+
+    public function resolve-ctrl(control: bool, shift: bool) -> EditShortcut {
+        if !control || shift {
+            return EditShortcut.none;
+        }
+        return letter-cmd(physical-letter());
+    }
+
+    pure function letter-cmd(letter: string) -> EditShortcut {
+        if letter == "c" { return EditShortcut.copy; }
+        if letter == "x" { return EditShortcut.cut; }
+        if letter == "v" { return EditShortcut.paste; }
+        if letter == "a" { return EditShortcut.select-all; }
+        if letter == "z" { return EditShortcut.undo; }
+        if letter == "y" { return EditShortcut.redo; }
+        EditShortcut.none
+    }
+}

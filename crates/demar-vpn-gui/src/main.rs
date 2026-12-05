@@ -32,6 +32,11 @@ slint::include_modules!();
 fn main() -> Result<(), slint::PlatformError> {
     let _instance = win32::claim_or_activate();
     demar_vpn_core::app_log::init();
+    let prev_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        demar_vpn_core::app_log::append_crash(&format!("panic: {info}"));
+        prev_hook(info);
+    }));
     demar_vpn_core::locale::init(&demar_vpn_core::device::windows_locale_for_init());
 
     let env = demar_vpn_core::env::DemarEnv::load(
@@ -60,6 +65,11 @@ fn main() -> Result<(), slint::PlatformError> {
     );
 
     let ui = AppWindow::new()?;
+    ui.global::<EditKeys>().on_physical_letter(|| {
+        win32::ctrl_latin_letter()
+            .map(|c| SharedString::from(c.to_string()))
+            .unwrap_or_default()
+    });
     settings_bridge::apply_locale_ui(&ui);
 
     let name = demar_vpn_core::version::name();

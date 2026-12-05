@@ -1,4 +1,5 @@
 import { DemarTheme } from "../theme.slint";
+import { EditShortcut, EditKeys } from "./edit_shortcut.slint";
 
 /// Single-line field — text vertically centered (parity C# DemarPlainTextBox).
 export component DemarField inherits Rectangle {
@@ -31,20 +32,44 @@ export component DemarField inherits Rectangle {
         vertical-alignment: center;
     }
 
-    TextInput {
+    // Physical Ctrl+letter (any layout). Reject → TextInput builtin if unresolved.
+    FocusScope {
         x: 16px;
-        y: 0px;
         width: parent.width - 32px;
         height: 100%;
-        text <=> root.text;
-        color: DemarTheme.text;
-        font-size: root.size;
-        font-weight: root.weight;
-        single-line: true;
-        enabled: root.enabled;
-        horizontal-alignment: root.centered ? center : left;
-        vertical-alignment: center;
-        edited => { root.edited(); }
-        accepted => { root.accepted(); }
+        forward-focus: ti;
+
+        capture-key-pressed(event) => {
+            if (EditKeys.resolve-ctrl(event.modifiers.control, event.modifiers.shift) == EditShortcut.copy) {
+                ti.copy(); accept
+            } else if (EditKeys.resolve-ctrl(event.modifiers.control, event.modifiers.shift) == EditShortcut.paste) {
+                ti.paste(); accept
+            } else if (EditKeys.resolve-ctrl(event.modifiers.control, event.modifiers.shift) == EditShortcut.cut) {
+                ti.cut(); accept
+            } else if (EditKeys.resolve-ctrl(event.modifiers.control, event.modifiers.shift) == EditShortcut.select-all) {
+                ti.select-all(); accept
+            } else if (EditKeys.resolve-ctrl(event.modifiers.control, event.modifiers.shift) == EditShortcut.undo) {
+                ti.undo(); accept
+            } else if (EditKeys.resolve-ctrl(event.modifiers.control, event.modifiers.shift) == EditShortcut.redo) {
+                ti.redo(); accept
+            } else {
+                reject
+            }
+        }
+
+        ti := TextInput {
+            width: 100%;
+            height: 100%;
+            text <=> root.text;
+            color: DemarTheme.text;
+            font-size: root.size;
+            font-weight: root.weight;
+            single-line: true;
+            enabled: root.enabled;
+            horizontal-alignment: root.centered ? center : left;
+            vertical-alignment: center;
+            edited => { root.edited(); }
+            accepted => { root.accepted(); }
+        }
     }
 }

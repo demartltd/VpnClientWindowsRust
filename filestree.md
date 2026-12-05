@@ -65,7 +65,7 @@ demar_vpn_windows_rust/
 │           ├── translations/
 │           ├── fonts/             # Material Icons
 │           ├── flags/             # language ISO + countries/ (ISO2 PNG)
-│           ├── components/        # server_row/card/badge/filters/details, …
+│           ├── components/        # demar_field, edit_shortcut (VK/ToUnicodeEx), copyable, …
 │           └── pages/             # home, servers, settings, app_settings, tun_settings,
 │                                  # document, service_menu, account
 ├── assets/

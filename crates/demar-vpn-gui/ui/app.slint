@@ -20,7 +20,8 @@ import { AccountPage } from "./pages/account.slint";
 import { FilterChip, FilterRow, ServerFiltersSheetHost } from "./components/server_filters_sheet.slint";
 import { ServerDetailsSheetHost } from "./components/server_details_sheet.slint";
 
-export { DemarTheme, DeviceKv, DocBlock, LangItem, TrafficSlice, ServerRowData, FilterChip, FilterRow, TunChip, TunChipRow, TunExeRow, TunGroupRow }
+import { EditKeys } from "./components/edit_shortcut.slint";
+export { DemarTheme, DeviceKv, DocBlock, LangItem, TrafficSlice, ServerRowData, FilterChip, FilterRow, TunChip, TunChipRow, TunExeRow, TunGroupRow, EditKeys }
 
 export component AppWindow inherits Window {
     in-out property <string> app-title: "Demar VPN";

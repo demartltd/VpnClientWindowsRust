@@ -16,7 +16,7 @@ pub use clipboard::{ensure_clipboard_text, get_clipboard_text, set_clipboard_tex
 pub use exe_icon::exe_icon_rgba;
 pub use file_dialog::pick_exe;
 pub use instance::{claim_or_activate, InstanceGuard};
-pub use keyboard::{keyboard_prefer_us_english, keyboard_restore};
+pub use keyboard::{ctrl_latin_letter, keyboard_prefer_us_english, keyboard_restore};
 pub use open_url::open_url;
 pub use process_exes::{running_all_exes, running_picker_exes, running_window_exes, RunningExe};
 pub use window::{

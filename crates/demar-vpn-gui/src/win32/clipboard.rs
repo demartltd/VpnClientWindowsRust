@@ -2,7 +2,9 @@ use windows::Win32::Foundation::HGLOBAL;
 use windows::Win32::System::DataExchange::{
     CloseClipboard, EmptyClipboard, GetClipboardData, OpenClipboard, SetClipboardData,
 };
-use windows::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE};
+use windows::Win32::System::Memory::{
+    GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock, GMEM_MOVEABLE,
+};
 use windows::Win32::System::Ole::CF_UNICODETEXT;
 
 /// Copy UTF-16 text to the Windows clipboard (snackbar / document copy).
@@ -40,8 +42,10 @@ pub fn get_clipboard_text() -> String {
                 if ptr.is_null() {
                     String::new()
                 } else {
-                    let slice = std::slice::from_raw_parts(ptr as *const u16, 1_048_576);
-                    let len = slice.iter().position(|&c| c == 0).unwrap_or(0);
+                    let bytes = GlobalSize(hg);
+                    let n = (bytes / 2).saturating_sub(1); // exclude trailing NUL if present
+                    let slice = std::slice::from_raw_parts(ptr as *const u16, n);
+                    let len = slice.iter().position(|&c| c == 0).unwrap_or(slice.len());
                     let s = String::from_utf16_lossy(&slice[..len]);
                     let _ = GlobalUnlock(hg);
                     s
