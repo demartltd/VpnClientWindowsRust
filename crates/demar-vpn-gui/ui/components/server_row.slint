@@ -148,18 +148,17 @@ export component ServerRow inherits Rectangle {
         }
     }
 
-    HorizontalLayout {
-        width: 100%;
+    // Full-row hit target (not in a layout — defaults to 100%×100% of parent).
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.select-clicked(); }
+    }
+    // Right strip for details; declared after so it wins hit-testing.
+    TouchArea {
+        x: parent.width * 0.8;
+        width: parent.width * 0.2;
         height: 100%;
-        TouchArea {
-            width: parent.width * 0.8;
-            mouse-cursor: pointer;
-            clicked => { root.select-clicked(); }
-        }
-        TouchArea {
-            horizontal-stretch: 1;
-            mouse-cursor: pointer;
-            clicked => { root.details-clicked(); }
-        }
+        mouse-cursor: pointer;
+        clicked => { root.details-clicked(); }
     }
 }

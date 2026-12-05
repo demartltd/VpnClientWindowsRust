@@ -128,8 +128,14 @@ fn drain_switch() {
             if ctrl().switch_pending.swap(0, Ordering::SeqCst) != 1 {
                 return;
             }
+            // Cache uplink IPs while the tunnel still works — reconnect skips dirty DNS.
+            if let Some(sel) = servers::selected() {
+                let plan = SingBoxConnectPlan::from_profile(&sel.profile, &sel.bypass_rule_sets);
+                let _ = uplink::resolve_detailed(&plan.uplink_host);
+            }
             let _ = stop_to_disconnected_unlocked();
-            thread::sleep(Duration::from_millis(ConnectTimeouts::SWITCH_SETTLE_MS as u64));
+            uplink::flush_dns_cache();
+            uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
             if ctrl().switch_pending.load(Ordering::SeqCst) == 1 {
                 continue;
             }

@@ -13,7 +13,9 @@ use demar_vpn_core::domain::vpn::{
 use demar_vpn_core::i18n;
 use demar_vpn_core::servers::{prefs, vpn as controller};
 use demar_vpn_core::{auth_session, vpn_account};
-use slint::{ComponentHandle, Image, ModelRc, SharedString, Timer, TimerMode, VecModel, Weak};
+use slint::{
+    ComponentHandle, Image, Model, ModelRc, SharedString, Timer, TimerMode, VecModel, Weak,
+};
 
 use crate::auth_bridge;
 use crate::snackbar::{self, Kind as SnackKind, Snackbar};
@@ -64,6 +66,35 @@ fn row_data(p: &ServerProfile, selected_id: Option<&str>) -> ServerRowData {
     }
 }
 
+/// Patch rows in place when ids match — replacing the model destroys TouchAreas mid-click.
+fn sync_server_rows(ui: &AppWindow, rows: Vec<ServerRowData>) {
+    let model = ui.get_server_rows();
+    if let Some(vm) = model.as_any().downcast_ref::<VecModel<ServerRowData>>() {
+        let n = vm.row_count();
+        if n == rows.len()
+            && (0..n).all(|i| vm.row_data(i).is_some_and(|old| old.id == rows[i].id))
+        {
+            for (i, row) in rows.into_iter().enumerate() {
+                let dirty = vm.row_data(i).is_none_or(|old| {
+                    old.selected != row.selected
+                        || old.latency != row.latency
+                        || old.favorite != row.favorite
+                        || old.title != row.title
+                        || old.subtitle != row.subtitle
+                        || old.locked != row.locked
+                });
+                if dirty {
+                    vm.set_row_data(i, row);
+                }
+            }
+            return;
+        }
+        vm.set_vec(rows);
+        return;
+    }
+    ui.set_server_rows(ModelRc::new(VecModel::from(rows)));
+}
+
 pub fn apply_ui(ui: &AppWindow) {
     let selected = controller::selected();
     let selected_id = selected.as_ref().map(|s| s.id.as_str());
@@ -73,7 +104,7 @@ pub fn apply_ui(ui: &AppWindow) {
         .collect();
     let visible_tiers = ServerProfile::visible_tiers(&controller::servers());
     let visible_protos = ServerProfile::visible_protocols(&controller::servers());
-    ui.set_server_rows(ModelRc::new(VecModel::from(rows)));
+    sync_server_rows(ui, rows);
     ui.set_servers_loading(controller::loading());
     ui.set_servers_filters_active(prefs::filters_active(&visible_tiers, &visible_protos));
     ui.set_servers_empty_text(if !ui.get_signed_in() {
@@ -323,14 +354,32 @@ pub fn wire(ui: &AppWindow, _snacks: Rc<RefCell<Snackbar>>) {
                 snackbar::show(SnackKind::Warning, i18n::t("Premium servers"));
                 return;
             }
-            controller::select(&p);
+            let same = controller::selected().as_ref().map(|s| s.id.as_str()) == Some(id);
+            let vpn_kind = demar_vpn_core::vpn::state().kind;
+            // Already on this server and connected — no reconnect.
+            if same && vpn_kind == demar_vpn_core::vpn::VpnStateKind::Connected {
+                return;
+            }
+            if !same {
+                controller::select(&p);
+            }
             demar_vpn_core::vpn::select_triggers_switch();
-            demar_vpn_core::network::uplink::warmup(p.profile.server());
+            // Prefetch in drain_switch while tunnel is up; avoid DNS race through old TUN.
+            if !matches!(
+                vpn_kind,
+                demar_vpn_core::vpn::VpnStateKind::Connected
+                    | demar_vpn_core::vpn::VpnStateKind::Connecting
+                    | demar_vpn_core::vpn::VpnStateKind::Error
+            ) {
+                demar_vpn_core::network::uplink::warmup(p.profile.server());
+            }
             apply_ui(&ui);
-            snackbar::show(
-                SnackKind::Success,
-                i18n::t("Server {0}").replace("{0}", p.title_name()),
-            );
+            if !same {
+                snackbar::show(
+                    SnackKind::Success,
+                    i18n::t("Server {0}").replace("{0}", p.title_name()),
+                );
+            }
         });
     }
     {

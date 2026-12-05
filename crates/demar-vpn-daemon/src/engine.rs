@@ -118,15 +118,12 @@ pub fn stop_local() {
     STOPPED.store(true, Ordering::SeqCst);
 }
 
-/// Full stop: local kill, then netsh only if process/port still live (parity C# StopElevatedIfNeeded).
+/// Full stop: kill, always tear down DemarVPN TUN, then wait for diag close.
 pub fn stop() {
     if STOPPED.swap(true, Ordering::SeqCst) && !any_singbox() && !diag_up() {
         return;
     }
     stop_local();
-    if !any_singbox() && !diag_up() {
-        return;
-    }
     wintun::remove_demar_adapter();
     uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
 }

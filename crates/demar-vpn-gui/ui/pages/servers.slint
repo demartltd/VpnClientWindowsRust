@@ -54,6 +54,8 @@ export component ServersPage inherits Rectangle {
         height: 100%;
         content-width: self.width;
         content-y: 0;
+        // Mouse clicks must hit TouchArea immediately; wheel still scrolls.
+        mouse-drag-pan-enabled: false;
 
         VerticalLayout {
             alignment: start;
