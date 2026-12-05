@@ -6,6 +6,7 @@ import { ServerCard } from "../components/server_card.slint";
 export component HomePage inherits Rectangle {
     in property <bool> connected: false;
     in property <bool> busy: false;
+    in property <bool> disconnecting: false;
     in property <bool> has-server: false;
     in property <image> server-flag;
     in property <string> server-title;
@@ -50,13 +51,14 @@ export component HomePage inherits Rectangle {
                         horizontal-stretch: 0;
                         connected: root.connected;
                         busy: root.busy;
+                        disconnecting: root.disconnecting;
                         clicked => { root.connect-clicked(); }
                     }
                 }
 
                 if root.connected: Text {
                     text: @tr("Connected");
-                    color: DemarTheme.seed;
+                    color: DemarTheme.primary;
                     font-size: 18px;
                     font-weight: 700;
                     horizontal-alignment: center;

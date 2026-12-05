@@ -262,6 +262,7 @@ pub fn apply_vpn_ui(ui: &AppWindow) {
     let connected = st.kind == VpnStateKind::Connected;
     ui.set_vpn_busy(busy);
     ui.set_vpn_connected(connected);
+    ui.set_vpn_disconnecting(st.kind == VpnStateKind::Disconnecting);
     let status = match st.kind {
         VpnStateKind::Disconnected => i18n::t("Disconnected"),
         VpnStateKind::Connecting => i18n::t("Connecting…"),

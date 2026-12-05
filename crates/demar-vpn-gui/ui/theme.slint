@@ -35,7 +35,11 @@ export global DemarTheme {
     out property <color> danger-bar: #FFB4AB33;
     out property <color> connect-pressed-on: #24466A;
     out property <color> connect-hover-on: #355A82;
-    out property <color> connect-pressed-off: #2A3340;
+    // OFF fill — lighter than Android Highest (#21262D); icon tint stays onSurfaceVariant
+    out property <color> connect-off: #252E3A;
+    out property <color> connect-off-icon: #A7ABB4;
+    out property <color> connect-hover-off: #2E3845;
+    out property <color> connect-pressed-off: #1E2630;
     out property <color> snack-info-bg: #2A4A6E;
     out property <color> snack-success-bg: #1E3D2F;
     out property <color> snack-warning-bg: #3A3020;
@@ -84,17 +88,29 @@ export global DemarTheme {
     out property <string> icon-error: "\u{e000}";
     out property <string> icon-refresh: "\u{e5d5}";
     out property <string> icon-share: "\u{e80d}";
-    out property <string> icon-promo: "\u{e8f6}";
-    out property <string> icon-docs: "\u{e873}";
+    // Settings Promo — Android `Icons.Filled.Tag`
+    out property <string> icon-promo: "\u{e9ef}";
+    // Settings Documents — Android `Icons.Filled.FolderOpen`
+    out property <string> icon-docs: "\u{e2c8}";
     out property <string> icon-lock: "\u{e897}";
+    // Documents sheet — Android Description / PrivacyTip
+    out property <string> icon-description: "\u{e873}";
+    out property <string> icon-privacy-tip: "\u{e90c}";
+    // Settings Support — Android `Icons.Filled.RateReview`
+    out property <string> icon-rate-review: "\u{e560}";
+    // Account header — Android `Icons.Filled.AccountCircle`
+    out property <string> icon-account-circle: "\u{e853}";
+    // Account plan — Android `Icons.Filled.WorkspacePremium` (codepoints: e7af; ea0b is bolt)
+    out property <string> icon-plan: "\u{e7af}";
     out property <string> icon-language: "\u{e8e2}";
     out property <string> icon-calendar: "\u{e878}";
     out property <string> icon-traffic: "\u{e1af}";
     out property <string> icon-notify: "\u{e7f4}";
     out property <string> icon-logout: "\u{e9ba}";
     out property <string> icon-star: "\u{e838}";
+    // Servers filter FAB — Android FilterList (active) / Tune (inactive)
     out property <string> icon-filter: "\u{e152}";
-    out property <string> icon-filter-off: "\u{e0b8}";
+    out property <string> icon-tune: "\u{e429}";
     out property <string> icon-heart: "\u{e87d}";
     out property <string> icon-heart-outline: "\u{e87e}";
     out property <string> icon-signal: "\u{e63e}";

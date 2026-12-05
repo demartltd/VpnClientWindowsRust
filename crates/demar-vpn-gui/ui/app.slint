@@ -38,6 +38,7 @@ export component AppWindow inherits Window {
     in-out property <int> tab: 0;
     in-out property <bool> vpn-connected: false;
     in-out property <bool> vpn-busy: false;
+    in-out property <bool> vpn-disconnecting: false;
     in-out property <string> vpn-status;
     in-out property <bool> has-server: false;
     in-out property <image> server-flag;
@@ -294,6 +295,7 @@ export component AppWindow inherits Window {
                         height: 100%;
                         connected: root.vpn-connected;
                         busy: root.vpn-busy;
+                        disconnecting: root.vpn-disconnecting;
                         has-server: root.has-server;
                         server-flag: root.server-flag;
                         server-title: root.server-title;

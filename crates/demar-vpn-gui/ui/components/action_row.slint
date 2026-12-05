@@ -8,6 +8,8 @@ export component ActionRow inherits Rectangle {
     in property <string> title;
     in property <string> subtitle;
     in property <string> leading: DemarTheme.icon-settings;
+    /// Material Filled (vs Outlined) for the leading glyph.
+    in property <bool> leading-filled: false;
     in property <bool> filled: false;
     in property <bool> outlined: false;
     /// Nav rows — no hover wash.
@@ -54,6 +56,7 @@ export component ActionRow inherits Rectangle {
                     width: 100%;
                     height: 100%;
                     name: root.leading;
+                    active: root.leading-filled;
                     size: 22px;
                     fill: root.danger ? DemarTheme.error : DemarTheme.primary;
                 }

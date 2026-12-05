@@ -86,7 +86,8 @@ export component SettingsPage inherits Rectangle {
             ActionRow {
                 outlined: true;
                 hoverable: false;
-                leading: DemarTheme.icon-info;
+                leading: DemarTheme.icon-rate-review;
+                leading-filled: true;
                 title: @tr("Support");
                 subtitle: @tr("Ask a question or get help with the app");
                 clicked => { root.menu-soon(); }

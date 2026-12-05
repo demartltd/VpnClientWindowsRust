@@ -1,39 +1,70 @@
 import { DemarTheme } from "../theme.slint";
 import { DemarIcon } from "./demar_icon.slint";
 
-// Parity HomePage toggle: 200→116, power / shield Material icons.
+// Parity Android VpnMainToggle: 200↔116, power/shield Filled, indeterminate arc.
 export component ConnectButton inherits Rectangle {
     in property <bool> connected: false;
     in property <bool> busy: false;
+    in property <bool> disconnecting: false;
     callback clicked;
 
-    width: root.connected ? 116px : 200px;
-    height: root.width;
-    border-radius: root.width / 2;
-    background: ta.pressed
-        ? (root.connected ? DemarTheme.connect-pressed-on : DemarTheme.connect-pressed-off)
-        : root.connected ? (ta.has-hover ? DemarTheme.connect-hover-on : DemarTheme.primary-container)
-        : (ta.has-hover ? DemarTheme.hover-wash : DemarTheme.surface-high);
-    animate width { duration: 180ms; easing: ease-out; }
-    animate height { duration: 180ms; easing: ease-out; }
+    property <bool> compact: root.connected || root.disconnecting;
+    property <length> diameter: root.compact ? 116px : 200px;
+    property <length> spin-size: root.compact ? 46px : 72px;
+    property <color> icon-tint: root.compact ? DemarTheme.on-primary-container : DemarTheme.connect-off-icon;
+    property <angle> spin: 0deg;
 
-    if root.busy: Text {
-        width: 100%;
-        height: 100%;
-        text: "…";
-        color: DemarTheme.primary;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-        font-size: 48px;
+    // Single animated size — width+height bind to it so the circle shrinks as a whole.
+    width: root.diameter;
+    height: root.diameter;
+    border-radius: root.diameter / 2;
+    background: ta.pressed
+        ? (root.compact ? DemarTheme.connect-pressed-on : DemarTheme.connect-pressed-off)
+        : root.compact
+            ? (ta.has-hover ? DemarTheme.connect-hover-on : DemarTheme.primary-container)
+            : (ta.has-hover ? DemarTheme.connect-hover-off : DemarTheme.connect-off);
+    animate diameter { duration: 280ms; easing: spring(0); }
+    animate background { duration: 180ms; easing: ease-out; }
+
+    Timer {
+        interval: 16ms;
+        running: root.busy;
+        triggered => {
+            root.spin += 360deg * 16ms / 1000ms;
+            if root.spin >= 360deg { root.spin -= 360deg; }
+        }
+    }
+
+    if root.busy: Rectangle {
+        width: root.spin-size;
+        height: root.spin-size;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        background: transparent;
+        transform-origin: { x: self.width / 2, y: self.height / 2 };
+        transform-rotation: root.spin;
+        Path {
+            width: 100%;
+            height: 100%;
+            viewbox-x: 0;
+            viewbox-y: 0;
+            viewbox-width: 24;
+            viewbox-height: 24;
+            stroke: root.icon-tint;
+            stroke-width: 4px;
+            fill: transparent;
+            // ~270° arc — Material indeterminate look
+            commands: "M 12 2 A 10 10 0 1 1 2 12";
+        }
     }
 
     if !root.busy: DemarIcon {
         width: 100%;
         height: 100%;
-        name: root.connected ? DemarTheme.icon-shield : DemarTheme.icon-power;
-        active: root.connected;
-        size: root.connected ? 44px : 72px;
-        fill: root.connected ? DemarTheme.on-primary-container : DemarTheme.primary;
+        name: root.connected ? DemarTheme.icon-home : DemarTheme.icon-power;
+        active: true;
+        size: root.connected ? 44px : 92px;
+        fill: root.icon-tint;
     }
 
     ta := TouchArea {
