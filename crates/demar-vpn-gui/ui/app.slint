@@ -225,6 +225,7 @@ export component AppWindow inherits Window {
     callback service-info-sheet(int);
     callback service-restart-core;
     callback service-crash;
+    callback service-open-folder(int);
     callback sheet-dismissed;
     callback sheet-action;
 
@@ -417,6 +418,7 @@ export component AppWindow inherits Window {
                     info-sheet(i) => { root.service-info-sheet(i); }
                     restart-core => { root.service-restart-core(); }
                     crash-app => { root.service-crash(); }
+                    open-folder(i) => { root.service-open-folder(i); }
                     copy-fallback(t) => { root.clipboard-ensure(t); }
                 }
 

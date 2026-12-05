@@ -29,6 +29,7 @@ export component ServiceMenuPage inherits Rectangle {
     callback info-sheet(int);
     callback restart-core;
     callback crash-app;
+    callback open-folder(int);
     callback copy-fallback(string);
 
     // Transparent — shell fill shows through; avoids painting over window border AA.
@@ -216,6 +217,18 @@ export component ServiceMenuPage inherits Rectangle {
                             color: DemarTheme.text;
                             font-size: 15px;
                             font-weight: 600;
+                        }
+                        DemarButton {
+                            stretch: true;
+                            width: 100%;
+                            text: "Open app folder";
+                            clicked => { root.open-folder(0); }
+                        }
+                        DemarButton {
+                            stretch: true;
+                            width: 100%;
+                            text: "Open data folder";
+                            clicked => { root.open-folder(1); }
                         }
                         DemarButton {
                             stretch: true;

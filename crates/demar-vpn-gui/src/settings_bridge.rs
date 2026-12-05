@@ -372,6 +372,22 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         demar_vpn_core::app_log::append_crash("service menu crash");
         panic!("service menu crash");
     });
+    {
+        let snacks = snacks.clone();
+        ui.on_service_open_folder(move |which| {
+            let path = match which {
+                0 => std::env::current_exe()
+                    .ok()
+                    .and_then(|e| e.parent().map(|p| p.to_path_buf())),
+                _ => Some(demar_vpn_core::paths::data_dir()),
+            };
+            if path.as_ref().is_none_or(|p| !win32::open_folder(p)) {
+                snacks
+                    .borrow_mut()
+                    .show_error(demar_vpn_core::i18n::t("Could not open File Explorer"));
+            }
+        });
+    }
 
     {
         let ui_weak = ui.as_weak();

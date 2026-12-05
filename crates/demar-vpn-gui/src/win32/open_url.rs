@@ -1,25 +1,38 @@
-pub fn open_url(url: &str) {
-    if url.is_empty() {
-        return;
-    }
-    use windows::core::{w, HSTRING};
-    use windows::Win32::UI::Shell::ShellExecuteW;
-    use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+use std::path::Path;
 
-    // Direct shell open — no `cmd /C start` (avoids console flash).
+use windows::core::{w, HSTRING};
+use windows::Win32::UI::Shell::ShellExecuteW;
+use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+
+/// Shell “open” for a URL or filesystem path. Returns false if ShellExecute failed.
+pub fn open_shell(target: &str) -> bool {
+    if target.is_empty() {
+        return false;
+    }
     let ret = unsafe {
         ShellExecuteW(
             None,
             w!("open"),
-            &HSTRING::from(url),
+            &HSTRING::from(target),
             None,
             None,
             SW_SHOWNORMAL,
         )
     };
-    if (ret.0 as isize) <= 32 {
+    let ok = (ret.0 as isize) > 32;
+    if !ok {
         demar_vpn_core::app_log::append(&format!(
-            "link open failed: {url} — ShellExecute={ret:?}"
+            "shell open failed: {target} — ShellExecute={ret:?}"
         ));
     }
+    ok
+}
+
+pub fn open_url(url: &str) {
+    let _ = open_shell(url);
+}
+
+pub fn open_folder(path: &Path) -> bool {
+    let _ = std::fs::create_dir_all(path);
+    path.to_str().is_some_and(open_shell)
 }
