@@ -33,6 +33,8 @@ component TunSeedChip inherits Rectangle {
     in property <bool> show-chevron: false;
     in property <bool> open: false;
     in property <bool> can-remove: false;
+    /// Label / removable chips: primary; expanded detail chips: white (parity C#).
+    in property <bool> primary-text: true;
     callback clicked;
     callback remove-clicked;
 
@@ -56,7 +58,8 @@ component TunSeedChip inherits Rectangle {
 
         Text {
             text: root.label;
-            color: DemarTheme.primary;
+            color: root.primary-text ? DemarTheme.primary : DemarTheme.text;
+            opacity: root.primary-text ? 1.0 : 0.85;
             font-size: 12px;
             vertical-alignment: center;
             overflow: elide;
@@ -205,6 +208,8 @@ component ChipWrap inherits Rectangle {
                 show-chevron: c.show-chevron;
                 open: c.open;
                 can-remove: root.can-remove && c.key == "";
+                // Group label / custom removable → primary; detail items → white.
+                primary-text: c.key != "" || root.can-remove;
                 clicked => {
                     if c.key != "" {
                         root.chip-clicked(c.key);
