@@ -386,6 +386,7 @@ export component TunSettingsPage inherits Rectangle {
                                 width: 100%;
                                 placeholder: "example.com";
                                 enabled: root.rules-enabled;
+                                max-length: 0;
                                 text <=> root.site-input;
                                 accepted => { root.site-accepted(); }
                             }

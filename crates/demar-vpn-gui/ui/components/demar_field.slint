@@ -1,7 +1,14 @@
 import { DemarTheme } from "../theme.slint";
 import { EditShortcut, EditKeys } from "./edit_shortcut.slint";
 
+/// Rust helpers for field text (truncate / digit filter).
+export global FieldLimits {
+    callback take(string, int) -> string;
+    callback digits(string) -> string;
+}
+
 /// Single-line field — text vertically centered (parity C# DemarPlainTextBox).
+/// `max-length` default 128; override at call site; `0` = unlimited.
 export component DemarField inherits Rectangle {
     in-out property <string> text;
     in property <string> placeholder: "";
@@ -9,6 +16,8 @@ export component DemarField inherits Rectangle {
     in property <bool> centered: false;
     in property <length> size: 15px;
     in property <int> weight: 400;
+    in property <int> max-length: 128;
+    in property <bool> digits-only: false;
     callback edited;
     callback accepted;
 
@@ -57,8 +66,11 @@ export component DemarField inherits Rectangle {
             }
         }
 
+        // Scroll via computed-x + clamp (parity Slint LineEditBase) — never assign x raw.
         ti := TextInput {
-            width: 100%;
+            property <length> scroll-x;
+            x: min(0px, max(parent.width - self.width - self.text-cursor-width, self.scroll-x));
+            width: max(parent.width - self.text-cursor-width, self.preferred-width);
             height: 100%;
             text <=> root.text;
             color: DemarTheme.text;
@@ -68,7 +80,23 @@ export component DemarField inherits Rectangle {
             enabled: root.enabled;
             horizontal-alignment: root.centered ? center : left;
             vertical-alignment: center;
-            edited => { root.edited(); }
+            cursor-position-changed(cursor-position) => {
+                if (cursor-position.x + self.scroll-x < 1px) {
+                    self.scroll-x = -cursor-position.x + 1px;
+                } else if (cursor-position.x + self.scroll-x > parent.width - 1px - self.text-cursor-width) {
+                    self.scroll-x = parent.width - cursor-position.x - 1px - self.text-cursor-width;
+                }
+            }
+            edited => {
+                let filtered = root.digits-only ? FieldLimits.digits(ti.text) : ti.text;
+                let clamped = (root.max-length > 0 && filtered.character-count > root.max-length)
+                    ? FieldLimits.take(filtered, root.max-length) : filtered;
+                if (clamped != ti.text) {
+                    ti.text = clamped;
+                } else {
+                    root.edited();
+                }
+            }
             accepted => { root.accepted(); }
         }
     }

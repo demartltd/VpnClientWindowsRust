@@ -86,6 +86,8 @@ export component LoginSheetHost inherits Rectangle {
                 centered: true;
                 size: 18px;
                 weight: 600;
+                digits-only: true;
+                max-length: 6;
                 edited => {
                     root.error = "";
                     if root.otp.character-count >= 6 {
@@ -101,6 +103,8 @@ export component LoginSheetHost inherits Rectangle {
                 centered: true;
                 size: 18px;
                 weight: 600;
+                digits-only: true;
+                max-length: 6;
                 edited => {
                     root.error = "";
                     if root.totp.character-count >= 6 {

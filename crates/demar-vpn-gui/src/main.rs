@@ -70,6 +70,15 @@ fn main() -> Result<(), slint::PlatformError> {
             .map(|c| SharedString::from(c.to_string()))
             .unwrap_or_default()
     });
+    ui.global::<FieldLimits>().on_take(|s, n| {
+        s.chars().take(n.max(0) as usize).collect::<String>().into()
+    });
+    ui.global::<FieldLimits>().on_digits(|s| {
+        s.chars()
+            .filter(|c| c.is_ascii_digit())
+            .collect::<String>()
+            .into()
+    });
     settings_bridge::apply_locale_ui(&ui);
 
     let name = demar_vpn_core::version::name();
