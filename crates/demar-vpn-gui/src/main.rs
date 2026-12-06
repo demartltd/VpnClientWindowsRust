@@ -105,6 +105,7 @@ fn main() -> Result<(), slint::PlatformError> {
     servers_bridge::wire(&ui, snacks.clone());
     tun_bridge::wire(&ui, snacks.clone());
     auth_bridge::bootstrap_async(ui.as_weak());
+    auth_bridge::start_background_refresh(ui.as_weak());
 
     {
         let args: Vec<String> = std::env::args().skip(1).collect();
@@ -183,6 +184,25 @@ fn main() -> Result<(), slint::PlatformError> {
             },
         );
         std::mem::forget(guard);
+    }
+    // Window.Activated parity — edge-detect foreground without WndProc subclass.
+    {
+        let ui_weak = ui.as_weak();
+        let was_fg = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let focus = Timer::default();
+        focus.start(
+            slint::TimerMode::Repeated,
+            Duration::from_millis(250),
+            move || {
+                let Some(ui) = ui_weak.upgrade() else { return };
+                let now = win32::is_foreground(ui.window());
+                let prev = was_fg.swap(now, Ordering::SeqCst);
+                if now && !prev {
+                    auth_bridge::evaluate_subscription_alerts(&ui);
+                }
+            },
+        );
+        std::mem::forget(focus);
     }
 
     ui.run()

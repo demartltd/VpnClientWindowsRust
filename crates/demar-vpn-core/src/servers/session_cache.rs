@@ -84,6 +84,29 @@ pub fn save_account(account: &VpnAccount, user_id: &str) {
     });
 }
 
+pub fn save_traffic(traffic: &VpnTraffic, user_id: &str) {
+    mutate(user_id, |root| {
+        let servers: Vec<Value> = traffic
+            .servers
+            .iter()
+            .map(|s| json!({ "name": s.name, "bytes": s.bytes }))
+            .collect();
+        root.insert(
+            "trafficJson".into(),
+            Value::String(
+                json!({
+                    "y": traffic.y,
+                    "m": traffic.m,
+                    "total": traffic.total,
+                    "limitBytes": traffic.limit_bytes,
+                    "servers": servers,
+                })
+                .to_string(),
+            ),
+        );
+    });
+}
+
 pub fn save_tun(raw_json: &str, user_id: &str) {
     if raw_json.trim().is_empty() {
         return;

@@ -21,5 +21,5 @@ pub use open_url::{open_folder, open_url};
 pub use process_exes::{running_all_exes, running_picker_exes, running_window_exes, RunningExe};
 pub use window::{
     apply_dwm_shadow, apply_saved_size_and_center, clear_maximize_box, enforce_size_limits,
-    load_window_size, save_window_size, DEF_H, DEF_W, MAX_H, MAX_W, MIN_H, MIN_W,
+    is_foreground, load_window_size, save_window_size, DEF_H, DEF_W, MAX_H, MAX_W, MIN_H, MIN_W,
 };

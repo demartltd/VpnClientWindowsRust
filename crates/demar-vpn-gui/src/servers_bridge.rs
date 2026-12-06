@@ -286,7 +286,7 @@ pub fn refresh_async(ui_weak: Weak<AppWindow>, probe: bool) {
         ui.set_servers_loading(probe);
     }
     thread::spawn(move || {
-        let result = controller::refresh_servers(probe);
+        let result = controller::refresh_session_data(probe);
         let _ = slint::invoke_from_event_loop(move || {
             let Some(ui) = ui_weak.upgrade() else { return };
             match result {

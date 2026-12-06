@@ -359,6 +359,7 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
     }
 }
 
+#[allow(dead_code)] // TUN-only refresh; login/bootstrap use session_data path instead
 pub fn bootstrap_refresh(ui_weak: slint::Weak<AppWindow>) {
     refresh_async(ui_weak);
 }

@@ -8,8 +8,8 @@ use windows::Win32::Graphics::Dwm::{
 };
 use windows::Win32::UI::Controls::MARGINS;
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetWindowLongPtrW, SetWindowLongPtrW, SystemParametersInfoW, GWL_STYLE, SPI_GETWORKAREA,
-    SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, WS_MAXIMIZEBOX,
+    GetForegroundWindow, GetWindowLongPtrW, SetWindowLongPtrW, SystemParametersInfoW, GWL_STYLE,
+    SPI_GETWORKAREA, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, WS_MAXIMIZEBOX,
 };
 
 /// Parity C#: min 400×620, max 1300×900, default 480×700 (physical px in window_size file).
@@ -43,6 +43,14 @@ pub(super) fn hwnd(window: &Window) -> Option<HWND> {
         RawWindowHandle::Win32(h) => Some(HWND(h.hwnd.get() as *mut _)),
         _ => None,
     }
+}
+
+/// Parity C# `Window.Activated` — true when this HWND is the foreground window.
+pub fn is_foreground(window: &Window) -> bool {
+    let Some(ours) = hwnd(window) else {
+        return false;
+    };
+    unsafe { GetForegroundWindow() == ours }
 }
 
 /// OS drop-shadow only. Corner radius is Slint-only.

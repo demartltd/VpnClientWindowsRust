@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 
 use demar_vpn_core::{auth_repo, auth_session, i18n, subscription_alert, vpn_account, windows_release};
-use slint::{ComponentHandle, SharedString, Weak};
+use slint::{SharedString, Weak};
 
 use crate::snackbar::{self, Kind as SnackKind};
 use crate::ui_spawn;
@@ -38,7 +38,11 @@ pub fn evaluate_subscription_alerts(ui: &AppWindow) {
     if auth_session::current().is_none() {
         return;
     }
-    if ui.get_sheet_kind() >= 0 || ui.get_traffic_open() || ui.get_login_open() {
+    if ui.get_sheet_kind() >= 0
+        || ui.get_traffic_open()
+        || ui.get_login_open()
+        || ui.get_notify_open()
+    {
         return;
     }
     if let Some(kind) = subscription_alert::evaluate() {
@@ -126,16 +130,18 @@ pub fn apply_account_ui(ui: &AppWindow) {
     evaluate_subscription_alerts(ui);
 }
 
+#[allow(dead_code)] // bridge surface — silent account+session refresh without probe snack
 pub fn refresh_account_async(ui_weak: Weak<AppWindow>) {
     ui_spawn::spawn_bg(
         ui_weak,
         || {
-            let _ = vpn_account::refresh();
+            let _ = demar_vpn_core::servers::vpn::refresh_session_data(false);
             !auth_repo::is_signed_in()
         },
         |ui, signed_out| {
             suppress_notify(true);
             apply_account_ui(ui);
+            crate::servers_bridge::apply_ui(ui);
             suppress_notify(false);
             if signed_out {
                 snackbar::show(SnackKind::Info, i18n::t("Signed out"));
@@ -154,9 +160,7 @@ pub fn bootstrap_async(ui_weak: Weak<AppWindow>) {
                 false
             };
             if ok {
-                let _ = vpn_account::refresh();
-                let _ = demar_vpn_core::servers::vpn::refresh_servers(false);
-                let _ = demar_vpn_core::tun_settings::refresh_groups();
+                let _ = demar_vpn_core::servers::vpn::refresh_session_data(true);
             } else if auth_session::current().is_none() {
                 vpn_account::clear();
                 demar_vpn_core::servers::vpn::clear_session_local();
@@ -172,11 +176,32 @@ pub fn bootstrap_async(ui_weak: Weak<AppWindow>) {
             }
             ui.set_latest_version(latest.into());
             suppress_notify(false);
-            if auth_session::current().is_some() {
-                crate::servers_bridge::refresh_async(ui.as_weak(), true);
-            }
         },
     );
+}
+
+/// 10‑min loop: version label + silent session refresh — parity C# `StartBackgroundRefresh`.
+pub fn start_background_refresh(ui_weak: Weak<AppWindow>) {
+    thread::spawn(move || {
+        loop {
+            let latest = windows_release::fetch_latest_label();
+            let did = demar_vpn_core::servers::vpn::refresh_session_data_if_stale();
+            let ui_weak = ui_weak.clone();
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(ui) = ui_weak.upgrade() else { return };
+                ui.set_latest_version(latest.into());
+                if did {
+                    suppress_notify(true);
+                    apply_account_ui(&ui);
+                    crate::servers_bridge::apply_ui(&ui);
+                    suppress_notify(false);
+                } else {
+                    evaluate_subscription_alerts(&ui);
+                }
+            });
+            thread::sleep(demar_vpn_core::servers::SESSION_DATA_TTL);
+        }
+    });
 }
 
 pub fn check_version_async(ui_weak: Weak<AppWindow>) {

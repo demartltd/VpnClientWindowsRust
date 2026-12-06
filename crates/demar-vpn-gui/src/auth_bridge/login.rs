@@ -11,8 +11,9 @@ use slint::{ComponentHandle, SharedString, Weak};
 use crate::snackbar::{self, Kind as SnackKind};
 use crate::AppWindow;
 
-use super::account::{apply_account_ui, refresh_account_async, suppress_notify};
+use super::account::{apply_account_ui, suppress_notify};
 use super::promo::clear_alert;
+use crate::ui_spawn;
 
 pub(super) static REGISTERING: AtomicBool = AtomicBool::new(false);
 pub(super) static CHALLENGE: Mutex<Option<String>> = Mutex::new(None);
@@ -73,9 +74,25 @@ pub(super) fn finish_signed_in(ui: &AppWindow) {
     crate::servers_bridge::apply_ui(ui);
     suppress_notify(false);
     snackbar::show(SnackKind::Success, i18n::t("Signed in"));
-    refresh_account_async(ui.as_weak());
-    crate::servers_bridge::refresh_async(ui.as_weak(), true);
-    crate::tun_bridge::bootstrap_refresh(ui.as_weak());
+    let ui_weak = ui.as_weak();
+    ui_spawn::spawn_bg(
+        ui_weak,
+        || demar_vpn_core::servers::vpn::refresh_session_data(true),
+        |ui, result| {
+            suppress_notify(true);
+            apply_account_ui(ui);
+            crate::servers_bridge::apply_ui(ui);
+            suppress_notify(false);
+            if let Err(e) = result {
+                if e.is_session_invalid() {
+                    demar_vpn_core::auth_repo::clear_local();
+                    demar_vpn_core::servers::vpn::on_signed_out();
+                    apply_account_ui(ui);
+                    crate::servers_bridge::apply_ui(ui);
+                }
+            }
+        },
+    );
 }
 
 pub enum AuthBg {

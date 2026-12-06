@@ -22,7 +22,7 @@ demar_vpn_windows_rust/
 │   │       ├── country.rs         # ISO2 → English name (Win32 locale)
 │   │       ├── auth/              # api / repo / session
 │   │       ├── vpn_account.rs     # /vpn/account|traffic|notify + AccountStore
-│   │       ├── servers/           # api / session_cache / prefs / controller / reach_probe
+│   │       ├── servers/           # api / session_cache / session_refresh / prefs / controller / reach_probe
 │   │       ├── network/           # egress + tcp_tls + uplink + tunnel_diag
 │   │       ├── vpn/               # config_builder / rule_sets / controller / supervisor / state
 │   │       ├── ipc/               # named-pipe frames + protocol (GUI↔daemon)

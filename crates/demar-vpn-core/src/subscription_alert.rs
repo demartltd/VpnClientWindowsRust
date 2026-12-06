@@ -3,6 +3,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::auth_session;
+use crate::domain::vpn::tun::is_free_subscription;
 use crate::i18n;
 use crate::locale;
 use crate::paths;
@@ -107,13 +108,10 @@ fn expires_iso() -> Option<String> {
         .or_else(|| auth_session::current().and_then(|s| s.vpn_expires_at))
 }
 
-fn is_free_subscription() -> bool {
-    let sub = vpn_account::account()
-        .and_then(|a| a.vpn_subscription)
-        .or_else(|| auth_session::current().and_then(|s| s.vpn_subscription));
-    sub.as_deref()
-        .map(|v| v.eq_ignore_ascii_case("free"))
-        .unwrap_or(true)
+fn plan_is_free() -> bool {
+    let account = vpn_account::account().and_then(|a| a.vpn_subscription);
+    let session = auth_session::current().and_then(|s| s.vpn_subscription);
+    is_free_subscription(account.as_deref(), session.as_deref())
 }
 
 /// `0` = expiry, `1` = free traffic — parity C# `SubscriptionAlertHighlight`.
@@ -139,7 +137,7 @@ pub fn evaluate() -> Option<u8> {
     if auth_session::current().is_none() {
         return None;
     }
-    if !is_free_subscription() {
+    if !plan_is_free() {
         let exp = expires_iso()?;
         if !should_show_expiry(&exp, None) || !can_show_expiry() {
             return None;
@@ -187,5 +185,13 @@ mod tests {
         assert_eq!(remaining_time(5 * 60 * 60 * 1000), (true, 5));
         assert_eq!(remaining_time(45 * 60 * 1000), (false, 45));
         assert_eq!(remaining_time(59 * 60 * 1000), (false, 59));
+    }
+
+    #[test]
+    fn empty_plan_is_free() {
+        assert!(is_free_subscription(Some(""), None));
+        assert!(is_free_subscription(Some("  "), Some("plus")));
+        assert!(is_free_subscription(None, None));
+        assert!(!is_free_subscription(Some("plus"), None));
     }
 }

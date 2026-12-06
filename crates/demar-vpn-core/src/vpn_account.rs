@@ -75,6 +75,22 @@ pub fn apply_account(account: VpnAccount) {
     gate().account = Some(account);
 }
 
+pub fn apply_traffic(traffic: VpnTraffic) {
+    gate().traffic = Some(traffic);
+}
+
+fn persist_snapshot(account: Option<&VpnAccount>, traffic: Option<&VpnTraffic>) {
+    let Some(uid) = auth_session::current().map(|s| s.user_id) else {
+        return;
+    };
+    if let Some(a) = account {
+        crate::servers::session_cache::save_account(a, &uid);
+    }
+    if let Some(t) = traffic {
+        crate::servers::session_cache::save_traffic(t, &uid);
+    }
+}
+
 fn session_body(user_id: &str, login_at: &str) -> Value {
     json!({ "userId": user_id, "loginAt": login_at })
 }
@@ -418,6 +434,7 @@ pub fn refresh() -> bool {
     if let Some(a) = &account_ok {
         auth_repo::update_vpn_profile(a.vpn_subscription.clone(), a.vpn_expires_at.clone());
     }
+    persist_snapshot(account_ok.as_ref(), traffic_ok.as_ref());
 
     if let Some(e) = err {
         if e.is_session_invalid() {

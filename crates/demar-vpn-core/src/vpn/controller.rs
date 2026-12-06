@@ -20,7 +20,6 @@ struct Ctrl {
     throughput: (i64, i64),
     cancel: AtomicBool,
     switch_pending: AtomicU8,
-    session_refreshed: bool,
 }
 
 static CTRL: OnceLock<Mutex<Ctrl>> = OnceLock::new();
@@ -34,7 +33,6 @@ fn ctrl() -> std::sync::MutexGuard<'static, Ctrl> {
             throughput: (0, 0),
             cancel: AtomicBool::new(false),
             switch_pending: AtomicU8::new(0),
-            session_refreshed: false,
         })
     })
     .lock()
@@ -181,13 +179,10 @@ fn drain_switch() {
 }
 
 fn connect_blocking() -> Result<(), String> {
+    // First-connect session refresh outside ops — parity C# ConnectAsync.
+    if crate::auth_session::current().is_some() && servers::last_session_data_refresh_at().is_none()
     {
-        let mut c = ctrl();
-        if !c.session_refreshed {
-            c.session_refreshed = true;
-            drop(c);
-            let _ = servers::refresh_servers(false);
-        }
+        let _ = servers::refresh_session_data(true);
     }
 
     let _gate = ops();

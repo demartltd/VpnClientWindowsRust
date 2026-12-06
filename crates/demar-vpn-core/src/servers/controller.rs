@@ -1,16 +1,17 @@
-//! Vpn servers controller — list/select/reachability (no connect engine yet).
+//! Vpn servers controller — list/select/reachability + session data refresh.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::thread;
+use std::time::Instant;
 
 use crate::app_log;
 use crate::auth_session;
 use crate::domain::vpn::{ServerProfile, ServerReachState, ServerReachStatus};
 use crate::http::ApiError;
 use crate::paths;
-use crate::servers::{prefs, reach_probe, session_cache};
+use crate::servers::{prefs, reach_probe, session_cache, session_refresh};
 use crate::vpn_account;
 
 struct State {
@@ -21,7 +22,10 @@ struct State {
     error: Option<String>,
     traffic_exceeded: bool,
     gen: u64,
+    last_session_data_refresh_at: Option<Instant>,
 }
+
+static SESSION_REFRESH_GATE: Mutex<()> = Mutex::new(());
 
 fn state() -> &'static Mutex<State> {
     static STATE: OnceLock<Mutex<State>> = OnceLock::new();
@@ -34,6 +38,7 @@ fn state() -> &'static Mutex<State> {
             error: None,
             traffic_exceeded: false,
             gen: 0,
+            last_session_data_refresh_at: None,
         })
     })
 }
@@ -76,6 +81,10 @@ pub fn traffic_exceeded() -> bool {
     gate().traffic_exceeded
 }
 
+pub fn last_session_data_refresh_at() -> Option<Instant> {
+    gate().last_session_data_refresh_at
+}
+
 pub fn filtered_servers() -> Vec<ServerProfile> {
     let servers = servers();
     let tiers = prefs::tiers();
@@ -110,11 +119,16 @@ pub fn hydrate_from_cache() {
     if let Some(a) = cached.account {
         vpn_account::apply_account(a);
     }
+    if let Some(t) = cached.traffic {
+        vpn_account::apply_traffic(t);
+    }
     crate::tun_settings::hydrate_from_cache(cached.tun_raw.as_deref());
     app_log::append(&format!(
-        "[session] restored cache (servers={}, ping={})",
+        "[session] restored cache (servers={}, ping={}, account={}, traffic={})",
         servers().len(),
-        reachability().len()
+        reachability().len(),
+        vpn_account::account().is_some(),
+        vpn_account::traffic().is_some()
     ));
 }
 
@@ -128,6 +142,7 @@ pub fn clear_servers() {
     g.error = None;
     g.traffic_exceeded = false;
     g.loading = false;
+    g.last_session_data_refresh_at = None;
 }
 
 pub fn clear_session_local() {
@@ -153,7 +168,59 @@ pub fn select(profile: &ServerProfile) {
     app_log::append(&format!("[ui] server selected: {}", profile.display_name));
 }
 
+/// Account + tun + servers — parity C# `RefreshServersCoreAsync`.
+pub fn refresh_session_data(probe: bool) -> Result<(), ApiError> {
+    let _gate = SESSION_REFRESH_GATE
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    if auth_session::current().is_none() {
+        clear_session_local();
+        return Ok(());
+    }
+    if !probe {
+        app_log::append("session: refresh begin");
+    }
+    let account_ok = vpn_account::refresh();
+    if auth_session::current().is_none() {
+        clear_session_local();
+        if !probe {
+            app_log::append("session: refresh end");
+        }
+        return Err(ApiError {
+            message: "session revoked".into(),
+            status: 401,
+            hint: None,
+            retry_after: None,
+        });
+    }
+    let _ = crate::tun_settings::refresh_groups();
+    let servers_result = refresh_servers_inner(probe);
+    if account_ok || servers_result.is_ok() {
+        gate().last_session_data_refresh_at = Some(Instant::now());
+    }
+    if !probe {
+        app_log::append("session: refresh end");
+    }
+    servers_result
+}
+
+/// Silent refresh when TTL elapsed — parity C# `RefreshSessionDataIfStaleAsync`.
+pub fn refresh_session_data_if_stale() -> bool {
+    if auth_session::current().is_none() {
+        return false;
+    }
+    if !session_refresh::is_stale(last_session_data_refresh_at(), Instant::now()) {
+        return false;
+    }
+    let _ = refresh_session_data(false);
+    true
+}
+
 pub fn refresh_servers(probe: bool) -> Result<(), ApiError> {
+    refresh_session_data(probe)
+}
+
+fn refresh_servers_inner(probe: bool) -> Result<(), ApiError> {
     let Some(session) = auth_session::current() else {
         clear_session_local();
         return Ok(());
@@ -162,8 +229,6 @@ pub fn refresh_servers(probe: bool) -> Result<(), ApiError> {
         let mut g = gate();
         g.loading = true;
         g.error = None;
-    } else {
-        app_log::append("session: refresh begin");
     }
     let result = match super::api::fetch(&session.user_id, &session.login_at) {
         Ok(r) => r,
@@ -195,9 +260,6 @@ pub fn refresh_servers(probe: bool) -> Result<(), ApiError> {
         result.servers.len(),
         result.vpn_subscription.as_deref().unwrap_or("-")
     ));
-    if !probe {
-        app_log::append("session: refresh end");
-    }
     if probe {
         spawn_reachability();
     }
@@ -206,7 +268,7 @@ pub fn refresh_servers(probe: bool) -> Result<(), ApiError> {
 
 pub fn refresh_servers_bg(probe: bool) {
     thread::spawn(move || {
-        let _ = refresh_servers(probe);
+        let _ = refresh_session_data(probe);
     });
 }
 
