@@ -10,7 +10,7 @@ Core: **sing-box latest** (**Hysteria2 + Trojan + VLESS Reality**). Docs: https:
 
 **UI:** Slint, **dark theme only** (DemarTheme tokens; WinUI fallback parity). Shell + Home (centered connect + server card with flag/badges) + Servers (list, filters, details, favorites, reachability) + Account (email OTP / TOTP / Telegram OAuth + notify toggles) + API session (`demar_auth_session.json`) + latest version check (Service menu / beta channel) + SnackBar + ServiceMenu + Settings + **Routing** (Ad Block / master rules / custom apps·sites / API groups; shared `tun_settings.json`) + Documents + **13 languages**.
 
-**VPN:** Throne-style architecture — GUI never hosts sing-box. Separate `demar-vpn-daemon.exe` over named-pipe IPC; one-shot elevation grant (Scheduled Task) then connect without UAC every time. Config built in `demar-vpn-core` (HY2 / Trojan / VLESS Reality), daemon supervises `sing-box.exe` + Wintun. (https://github.com/throneproj/Throne )
+**VPN:** Throne-style architecture — GUI never hosts sing-box. Separate `demar-vpn-daemon.exe` over named-pipe IPC; one-shot elevation grant (Scheduled Task) then connect without UAC every time. Config built in `demar-vpn-core` (HY2 / Trojan / VLESS Reality), daemon supervises `sing-box.exe` + Wintun. (https://github.com/throneproj/Throne)
 
 **Language:** App settings → Language. Persist `%LOCALAPPDATA%\DemarVpn\locale` (shared with C#). Sync catalogs: `pwsh scripts/sync_locales.ps1`.
 

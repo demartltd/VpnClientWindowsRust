@@ -82,15 +82,50 @@ pub fn disconnect() {
     });
 }
 
+/// Service menu «Restart Sing-box» — Throne `resetCore`: respawn daemon then resume VPN.
 pub fn hard_restart() {
     thread::spawn(|| {
         if state().kind != VpnStateKind::Connected {
             set_state(VpnState::error("VPN not connected"));
             return;
         }
-        let _ = disconnect_blocking();
+        ctrl().cancel.store(true, Ordering::SeqCst);
+        set_state(VpnState::disconnecting());
+        app_log::append("[vpn] hard_restart: reset daemon");
+        if let Err(e) = supervisor::restart_daemon(Duration::from_secs(20)) {
+            set_state(VpnState::error(e));
+            return;
+        }
+        set_state(VpnState::disconnected());
         let _ = connect_blocking();
     });
+}
+
+/// Called from supervisor watch when daemon exits unexpectedly (Throne `onCoreExited`).
+pub(crate) fn notify_daemon_died() {
+    let kind = state().kind;
+    if !matches!(kind, VpnStateKind::Connected | VpnStateKind::Connecting) {
+        return;
+    }
+    match supervisor::crash_backoff() {
+        Err(()) => {
+            app_log::append("[vpn] daemon gave up after crashes");
+            set_state(VpnState::error(i18n::t("Connection lost")));
+        }
+        Ok(delay) => {
+            app_log::append(&format!("[vpn] daemon died — resume in {delay:?}"));
+            set_state(VpnState::connecting());
+            thread::spawn(move || {
+                thread::sleep(delay);
+                if state().kind != VpnStateKind::Connecting {
+                    return;
+                }
+                // Leave Connecting so connect_blocking is not short-circuited as busy-stuck.
+                set_state(VpnState::disconnected());
+                let _ = connect_blocking();
+            });
+        }
+    }
 }
 
 pub fn ensure_stopped() {
@@ -195,6 +230,7 @@ fn connect_blocking() -> Result<(), String> {
 
     match result {
         Ok(()) => {
+            supervisor::reset_fails();
             set_state(VpnState::connected());
             thread::spawn(uplink::flush_dns_cache);
             spawn_health();
@@ -340,6 +376,10 @@ fn spawn_health() {
                 ConnectTimeouts::HEALTH_INTERVAL_MS as u64,
             ));
             if state().kind != VpnStateKind::Connected {
+                return;
+            }
+            // Daemon watch owns crash/resume; don't race it with diag Error.
+            if !supervisor::is_up() {
                 return;
             }
             if servers::loading() {

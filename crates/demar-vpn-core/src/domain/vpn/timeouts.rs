@@ -12,6 +12,11 @@ impl ConnectTimeouts {
     pub const HEALTH_FAIL_LIMIT: u32 = 2;
     pub const SWITCH_SETTLE_MS: u32 = 100;
     pub const DIAG_PORT_CLOSE_MS: u32 = 1_200;
+    /// Throne CoreSupervisor: unexpected daemon exits before give-up.
+    pub const CORE_GIVE_UP: u32 = 5;
+    pub const CORE_BACKOFF_BASE_MS: u32 = 500;
+    pub const CORE_BACKOFF_CAP_MS: u32 = 30_000;
+    pub const CORE_INTENT_DELAY_MS: u32 = 200;
 }
 
 /// sing-box diag inbound (parity C# `SingBoxTags`).
@@ -31,5 +36,7 @@ mod tests {
         assert_eq!(ConnectTimeouts::WATCHDOG_MS, 37_000);
         assert_eq!(ConnectTimeouts::STARTUP_MS, 10_000);
         assert_eq!(ConnectTimeouts::HEALTH_INTERVAL_MS, 25_000);
+        assert_eq!(ConnectTimeouts::CORE_GIVE_UP, 5);
+        assert_eq!(ConnectTimeouts::CORE_BACKOFF_CAP_MS, 30_000);
     }
 }
