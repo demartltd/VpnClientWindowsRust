@@ -232,8 +232,7 @@ fn self_bypass_exes(user: &[String]) -> Vec<String> {
         .filter(|s| !s.is_empty())
         .collect();
     out.push(exe::SING_BOX.into());
-    out.push("demar-vpn-gui.exe".into());
-    out.push("demar vpn.exe".into());
+    out.push("demarvpn.exe".into());
     if let Some(self_name) = std::env::current_exe()
         .ok()
         .and_then(|p| p.file_name().map(|s| s.to_string_lossy().to_lowercase()))
@@ -291,8 +290,7 @@ mod tests {
         assert!(j.contains("\"listen_port\": 10808"));
         assert!(j.contains("\"stack\": \"system\""));
         assert!(j.contains("sing-box.exe"));
-        assert!(j.contains("demar-vpn-gui.exe"));
-        assert!(j.contains("demar vpn.exe"));
+        assert!(j.contains("demarvpn.exe"));
         assert!(j.contains("\"type\": \"hysteria2\""));
         assert!(j.contains("salamander"));
         assert!(j.contains("hijack-dns"));

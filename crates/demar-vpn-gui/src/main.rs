@@ -84,7 +84,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let name = demar_vpn_core::version::name();
     let code = demar_vpn_core::version::code();
     let ver = format!("{name} ({code})");
-    ui.set_app_title(format!("Demar VPN {ver}").into());
+    ui.set_app_title("Demar VPN".into());
     ui.set_version_line(format!("Demar VPN - {name} - Windows").into());
     let core = demar_vpn_core::paths::singbox_label();
     ui.set_core_line(core.clone().into());
@@ -165,6 +165,8 @@ fn main() -> Result<(), slint::PlatformError> {
             move || {
                 if let Some(ui) = ui_weak.upgrade() {
                     win32::apply_dwm_shadow(ui.window());
+                    // After first layout — early WM_SETICON can be cleared by Slint/winit.
+                    win32::apply_app_icon(ui.window());
                 }
             },
         );

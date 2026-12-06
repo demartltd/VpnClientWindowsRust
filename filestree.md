@@ -45,8 +45,9 @@ demar_vpn_windows_rust/
 │   │       ├── engine.rs          # sing-box JobObject + diag wait
 │   │       ├── rpc.rs             # named-pipe client + RPC
 │   │       └── wintun.rs          # netsh delete DemarVPN
-│   └── demar-vpn-gui/             # bin demar-vpn-gui — Slint dark Demar
-│       ├── build.rs
+│   └── demar-vpn-gui/             # cargo bin DemarVPN → DemarVPN.exe
+│       ├── build.rs               # Slint + winresource (AppIcon.ico)
+│       ├── assets/                # AppIcon.ico
 │       ├── src/
 │       │   ├── main.rs            # init + thin shell wire + ensure_stopped on close
 │       │   ├── auth_bridge/       # account / login / handoff / promo
@@ -64,7 +65,7 @@ demar_vpn_windows_rust/
 │           ├── theme.slint
 │           ├── translations/
 │           ├── fonts/             # Material Icons
-│           ├── flags/             # language ISO + countries/ (ISO2 PNG)
+│           ├── flags/countries/   # ISO2 PNG (languages + servers)
 │           ├── components/        # demar_field, edit_shortcut (VK/ToUnicodeEx), copyable, …
 │           └── pages/             # home, servers, settings, app_settings, tun_settings,
 │                                  # document, service_menu, account
@@ -76,7 +77,7 @@ demar_vpn_windows_rust/
     ├── journal.ps1
     ├── sync_locales.ps1
     └── for_builds/
-        ├── build_windows.ps1      # test + build + copy daemon/native/rule-sets beside exe
+        ├── build_windows.ps1      # test + build → DemarVPN.exe + daemon/native/rule-sets
         ├── singbox-fetch.ps1
         └── sync_rulesets.ps1
 ```

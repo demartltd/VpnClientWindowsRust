@@ -16,7 +16,7 @@
 ## Process model
 
 ```
-demar-vpn-gui.exe (asInvoker)
+DemarVPN.exe (asInvoker; cargo bin DemarVPN)
   └─ named pipe server  ←  demar-vpn-daemon.exe (elevated via Scheduled Task grant)
                               └─ sing-box.exe (JobObject KILL_ON_JOB_CLOSE)
 ```

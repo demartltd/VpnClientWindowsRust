@@ -5,9 +5,10 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use slint::{ComponentHandle, Image, Model, ModelRc, SharedString, VecModel};
+use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::auth_bridge;
+use crate::servers_bridge;
 use crate::snackbar::{self, Snackbar};
 use crate::traffic_bridge;
 use crate::ui_spawn;
@@ -40,13 +41,6 @@ fn placeholder_hosts() -> ModelRc<DeviceKv> {
     )
 }
 
-fn flag_image(code: &str) -> Image {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("ui/flags")
-        .join(format!("{code}.png"));
-    Image::load_from_path(&path).unwrap_or_default()
-}
-
 fn language_model(selected: &str) -> ModelRc<LangItem> {
     let items: Vec<LangItem> = demar_vpn_core::locale::languages()
         .into_iter()
@@ -54,7 +48,7 @@ fn language_model(selected: &str) -> ModelRc<LangItem> {
             selected: tag.eq_ignore_ascii_case(selected),
             tag: tag.into(),
             name: name.into(),
-            flag: flag_image(&flag_code),
+            flag: servers_bridge::country_flag(Some(&flag_code)),
         })
         .collect();
     ModelRc::new(VecModel::from(items))

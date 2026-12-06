@@ -7,9 +7,13 @@ use windows::Win32::Graphics::Dwm::{
     DwmExtendFrameIntoClientArea, DwmSetWindowAttribute, DWMNCRP_ENABLED, DWMWA_NCRENDERING_POLICY,
 };
 use windows::Win32::UI::Controls::MARGINS;
+use windows::core::HSTRING;
+use windows::Win32::Foundation::{LPARAM, WPARAM};
+use windows::Win32::UI::Shell::ExtractIconExW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetForegroundWindow, GetWindowLongPtrW, SetWindowLongPtrW, SystemParametersInfoW, GWL_STYLE,
-    SPI_GETWORKAREA, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, WS_MAXIMIZEBOX,
+    GetForegroundWindow, GetWindowLongPtrW, SendMessageW, SetWindowLongPtrW, SystemParametersInfoW,
+    GWL_STYLE, HICON, ICON_BIG, ICON_SMALL, SPI_GETWORKAREA, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS,
+    WM_SETICON, WS_MAXIMIZEBOX,
 };
 
 /// Parity C#: min 400×620, max 1300×900, default 480×700 (physical px in window_size file).
@@ -51,6 +55,36 @@ pub fn is_foreground(window: &Window) -> bool {
         return false;
     };
     unsafe { GetForegroundWindow() == ours }
+}
+
+/// Taskbar / Alt+Tab via ExtractIconExW → WM_SETICON (ICON_BIG + ICON_SMALL).
+pub fn apply_app_icon(window: &Window) {
+    let Some(hwnd) = hwnd(window) else { return };
+    let Ok(exe) = std::env::current_exe() else { return };
+    let path = HSTRING::from(exe.as_os_str());
+    let mut large = HICON::default();
+    let mut small = HICON::default();
+    if unsafe { ExtractIconExW(&path, 0, Some(&mut large), Some(&mut small), 1) } == 0 {
+        return;
+    }
+    unsafe {
+        if !large.is_invalid() {
+            SendMessageW(
+                hwnd,
+                WM_SETICON,
+                Some(WPARAM(ICON_BIG as usize)),
+                Some(LPARAM(large.0 as isize)),
+            );
+        }
+        if !small.is_invalid() {
+            SendMessageW(
+                hwnd,
+                WM_SETICON,
+                Some(WPARAM(ICON_SMALL as usize)),
+                Some(LPARAM(small.0 as isize)),
+            );
+        }
+    }
 }
 
 /// OS drop-shadow only. Corner radius is Slint-only.

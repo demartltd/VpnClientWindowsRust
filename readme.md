@@ -63,7 +63,7 @@ Native runtime:
 
 Version: `version.properties` (`1.0.45` / `49`).
 
-Artifacts (after build script): `target/debug|release/demar-vpn-gui.exe`, `demar-vpn-daemon.exe`, `native/bin/*`, `assets/rule-sets/*.srs`.
+Artifacts (after build script): `target/debug|release/DemarVPN.exe`, `demar-vpn-daemon.exe`, `native/bin/*`, `assets/rule-sets/*.srs`.
 
 ---
 
