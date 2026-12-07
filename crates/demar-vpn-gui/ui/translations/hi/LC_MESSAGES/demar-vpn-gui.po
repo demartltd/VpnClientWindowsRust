@@ -9,12 +9,6 @@ msgstr "कनेक्टेड"
 msgid "Not selected"
 msgstr "चयनित नहीं"
 
-msgid "Account"
-msgstr "खाता"
-
-msgid "Sign in to manage subscription and profile"
-msgstr "सदस्यता और प्रोफ़ाइल प्रबंधित करने के लिए साइन इन करें"
-
 msgid "ID copied"
 msgstr "ID कॉपी हो गया"
 
@@ -69,9 +63,6 @@ msgstr "1 खाली स्थान"
 msgid "Change"
 msgstr "बदलें"
 
-msgid "Sign in"
-msgstr "साइन इन"
-
 msgid "Sign out"
 msgstr "साइन आउट"
 
@@ -107,93 +98,6 @@ msgstr "प्रश्न पूछें या ऐप में मदद ल
 
 msgid "Language"
 msgstr "भाषा"
-
-msgid "Create ticket"
-msgstr "टिकट बनाएँ"
-
-msgid "No tickets yet"
-msgstr "अभी कोई टिकट नहीं"
-
-msgid "No messages"
-msgstr "कोई संदेश नहीं"
-
-msgid "Open"
-msgstr "खुला"
-
-msgid "Closed"
-msgstr "बंद"
-
-msgid "Choose a topic"
-msgstr "विषय चुनें"
-
-msgid "Select a topic for your request"
-msgstr "अपने अनुरोध के लिए विषय चुनें"
-
-msgid "No topics available"
-msgstr "कोई विषय उपलब्ध नहीं"
-
-msgid "Message"
-msgstr "संदेश"
-
-msgid "Send"
-msgstr "भेजें"
-
-msgid "Attach"
-msgstr "अटैच करें"
-
-msgid "You can attach up to 10 photos"
-msgstr "आप 10 तक फ़ोटो संलग्न कर सकते हैं"
-
-msgid "Ticket #{0}"
-msgstr "टिकट #{0}"
-
-msgid "Open ticket"
-msgstr "खुला टिकट"
-
-msgid "You already have an open ticket. Create a new one?"
-msgstr "आपके पास पहले से खुला टिकट है। नया बनाएँ?"
-
-msgid "Create new"
-msgstr "नया बनाएँ"
-
-msgid "This ticket was opened in another source. Reply there or create a new ticket."
-msgstr "यह टिकट किसी अन्य स्रोत में खोला गया। वहीं जवाब दें या नया टिकट बनाएँ।"
-
-msgid "This ticket is closed"
-msgstr "यह टिकट बंद है"
-
-msgid "Edit"
-msgstr "संपादित करें"
-
-msgid "Copy"
-msgstr "कॉपी"
-
-msgid "Delete"
-msgstr "हटाएँ"
-
-msgid "Save"
-msgstr "सहेजें"
-
-msgid "Editing"
-msgstr "संपादन"
-
-msgid "Message deleted"
-msgstr "संदेश हटाया गया"
-
-msgid "Attachment"
-msgstr "अटैचमेंट"
-
-msgid "File must not exceed 25 MB"
-msgstr "फ़ाइल 25 MB से अधिक नहीं होनी चाहिए"
-
-msgid "Could not open file picker"
-msgstr "फ़ाइल चयनकर्ता नहीं खुल सका"
-
-msgid "Could not reach api. Try again"
-msgstr "api से संपर्क नहीं हो सका। फिर कोशिश करें"
-
-msgid "Copied"
-msgstr "कॉपी हो गया"
 
 msgid "Invite friends with a link"
 msgstr "लिंक से मित्रों को आमंत्रित करें"
@@ -408,9 +312,6 @@ msgstr "ऐप और VPN कोर संदेश"
 msgid "Empty so far"
 msgstr "अभी खाली"
 
-msgid "Show journal"
-msgstr "जर्नल दिखाएँ"
-
 msgid "Clear"
 msgstr "साफ़ करें"
 
@@ -425,15 +326,6 @@ msgstr "जर्नल खाली है — साझा करने के
 
 msgid "Journal copied to clipboard."
 msgstr "जर्नल क्लिपबोर्ड पर कॉपी हो गया।"
-
-msgid "Could not share journal: {0}"
-msgstr "जर्नल साझा नहीं हो सका: {0}"
-
-msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
-msgstr "Demar VPN — Hysteria2 / sing-box क्लाइंट।\n\nविवरण प्रोजेक्ट रिपॉज़िटरी में।"
-
-msgid "Text copied to clipboard"
-msgstr "टेक्स्ट क्लिपबोर्ड पर कॉपी हो गया"
 
 msgid "Sign in / Register"
 msgstr "साइन इन / पंजीकरण"
@@ -456,12 +348,6 @@ msgstr "अमान्य ईमेल"
 msgid "Could not sign in. Try again"
 msgstr "साइन इन नहीं हो सका। फिर कोशिश करें"
 
-msgid "No connection to the server. Check the internet and try again"
-msgstr "सर्वर से कनेक्शन नहीं। इंटरनेट जाँचें और फिर कोशिश करें"
-
-msgid "Could not load the document. Check the internet and try again"
-msgstr "दस्तावेज़ लोड नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें"
-
 msgid "Account not found"
 msgstr "खाता नहीं मिला"
 
@@ -479,9 +365,6 @@ msgstr "साइन इन हो गया"
 
 msgid "No servers available for your subscription"
 msgstr "आपकी सब्सक्रिप्शन के लिए कोई सर्वर उपलब्ध नहीं"
-
-msgid "Retry"
-msgstr "फिर कोशिश"
 
 msgid "Servers updated"
 msgstr "सर्वर अपडेट हुए"
@@ -516,32 +399,8 @@ msgstr "कनेक्शन टूट गया"
 msgid "Server unavailable"
 msgstr "सर्वर उपलब्ध नहीं"
 
-msgid "Connection cancelled (UAC)"
-msgstr "कनेक्शन रद्द (UAC)"
-
 msgid "No permission for TUN. Confirm the UAC prompt when connecting."
 msgstr "TUN की अनुमति नहीं। कनेक्ट करते समय UAC पुष्टि करें।"
-
-msgid "Update available"
-msgstr "अपडेट उपलब्ध"
-
-msgid "Installed version {0}. Available {1}."
-msgstr "इंस्टॉल संस्करण {0}. उपलब्ध {1}."
-
-msgid "Update now"
-msgstr "अभी अपडेट करें"
-
-msgid "On next launch"
-msgstr "अगले लॉन्च पर"
-
-msgid "Could not download the update"
-msgstr "अपडेट डाउनलोड नहीं हो सका"
-
-msgid "Update file is corrupt (SHA-256). Try again."
-msgstr "अपडेट फ़ाइल खराब है (SHA-256)। फिर कोशिश करें।"
-
-msgid "Downloading"
-msgstr "डाउनलोड हो रहा है"
 
 msgid "{0} day"
 msgstr "{0} दिन"
@@ -591,15 +450,84 @@ msgstr "{0} मिनट"
 msgid "{0} minutes"
 msgstr "{0} मिनट"
 
-msgid "News"
-msgstr "समाचार"
+msgid "Ad Block"
+msgstr "विज्ञापन ब्लॉक"
 
-msgid "Product updates and announcements."
-msgstr "उत्पाद अपडेट और घोषणाएँ।"
+msgid "April"
+msgstr "अप्रैल"
+
+msgid "August"
+msgstr "अगस्त"
+
+msgid "Connecting…"
+msgstr "कनेक्ट हो रहा है…"
+
+msgid "day after tomorrow"
+msgstr "परसों"
+
+msgid "December"
+msgstr "दिसंबर"
+
+msgid "Disconnected"
+msgstr "डिस्कनेक्टेड"
+
+msgid "Disconnecting…"
+msgstr "डिस्कनेक्ट हो रहा है…"
+
+msgid "February"
+msgstr "फ़रवरी"
 
 msgid "Important"
 msgstr "महत्वपूर्ण"
 
+msgid "January"
+msgstr "जनवरी"
+
+msgid "July"
+msgstr "जुलाई"
+
+msgid "June"
+msgstr "जून"
+
+msgid "March"
+msgstr "मार्च"
+
+msgid "May"
+msgstr "मई"
+
+msgid "News"
+msgstr "समाचार"
+
+msgid "No running apps with a window"
+msgstr "विंडो वाले चलते ऐप नहीं"
+
+msgid "November"
+msgstr "नवंबर"
+
+msgid "October"
+msgstr "अक्टूबर"
+
+msgid "OK"
+msgstr "ठीक"
+
+msgid "Product updates and announcements."
+msgstr "उत्पाद अपडेट और घोषणाएँ।"
+
+msgid "Routing"
+msgstr "रूटिंग"
+
 msgid "Security alerts and critical account notices."
 msgstr "सुरक्षा अलर्ट और महत्वपूर्ण खाता सूचनाएँ।"
+
+msgid "September"
+msgstr "सितंबर"
+
+msgid "Signed out"
+msgstr "साइन आउट"
+
+msgid "sing-box — not bundled"
+msgstr "sing-box — शामिल नहीं"
+
+msgid "tomorrow"
+msgstr "कल"
 

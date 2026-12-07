@@ -331,6 +331,8 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
                 match i {
                     2 => traffic_bridge::open_traffic_sheet(&ui),
                     0 | 1 => auth_bridge::open_subscription_alert(&ui, i),
+                    3 => crate::pay_bridge::present_pay_result(&ui, true),
+                    4 => crate::pay_bridge::present_pay_result(&ui, false),
                     _ => ui.set_sheet_kind(i),
                 }
             }
@@ -345,13 +347,23 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         });
     }
     {
-        let snacks = snacks.clone();
         let ui_weak = ui.as_weak();
         ui.on_sheet_action(move || {
             if let Some(ui) = ui_weak.upgrade() {
+                let kind = ui.get_sheet_kind();
                 ui.set_sheet_kind(-1);
+                match kind {
+                    0 => crate::pay_bridge::open_checkout(
+                        &ui,
+                        demar_vpn_core::pay::CheckoutIntent::Renew,
+                    ),
+                    1 => crate::pay_bridge::open_checkout(
+                        &ui,
+                        demar_vpn_core::pay::CheckoutIntent::Buy,
+                    ),
+                    _ => {}
+                }
             }
-            snacks.borrow_mut().show_soon();
         });
     }
     {

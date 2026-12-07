@@ -9,12 +9,6 @@ msgstr "接続済み"
 msgid "Not selected"
 msgstr "未選択"
 
-msgid "Account"
-msgstr "アカウント"
-
-msgid "Sign in to manage subscription and profile"
-msgstr "サブスクリプションとプロフィールを管理するにはサインインしてください"
-
 msgid "ID copied"
 msgstr "ID をコピーしました"
 
@@ -69,9 +63,6 @@ msgstr "空き枠 1"
 msgid "Change"
 msgstr "変更"
 
-msgid "Sign in"
-msgstr "サインイン"
-
 msgid "Sign out"
 msgstr "サインアウト"
 
@@ -107,93 +98,6 @@ msgstr "質問する、またはアプリのヘルプを受ける"
 
 msgid "Language"
 msgstr "言語"
-
-msgid "Create ticket"
-msgstr "チケットを作成"
-
-msgid "No tickets yet"
-msgstr "チケットはまだありません"
-
-msgid "No messages"
-msgstr "メッセージなし"
-
-msgid "Open"
-msgstr "オープン"
-
-msgid "Closed"
-msgstr "クローズ"
-
-msgid "Choose a topic"
-msgstr "トピックを選択"
-
-msgid "Select a topic for your request"
-msgstr "リクエストのトピックを選択"
-
-msgid "No topics available"
-msgstr "利用可能なトピックがありません"
-
-msgid "Message"
-msgstr "メッセージ"
-
-msgid "Send"
-msgstr "送信"
-
-msgid "Attach"
-msgstr "添付"
-
-msgid "You can attach up to 10 photos"
-msgstr "写真は最大 10 枚まで添付できます"
-
-msgid "Ticket #{0}"
-msgstr "チケット #{0}"
-
-msgid "Open ticket"
-msgstr "オープンなチケット"
-
-msgid "You already have an open ticket. Create a new one?"
-msgstr "すでにオープンなチケットがあります。新規作成しますか？"
-
-msgid "Create new"
-msgstr "新規作成"
-
-msgid "This ticket was opened in another source. Reply there or create a new ticket."
-msgstr "このチケットは別の経路で開かれました。そちらで返信するか、新しいチケットを作成してください。"
-
-msgid "This ticket is closed"
-msgstr "このチケットはクローズされています"
-
-msgid "Edit"
-msgstr "編集"
-
-msgid "Copy"
-msgstr "コピー"
-
-msgid "Delete"
-msgstr "削除"
-
-msgid "Save"
-msgstr "保存"
-
-msgid "Editing"
-msgstr "編集中"
-
-msgid "Message deleted"
-msgstr "メッセージを削除しました"
-
-msgid "Attachment"
-msgstr "添付ファイル"
-
-msgid "File must not exceed 25 MB"
-msgstr "ファイルは 25 MB 以下である必要があります"
-
-msgid "Could not open file picker"
-msgstr "ファイル選択を開けませんでした"
-
-msgid "Could not reach api. Try again"
-msgstr "api に接続できません。もう一度お試しください"
-
-msgid "Copied"
-msgstr "コピーしました"
 
 msgid "Invite friends with a link"
 msgstr "リンクで友達を招待"
@@ -408,9 +312,6 @@ msgstr "アプリと VPN コアのメッセージ"
 msgid "Empty so far"
 msgstr "まだ空です"
 
-msgid "Show journal"
-msgstr "ジャーナルを表示"
-
 msgid "Clear"
 msgstr "クリア"
 
@@ -425,15 +326,6 @@ msgstr "ジャーナルが空のため共有するものがありません。"
 
 msgid "Journal copied to clipboard."
 msgstr "ジャーナルをクリップボードにコピーしました。"
-
-msgid "Could not share journal: {0}"
-msgstr "ジャーナルを共有できませんでした: {0}"
-
-msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
-msgstr "Demar VPN — Hysteria2 / sing-box クライアント。\n\n詳細はプロジェクトリポジトリを参照してください。"
-
-msgid "Text copied to clipboard"
-msgstr "テキストをクリップボードにコピーしました"
 
 msgid "Sign in / Register"
 msgstr "サインイン / 登録"
@@ -456,12 +348,6 @@ msgstr "無効なメールアドレス"
 msgid "Could not sign in. Try again"
 msgstr "サインインできませんでした。もう一度お試しください"
 
-msgid "No connection to the server. Check the internet and try again"
-msgstr "サーバーに接続できません。インターネットを確認して再試行してください"
-
-msgid "Could not load the document. Check the internet and try again"
-msgstr "書類を読み込めませんでした。インターネットを確認して再試行してください"
-
 msgid "Account not found"
 msgstr "アカウントが見つかりません"
 
@@ -479,9 +365,6 @@ msgstr "サインインしました"
 
 msgid "No servers available for your subscription"
 msgstr "サブスクリプションで利用できるサーバーがありません"
-
-msgid "Retry"
-msgstr "再試行"
 
 msgid "Servers updated"
 msgstr "サーバーを更新しました"
@@ -516,32 +399,8 @@ msgstr "接続が切断されました"
 msgid "Server unavailable"
 msgstr "サーバーを利用できません"
 
-msgid "Connection cancelled (UAC)"
-msgstr "接続がキャンセルされました (UAC)"
-
 msgid "No permission for TUN. Confirm the UAC prompt when connecting."
 msgstr "TUNの権限がありません。接続時にUACプロンプトを承認してください。"
-
-msgid "Update available"
-msgstr "アップデートがあります"
-
-msgid "Installed version {0}. Available {1}."
-msgstr "インストール済みバージョン {0}。利用可能 {1}。"
-
-msgid "Update now"
-msgstr "今すぐ更新"
-
-msgid "On next launch"
-msgstr "次回起動時"
-
-msgid "Could not download the update"
-msgstr "アップデートをダウンロードできませんでした"
-
-msgid "Update file is corrupt (SHA-256). Try again."
-msgstr "アップデートファイルが破損しています (SHA-256)。もう一度お試しください。"
-
-msgid "Downloading"
-msgstr "ダウンロード中"
 
 msgid "{0} day"
 msgstr "{0} 日"
@@ -591,15 +450,84 @@ msgstr "{0}分"
 msgid "{0} minutes"
 msgstr "{0}分"
 
-msgid "News"
-msgstr "ニュース"
+msgid "Ad Block"
+msgstr "広告ブロック"
 
-msgid "Product updates and announcements."
-msgstr "製品の更新とお知らせ。"
+msgid "April"
+msgstr "4月"
+
+msgid "August"
+msgstr "8月"
+
+msgid "Connecting…"
+msgstr "接続中…"
+
+msgid "day after tomorrow"
+msgstr "明後日"
+
+msgid "December"
+msgstr "12月"
+
+msgid "Disconnected"
+msgstr "切断済み"
+
+msgid "Disconnecting…"
+msgstr "切断中…"
+
+msgid "February"
+msgstr "2月"
 
 msgid "Important"
 msgstr "重要"
 
+msgid "January"
+msgstr "1月"
+
+msgid "July"
+msgstr "7月"
+
+msgid "June"
+msgstr "6月"
+
+msgid "March"
+msgstr "3月"
+
+msgid "May"
+msgstr "5月"
+
+msgid "News"
+msgstr "ニュース"
+
+msgid "No running apps with a window"
+msgstr "ウィンドウ付きの実行中アプリなし"
+
+msgid "November"
+msgstr "11月"
+
+msgid "October"
+msgstr "10月"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Product updates and announcements."
+msgstr "製品の更新とお知らせ。"
+
+msgid "Routing"
+msgstr "ルーティング"
+
 msgid "Security alerts and critical account notices."
 msgstr "セキュリティ警告と重要なアカウント通知。"
+
+msgid "September"
+msgstr "9月"
+
+msgid "Signed out"
+msgstr "サインアウトしました"
+
+msgid "sing-box — not bundled"
+msgstr "sing-box — 同梱なし"
+
+msgid "tomorrow"
+msgstr "明日"
 

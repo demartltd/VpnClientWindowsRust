@@ -31,12 +31,13 @@ demar_vpn_windows_rust/
 │   │       ├── tun_groups.rs      # GET /tun → windows[] + sites[]
 │   │       ├── subscription_alert.rs
 │   │       ├── windows_release.rs # GET /windows/version + prefer_beta
-│   │       ├── protocol.rs        # demarvpn:// + oauth handoff
+│   │       ├── protocol.rs        # demarvpn:// auth|pay|account (+ open/)
 │   │       ├── app_log.rs         # 512-line journal
 │   │       ├── device.rs          # DeviceIdentity
 │   │       ├── locale.rs          # LocaleStore + plurals
 │   │       ├── i18n.rs            # Catalog::t from JSON
 │   │       ├── legal.rs           # ToS/PP
+│   │       ├── pay.rs             # /vpn/pay/plans|create + CheckoutIntent
 │   │       ├── social.rs          # SocialLinks
 │   │       └── domain/vpn/        # timeouts, tags, plan, profiles, reach, tun/
 │   ├── demar-vpn-daemon/          # bin demar-vpn-daemon — supervises sing-box (Throne-style)
@@ -53,6 +54,7 @@ demar_vpn_windows_rust/
 │       │   ├── auth_bridge/       # account / login / handoff / promo
 │       │   ├── servers_bridge.rs  # servers list / home card / VPN connect UI
 │       │   ├── traffic_bridge.rs  # traffic sheet + donut
+│       │   ├── pay_bridge/        # checkout / compare / pay return / deep links
 │       │   ├── docs_bridge.rs     # legal documents
 │       │   ├── journal_bridge.rs  # AppLog journal UI
 │       │   ├── settings_bridge.rs # language / service menu / beta / startup
@@ -66,7 +68,7 @@ demar_vpn_windows_rust/
 │           ├── translations/
 │           ├── fonts/             # Material Icons
 │           ├── flags/countries/   # ISO2 PNG (languages + servers)
-│           ├── components/        # demar_field, edit_shortcut (VK/ToUnicodeEx), copyable, …
+│           ├── components/        # checkout_sheet, plan_compare_sheet, bottom_sheet, …
 │           └── pages/             # home, servers, settings, app_settings, tun_settings,
 │                                  # document, service_menu, account
 ├── assets/
@@ -75,7 +77,6 @@ demar_vpn_windows_rust/
 ├── native/bin/                    # gitignore — sing-box.exe, wintun, libcronet
 └── scripts/
     ├── journal.ps1
-    ├── sync_locales.ps1
     └── for_builds/
         ├── build_windows.ps1      # test + build → DemarVPN.exe + daemon/native/rule-sets
         ├── singbox-fetch.ps1

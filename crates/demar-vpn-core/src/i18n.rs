@@ -1,4 +1,4 @@
-//! String catalog — key = English source (parity C# `Catalog` / `Locales/*.cs`).
+//! String catalog — key = English source text (`locales/*.json`).
 
 use std::collections::HashMap;
 use std::sync::OnceLock;

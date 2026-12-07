@@ -354,7 +354,7 @@ pub fn wire(ui: &AppWindow, _snacks: Rc<RefCell<Snackbar>>) {
                 return;
             };
             if p.is_locked() {
-                snackbar::show(SnackKind::Warning, i18n::t("Premium servers"));
+                crate::pay_bridge::open_checkout(&ui, demar_vpn_core::pay::CheckoutIntent::Buy);
                 return;
             }
             let same = controller::selected().as_ref().map(|s| s.id.as_str()) == Some(id);

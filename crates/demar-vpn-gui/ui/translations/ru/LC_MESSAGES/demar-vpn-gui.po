@@ -9,12 +9,6 @@ msgstr "Подключено"
 msgid "Not selected"
 msgstr "Не выбран"
 
-msgid "Account"
-msgstr "Аккаунт"
-
-msgid "Sign in to manage subscription and profile"
-msgstr "Войдите, чтобы управлять подпиской и профилем"
-
 msgid "ID copied"
 msgstr "ID скопирован"
 
@@ -69,9 +63,6 @@ msgstr "Есть 1 свободное место"
 msgid "Change"
 msgstr "Изменить"
 
-msgid "Sign in"
-msgstr "Войти"
-
 msgid "Sign out"
 msgstr "Выйти"
 
@@ -107,93 +98,6 @@ msgstr "Задать вопрос или получить помощь по пр
 
 msgid "Language"
 msgstr "Язык"
-
-msgid "Create ticket"
-msgstr "Создать тикет"
-
-msgid "No tickets yet"
-msgstr "Тикетов пока нет"
-
-msgid "No messages"
-msgstr "Нет сообщений"
-
-msgid "Open"
-msgstr "Открыт"
-
-msgid "Closed"
-msgstr "Закрыт"
-
-msgid "Choose a topic"
-msgstr "Выберите тему"
-
-msgid "Select a topic for your request"
-msgstr "Тема обращения"
-
-msgid "No topics available"
-msgstr "Темы недоступны"
-
-msgid "Message"
-msgstr "Сообщение"
-
-msgid "Send"
-msgstr "Отправить"
-
-msgid "Attach"
-msgstr "Вложение"
-
-msgid "You can attach up to 10 photos"
-msgstr "Можно прикрепить не больше 10 фото"
-
-msgid "Ticket #{0}"
-msgstr "Тикет #{0}"
-
-msgid "Open ticket"
-msgstr "Открытый тикет"
-
-msgid "You already have an open ticket. Create a new one?"
-msgstr "У вас уже есть открытый тикет, создать новый?"
-
-msgid "Create new"
-msgstr "Создать новый"
-
-msgid "This ticket was opened in another source. Reply there or create a new ticket."
-msgstr "Тикет открыт в другом источнике. Ответьте там или создайте новый."
-
-msgid "This ticket is closed"
-msgstr "Тикет закрыт"
-
-msgid "Edit"
-msgstr "Изменить"
-
-msgid "Copy"
-msgstr "Скопировать"
-
-msgid "Delete"
-msgstr "Удалить"
-
-msgid "Save"
-msgstr "Сохранить"
-
-msgid "Editing"
-msgstr "Редактирование"
-
-msgid "Message deleted"
-msgstr "Сообщение удалено"
-
-msgid "Attachment"
-msgstr "Вложение"
-
-msgid "File must not exceed 25 MB"
-msgstr "Файл не должен превышать 25 МБ"
-
-msgid "Could not open file picker"
-msgstr "Не удалось открыть выбор файла"
-
-msgid "Could not reach api. Try again"
-msgstr "Не удалось связаться с api. Попробуйте снова"
-
-msgid "Copied"
-msgstr "Скопировано"
 
 msgid "Invite friends with a link"
 msgstr "Пригласите друзей по ссылке"
@@ -408,9 +312,6 @@ msgstr "Сообщения приложения и ядра VPN"
 msgid "Empty so far"
 msgstr "Пока пусто"
 
-msgid "Show journal"
-msgstr "Показать журнал"
-
 msgid "Clear"
 msgstr "Очистить"
 
@@ -425,15 +326,6 @@ msgstr "Журнал пуст — нечего отправить."
 
 msgid "Journal copied to clipboard."
 msgstr "Журнал скопирован в буфер обмена."
-
-msgid "Could not share journal: {0}"
-msgstr "Не удалось поделиться журналом: {0}"
-
-msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
-msgstr "Demar VPN — клиент Hysteria2 / sing-box.\n\nПодробности в репозитории проекта."
-
-msgid "Text copied to clipboard"
-msgstr "Текст скопирован в буфер обмена"
 
 msgid "Sign in / Register"
 msgstr "Вход/Регистрация"
@@ -456,12 +348,6 @@ msgstr "Неправильный email"
 msgid "Could not sign in. Try again"
 msgstr "Не удалось войти. Попробуйте ещё раз"
 
-msgid "No connection to the server. Check the internet and try again"
-msgstr "Нет связи с сервером. Проверьте интернет и попробуйте снова"
-
-msgid "Could not load the document. Check the internet and try again"
-msgstr "Не удалось загрузить документ. Проверьте интернет и попробуйте снова"
-
 msgid "Account not found"
 msgstr "Аккаунт не найден"
 
@@ -479,9 +365,6 @@ msgstr "Вход выполнен"
 
 msgid "No servers available for your subscription"
 msgstr "Нет доступных серверов для вашей подписки"
-
-msgid "Retry"
-msgstr "Повторить"
 
 msgid "Servers updated"
 msgstr "Серверы обновлены"
@@ -516,32 +399,8 @@ msgstr "Соединение потеряно"
 msgid "Server unavailable"
 msgstr "Сервер недоступен"
 
-msgid "Connection cancelled (UAC)"
-msgstr "Подключение отменено (UAC)"
-
 msgid "No permission for TUN. Confirm the UAC prompt when connecting."
 msgstr "Нет прав для TUN. Подтвердите запрос UAC при подключении."
-
-msgid "Update available"
-msgstr "Доступно обновление"
-
-msgid "Installed version {0}. Available {1}."
-msgstr "Установлена версия {0}. Доступна {1}."
-
-msgid "Update now"
-msgstr "Обновить сейчас"
-
-msgid "On next launch"
-msgstr "При следующем запуске"
-
-msgid "Could not download the update"
-msgstr "Не удалось скачать обновление"
-
-msgid "Update file is corrupt (SHA-256). Try again."
-msgstr "Файл обновления повреждён (SHA-256). Попробуйте снова."
-
-msgid "Downloading"
-msgstr "Загрузка"
 
 msgid "{0} day"
 msgstr "{0} день"
@@ -591,15 +450,84 @@ msgstr "{0} минуты"
 msgid "{0} minutes"
 msgstr "{0} минут"
 
+msgid "Ad Block"
+msgstr "Блокировка рекламы"
+
+msgid "April"
+msgstr "апреля"
+
+msgid "August"
+msgstr "августа"
+
+msgid "Connecting…"
+msgstr "Подключение…"
+
+msgid "day after tomorrow"
+msgstr "послезавтра"
+
+msgid "December"
+msgstr "декабря"
+
+msgid "Disconnected"
+msgstr "Отключено"
+
+msgid "Disconnecting…"
+msgstr "Отключение…"
+
+msgid "February"
+msgstr "февраля"
+
+msgid "Important"
+msgstr "Важные"
+
+msgid "January"
+msgstr "января"
+
+msgid "July"
+msgstr "июля"
+
+msgid "June"
+msgstr "июня"
+
+msgid "March"
+msgstr "марта"
+
+msgid "May"
+msgstr "мая"
+
 msgid "News"
 msgstr "Новости"
 
-msgid "Product updates and announcements."
-msgstr "Обновления продукта и объявления."
+msgid "No running apps with a window"
+msgstr "Нет запущенных приложений с окном"
 
-msgid "Important"
-msgstr "Важное"
+msgid "November"
+msgstr "ноября"
+
+msgid "October"
+msgstr "октября"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Product updates and announcements."
+msgstr "Обновления продукта и анонсы."
+
+msgid "Routing"
+msgstr "Маршрутизация"
 
 msgid "Security alerts and critical account notices."
-msgstr "Оповещения безопасности и важные уведомления аккаунта."
+msgstr "Оповещения безопасности и критические уведомления аккаунта."
+
+msgid "September"
+msgstr "сентября"
+
+msgid "Signed out"
+msgstr "Вы вышли"
+
+msgid "sing-box — not bundled"
+msgstr "sing-box — не в комплекте"
+
+msgid "tomorrow"
+msgstr "завтра"
 

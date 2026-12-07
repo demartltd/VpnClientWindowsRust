@@ -24,13 +24,14 @@ pub use account::{
     apply_account_ui, bootstrap_async, check_version_async, evaluate_subscription_alerts,
     open_subscription_alert, refresh_account_async, start_background_refresh,
 };
-pub use handoff::{handle_handoff, poll_pending_handoff, start_handoff_poll};
+pub use handoff::{handle_auth_uri, poll_pending_handoff, start_handoff_poll};
 #[allow(unused_imports)]
 pub use login::{looks_like_email, open_login, reset_login, run_auth_bg, send_otp, AuthBg};
+pub use promo::clear_alert;
 
 use account::{notify_suppressed, set_notify, suppress_notify};
 use login::{looks_like_email as email_ok, ALERT_REGISTER, CHALLENGE, REGISTERING};
-use promo::{clear_alert, submit_promo};
+use promo::submit_promo;
 
 pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
     snackbar::install(snacks.clone());
@@ -43,10 +44,6 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
             win32::set_clipboard_text(&id);
             snacks.borrow_mut().show_success(i18n::t("ID copied"));
         });
-    }
-    {
-        let snacks = snacks.clone();
-        ui.on_account_purchase(move || snacks.borrow_mut().show_soon());
     }
     traffic_bridge::wire(ui, snacks.clone());
     {
@@ -84,6 +81,10 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
             let kind = ui.get_alert_kind();
             if kind == 3 {
                 submit_promo(&ui, ui_weak.clone());
+                return;
+            }
+            if crate::pay_bridge::is_checkout_promo_alert(kind) {
+                crate::pay_bridge::submit_checkout_promo(&ui, ui_weak.clone());
                 return;
             }
             if kind == ALERT_REGISTER {
@@ -143,8 +144,11 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         let ui_weak = ui.as_weak();
         ui.on_alert_input_accepted(move || {
             let Some(ui) = ui_weak.upgrade() else { return };
-            if ui.get_alert_kind() == 3 {
+            let kind = ui.get_alert_kind();
+            if kind == 3 {
                 submit_promo(&ui, ui_weak.clone());
+            } else if crate::pay_bridge::is_checkout_promo_alert(kind) {
+                crate::pay_bridge::submit_checkout_promo(&ui, ui_weak.clone());
             }
         });
     }

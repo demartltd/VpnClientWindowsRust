@@ -74,6 +74,7 @@ pub(super) fn finish_signed_in(ui: &AppWindow) {
     crate::servers_bridge::apply_ui(ui);
     suppress_notify(false);
     snackbar::show(SnackKind::Success, i18n::t("Signed in"));
+    crate::pay_bridge::maybe_open_pending(ui);
     let ui_weak = ui.as_weak();
     ui_spawn::spawn_bg(
         ui_weak,
@@ -91,6 +92,7 @@ pub(super) fn finish_signed_in(ui: &AppWindow) {
                     crate::servers_bridge::apply_ui(ui);
                 }
             }
+            crate::pay_bridge::warm_plans_bg();
         },
     );
 }

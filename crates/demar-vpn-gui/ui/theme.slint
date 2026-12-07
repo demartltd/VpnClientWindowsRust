@@ -90,6 +90,8 @@ export global DemarTheme {
     out property <string> icon-share: "\u{e80d}";
     // Settings Promo — Android `Icons.Filled.Tag`
     out property <string> icon-promo: "\u{e9ef}";
+    // Checkout promo — Android `Icons.Filled.LocalOffer`
+    out property <string> icon-local-offer: "\u{e54e}";
     // Settings Documents — Android `Icons.Filled.FolderOpen`
     out property <string> icon-docs: "\u{e2c8}";
     out property <string> icon-lock: "\u{e897}";
@@ -127,6 +129,19 @@ export global DemarTheme {
     // C# DemarSeedColor #3A6EA5 — Connected + selected row border @ 35%
     out property <color> seed: #3A6EA5;
     out property <color> seed-border: #3A6EA559;
+    // Checkout Apple tokens (C# SubscriptionCheckoutSheet currency + macOS pills)
+    out property <color> checkout-on-surface: #E0E2E8;
+    out property <color> checkout-selected-text: #000000;
+    out property <color> checkout-accent: #A4C9FF;
+    // Idle/unselected fills on checkout controls (~Material surface-container)
+    out property <color> checkout-idle: #43474E;
+    // Selected Plus/VIP segment — darker than idle
+    out property <color> checkout-seg-on: #2A2D32;
+    out property <color> seed-fill: #3A6EA524;      // α≈14% selected card/row fill
+    out property <color> seed-outline: #3A6EA573;   // α≈45% selected border
+    out property <color> seed-chip: #3A6EA526;      // α≈15% badge chip
+    out property <color> seed-segment: #3A6EA52E;   // α≈46 segment selected
+    out property <color> outline-faint: #B8C8DA33;  // outline @ 0.2 for unselected cards
     out property <color> row-border: #B8C8DA33;
     // ServerBadge — C# ARGB → Slint #RRGGBBAA
     out property <color> badge-plus-bg: #43A04747;

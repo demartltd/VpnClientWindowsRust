@@ -94,7 +94,7 @@ pub fn open_traffic_sheet(ui: &AppWindow) {
     ui.set_traffic_open(true);
 }
 
-pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
+pub fn wire(ui: &AppWindow, _snacks: Rc<RefCell<Snackbar>>) {
     {
         let ui_weak = ui.as_weak();
         ui.on_account_traffic(move || {
@@ -112,13 +112,15 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         });
     }
     {
-        let snacks = snacks.clone();
         let ui_weak = ui.as_weak();
         ui.on_traffic_increase(move || {
             if let Some(ui) = ui_weak.upgrade() {
                 ui.set_traffic_open(false);
+                crate::pay_bridge::open_checkout(
+                    &ui,
+                    demar_vpn_core::pay::CheckoutIntent::UpgradeTraffic,
+                );
             }
-            snacks.borrow_mut().show_soon();
         });
     }
 }

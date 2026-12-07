@@ -1,0 +1,491 @@
+import { DemarTheme } from "../theme.slint";
+import { BottomSheetChrome } from "./bottom_sheet.slint";
+import { DemarButton } from "./demar_button.slint";
+import { DemarIcon } from "./demar_icon.slint";
+
+export struct CheckoutPeriodRow {
+    id: string,
+    title: string,
+    price: string,
+    badge: string,
+    selected: bool,
+}
+
+export struct CheckoutPlanCard {
+    id: string,
+    title: string,
+    tagline: string,
+    price: string,
+    strike: string,
+    period-sub: string,
+    perk-a: string,
+    perk-b: string,
+    perk-c: string,
+    selected: bool,
+    popular: bool,
+}
+
+/// Compact chip — height follows text only (no stretch to row).
+component TextChip inherits Rectangle {
+    in property <string> label;
+    in property <color> fill: DemarTheme.seed-chip;
+    in property <color> fg: DemarTheme.primary;
+    in property <length> radius: 4px;
+    in property <length> pad-h: 8px;
+    in property <length> pad-v: 2px;
+    in property <length> font: 12px;
+    vertical-stretch: 0;
+    border-radius: root.radius;
+    background: root.fill;
+    height: lab.preferred-height + root.pad-v * 2;
+    width: lab.preferred-width + root.pad-h * 2;
+    lab := Text {
+        x: root.pad-h;
+        y: root.pad-v;
+        text: root.label;
+        color: root.fg;
+        font-size: root.font;
+        font-weight: 600;
+    }
+}
+
+component CurrencyDot inherits Rectangle {
+    in property <string> label;
+    in property <bool> on;
+    callback clicked;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    background: root.on ? DemarTheme.checkout-on-surface : transparent;
+    Text {
+        width: 100%; height: 100%;
+        text: root.label;
+        color: root.on ? DemarTheme.checkout-selected-text : #FFFFFF;
+        font-size: 15px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component CurrencyPill inherits Rectangle {
+    in property <bool> currency-eur: false;
+    callback currency-picked(bool);
+    vertical-stretch: 0;
+    // 4 + 40 + 4 — same outer height as wide period track
+    height: 48px;
+    border-radius: 24px;
+    background: DemarTheme.checkout-idle;
+    HorizontalLayout {
+        padding: 4px;
+        spacing: 4px;
+        CurrencyDot {
+            label: "₽";
+            on: !root.currency-eur;
+            clicked => { root.currency-picked(false); }
+        }
+        CurrencyDot {
+            label: "€";
+            on: root.currency-eur;
+            clicked => { root.currency-picked(true); }
+        }
+    }
+}
+
+/// Plus/VIP segment — selected darker than idle track.
+component TierSeg inherits Rectangle {
+    in property <string> label;
+    in property <bool> on;
+    callback clicked;
+    height: 100%;
+    border-radius: 8px;
+    background: root.on ? DemarTheme.checkout-seg-on : transparent;
+    horizontal-stretch: 1;
+    Text {
+        width: 100%; height: 100%;
+        text: root.label;
+        color: root.on ? DemarTheme.text : DemarTheme.secondary;
+        font-size: 13px;
+        font-weight: root.on ? 600 : 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component StrikeText inherits Rectangle {
+    in property <string> label;
+    in property <length> size: 14px;
+    vertical-stretch: 0;
+    width: t.preferred-width;
+    height: t.preferred-height;
+    t := Text {
+        text: root.label;
+        color: DemarTheme.text;
+        font-size: root.size;
+        opacity: 0.55;
+    }
+    Rectangle {
+        y: (parent.height - 1px) / 2;
+        width: 100%;
+        height: 1px;
+        background: DemarTheme.text;
+        opacity: 0.55;
+    }
+}
+
+/// Checkout — parity C#/Android/iOS; gray selection like Compare button.
+export component CheckoutSheetHost inherits Rectangle {
+    in property <bool> wide: false;
+    in property <bool> currency-eur: false;
+    in property <bool> tier-vip: false;
+    in property <string> price-main;
+    in property <string> price-strike;
+    in property <string> promo-label;
+    in property <string> plans-error;
+    in property <bool> pay-enabled: false;
+    in property <bool> paying: false;
+    in property <[CheckoutPeriodRow]> periods;
+    in property <[CheckoutPlanCard]> cards;
+    callback dismissed;
+    callback currency-picked(bool);
+    callback tier-picked(bool);
+    callback period-picked(string);
+    callback promo-clicked;
+    callback compare-clicked;
+    callback pay-clicked;
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    BottomSheetChrome {
+        width: 100%;
+        height: 100%;
+        dismissed => { root.dismissed(); }
+
+        VerticalLayout {
+            spacing: 14px;
+
+            if !root.wide: VerticalLayout {
+                spacing: 14px;
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 0;
+                        text: @tr("Subscription");
+                        color: DemarTheme.text;
+                        font-size: 22px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                    CurrencyPill {
+                        currency-eur: root.currency-eur;
+                        currency-picked(eur) => { root.currency-picked(eur); }
+                    }
+                }
+
+                Rectangle {
+                    height: 40px;
+                    border-radius: 10px;
+                    background: DemarTheme.checkout-idle;
+                    border-width: 1px;
+                    border-color: DemarTheme.outline-variant;
+                    HorizontalLayout {
+                        padding: 2px;
+                        spacing: 0px;
+                        TierSeg {
+                            label: "Plus";
+                            on: !root.tier-vip;
+                            clicked => { root.tier-picked(false); }
+                        }
+                        TierSeg {
+                            label: "VIP";
+                            on: root.tier-vip;
+                            clicked => { root.tier-picked(true); }
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    spacing: 6px;
+                    for row in root.periods: Rectangle {
+                        border-radius: 12px;
+                        background: row.selected ? DemarTheme.surface-high : DemarTheme.checkout-idle;
+                        border-width: 1px;
+                        border-color: row.selected ? DemarTheme.seed-outline : DemarTheme.outline-variant;
+                        TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.period-picked(row.id); }
+                        }
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            padding-top: 10px;
+                            padding-bottom: 10px;
+                            spacing: 8px;
+                            cross-axis-alignment: center;
+                            Text {
+                                vertical-stretch: 0;
+                                text: row.title;
+                                color: DemarTheme.text;
+                                font-size: 14px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+                            if row.badge != "": TextChip {
+                                label: row.badge;
+                            }
+                            Rectangle { horizontal-stretch: 1; vertical-stretch: 0; min-height: 0px; }
+                            Text {
+                                vertical-stretch: 0;
+                                text: row.price;
+                                color: DemarTheme.text;
+                                font-size: 14px;
+                                font-weight: 600;
+                                opacity: 0.7;
+                                vertical-alignment: center;
+                                horizontal-alignment: right;
+                            }
+                        }
+                    }
+                }
+
+                // alignment:start — pack left (stretch would shove strike to the right edge)
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    cross-axis-alignment: end;
+                    Text {
+                        horizontal-stretch: 0;
+                        vertical-stretch: 0;
+                        text: root.price-main;
+                        color: DemarTheme.text;
+                        font-size: 22px;
+                        font-weight: 600;
+                    }
+                    if root.price-strike != "": StrikeText {
+                        label: root.price-strike;
+                        size: 14px;
+                    }
+                }
+            }
+
+            if root.wide: VerticalLayout {
+                spacing: 14px;
+
+                HorizontalLayout {
+                    spacing: 12px;
+                    cross-axis-alignment: center;
+                    Rectangle {
+                        horizontal-stretch: 0;
+                        vertical-stretch: 0;
+                        // Match CurrencyPill: 4 + 40 + 4 = 48
+                        height: 48px;
+                        border-radius: 24px;
+                        background: DemarTheme.checkout-idle;
+                        HorizontalLayout {
+                            padding: 4px;
+                            spacing: 4px;
+                            alignment: start;
+                            for row in root.periods: Rectangle {
+                                height: 40px;
+                                horizontal-stretch: 0;
+                                border-radius: 20px;
+                                background: row.selected ? DemarTheme.checkout-on-surface : transparent;
+                                TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { root.period-picked(row.id); }
+                                }
+                                HorizontalLayout {
+                                    padding-left: 12px;
+                                    padding-right: 12px;
+                                    spacing: 6px;
+                                    cross-axis-alignment: center;
+                                    Text {
+                                        height: 100%;
+                                        vertical-stretch: 0;
+                                        text: row.title;
+                                        color: row.selected ? DemarTheme.checkout-selected-text : #FFFFFF;
+                                        font-size: 13px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
+                                    // Split ifs — solid colors; ternary on TextChip left text blue
+                                    if row.badge != "" && row.selected: TextChip {
+                                        label: row.badge;
+                                        // Mid: lighter than checkout-idle, darker than #FFFFFF2E
+                                        fill: #00000033;
+                                        fg: #424242;
+                                    }
+                                    if row.badge != "" && !row.selected: TextChip {
+                                        label: row.badge;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Rectangle { horizontal-stretch: 1; vertical-stretch: 0; min-height: 0px; }
+                    CurrencyPill {
+                        currency-eur: root.currency-eur;
+                        currency-picked(eur) => { root.currency-picked(eur); }
+                    }
+                }
+
+                // Equal 1:1 like Compare/Pay: stretch wrappers with preferred-width 0
+                // (content preferred-width otherwise skews Plus vs VIP).
+                HorizontalLayout {
+                    spacing: 12px;
+                    for card in root.cards: Rectangle {
+                        horizontal-stretch: 1;
+                        min-width: 0px;
+                        preferred-width: 0px;
+                        border-radius: 14px;
+                        background: card.selected ? DemarTheme.surface-high : DemarTheme.checkout-idle;
+                        border-width: 1px;
+                        border-color: card.selected ? DemarTheme.outline-variant : DemarTheme.outline-faint;
+                        TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.tier-picked(card.id == "vip"); }
+                        }
+                        VerticalLayout {
+                            width: 100%;
+                            padding: 16px;
+                            spacing: 10px;
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                cross-axis-alignment: center;
+                                Text {
+                                    horizontal-stretch: 0;
+                                    vertical-stretch: 0;
+                                    text: card.title;
+                                    color: DemarTheme.text;
+                                    font-size: 20px;
+                                    font-weight: 600;
+                                }
+                                if card.popular: TextChip {
+                                    label: @tr("Popular");
+                                }
+                                Rectangle { horizontal-stretch: 1; vertical-stretch: 0; min-height: 0px; }
+                                VerticalLayout {
+                                    spacing: 2px;
+                                    alignment: end;
+                                    horizontal-stretch: 0;
+                                    HorizontalLayout {
+                                        spacing: 6px;
+                                        alignment: end;
+                                        cross-axis-alignment: center;
+                                        if card.strike != "": StrikeText {
+                                            label: card.strike;
+                                            size: 12px;
+                                        }
+                                        Text {
+                                            vertical-stretch: 0;
+                                            text: card.price;
+                                            color: DemarTheme.text;
+                                            font-size: 20px;
+                                            font-weight: 600;
+                                            horizontal-alignment: right;
+                                        }
+                                    }
+                                    Text {
+                                        text: card.period-sub;
+                                        color: DemarTheme.text;
+                                        font-size: 12px;
+                                        opacity: 0.7;
+                                        horizontal-alignment: right;
+                                    }
+                                }
+                            }
+
+                            Text {
+                                text: card.tagline;
+                                color: DemarTheme.text;
+                                font-size: 12px;
+                                opacity: 0.7;
+                                horizontal-alignment: left;
+                            }
+                            Text {
+                                text: "• " + card.perk-a;
+                                color: DemarTheme.text;
+                                font-size: 13px;
+                                horizontal-alignment: left;
+                            }
+                            Text {
+                                text: "• " + card.perk-b;
+                                color: DemarTheme.text;
+                                font-size: 13px;
+                                horizontal-alignment: left;
+                            }
+                            Text {
+                                text: "• " + card.perk-c;
+                                color: DemarTheme.text;
+                                font-size: 13px;
+                                horizontal-alignment: left;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Android LocalOffer + left-aligned quiet promo
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.promo-clicked(); }
+                HorizontalLayout {
+                    spacing: 8px;
+                    cross-axis-alignment: center;
+                    DemarIcon {
+                        width: 18px;
+                        height: 18px;
+                        vertical-stretch: 0;
+                        name: DemarTheme.icon-local-offer;
+                        size: 18px;
+                        fill: DemarTheme.primary;
+                    }
+                    Text {
+                        vertical-stretch: 0;
+                        text: root.promo-label;
+                        color: DemarTheme.primary;
+                        font-size: 14px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            if root.plans-error != "": Text {
+                text: root.plans-error;
+                color: DemarTheme.error;
+                font-size: 12px;
+                wrap: word-wrap;
+                horizontal-alignment: left;
+            }
+
+            HorizontalLayout {
+                spacing: 12px;
+                DemarButton {
+                    stretch: true;
+                    text: @tr("Compare");
+                    fill: DemarTheme.surface-high;
+                    label: DemarTheme.on-primary-container;
+                    clicked => { root.compare-clicked(); }
+                }
+                DemarButton {
+                    stretch: true;
+                    text: root.paying ? @tr("Loading…") : @tr("Pay");
+                    opacity: root.pay-enabled ? 1.0 : 0.42;
+                    clicked => {
+                        if root.pay-enabled {
+                            root.pay-clicked();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

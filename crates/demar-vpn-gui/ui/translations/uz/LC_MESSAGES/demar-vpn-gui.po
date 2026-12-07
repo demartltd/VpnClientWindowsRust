@@ -9,12 +9,6 @@ msgstr "Ulangan"
 msgid "Not selected"
 msgstr "Tanlanmagan"
 
-msgid "Account"
-msgstr "Hisob"
-
-msgid "Sign in to manage subscription and profile"
-msgstr "Obuna va profilni boshqarish uchun kiring"
-
 msgid "ID copied"
 msgstr "ID nusxalandi"
 
@@ -69,9 +63,6 @@ msgstr "1 bo‘sh joy bor"
 msgid "Change"
 msgstr "O‘zgartirish"
 
-msgid "Sign in"
-msgstr "Kirish"
-
 msgid "Sign out"
 msgstr "Chiqish"
 
@@ -107,93 +98,6 @@ msgstr "Savol bering yoki ilova bo‘yicha yordam oling"
 
 msgid "Language"
 msgstr "Til"
-
-msgid "Create ticket"
-msgstr "Ticket yaratish"
-
-msgid "No tickets yet"
-msgstr "Hali ticketlar yo‘q"
-
-msgid "No messages"
-msgstr "Xabarlar yo‘q"
-
-msgid "Open"
-msgstr "Ochiq"
-
-msgid "Closed"
-msgstr "Yopiq"
-
-msgid "Choose a topic"
-msgstr "Mavzu tanlang"
-
-msgid "Select a topic for your request"
-msgstr "Murojaatingiz mavzusini tanlang"
-
-msgid "No topics available"
-msgstr "Mavzular mavjud emas"
-
-msgid "Message"
-msgstr "Xabar"
-
-msgid "Send"
-msgstr "Yuborish"
-
-msgid "Attach"
-msgstr "Biriktirish"
-
-msgid "You can attach up to 10 photos"
-msgstr "Ko‘pi bilan 10 ta rasm biriktira olasiz"
-
-msgid "Ticket #{0}"
-msgstr "Ticket #{0}"
-
-msgid "Open ticket"
-msgstr "Ochiq ticket"
-
-msgid "You already have an open ticket. Create a new one?"
-msgstr "Sizda allaqachon ochiq ticket bor. Yangisini yaratamizmi?"
-
-msgid "Create new"
-msgstr "Yangi yaratish"
-
-msgid "This ticket was opened in another source. Reply there or create a new ticket."
-msgstr "Bu ticket boshqa manbada ochilgan. U yerda javob bering yoki yangisini yarating."
-
-msgid "This ticket is closed"
-msgstr "Bu ticket yopiq"
-
-msgid "Edit"
-msgstr "O‘zgartirish"
-
-msgid "Copy"
-msgstr "Nusxa olish"
-
-msgid "Delete"
-msgstr "O‘chirish"
-
-msgid "Save"
-msgstr "Saqlash"
-
-msgid "Editing"
-msgstr "Tahrirlash"
-
-msgid "Message deleted"
-msgstr "Xabar o‘chirildi"
-
-msgid "Attachment"
-msgstr "Ilova"
-
-msgid "File must not exceed 25 MB"
-msgstr "Fayl 25 MB dan oshmasligi kerak"
-
-msgid "Could not open file picker"
-msgstr "Fayl tanlash oynasini ochib bo‘lmadi"
-
-msgid "Could not reach api. Try again"
-msgstr "API bilan bog‘lanib bo‘lmadi. Qayta urinib ko‘ring"
-
-msgid "Copied"
-msgstr "Nusxa olindi"
 
 msgid "Invite friends with a link"
 msgstr "Havola orqali do‘stlarni taklif qiling"
@@ -408,9 +312,6 @@ msgstr "Ilova va VPN yadro xabarlari"
 msgid "Empty so far"
 msgstr "Hozircha bo‘sh"
 
-msgid "Show journal"
-msgstr "Jurnalni ko‘rsatish"
-
 msgid "Clear"
 msgstr "Tozalash"
 
@@ -425,15 +326,6 @@ msgstr "Jurnal bo‘sh — ulashish uchun hech narsa yo‘q."
 
 msgid "Journal copied to clipboard."
 msgstr "Jurnal buferga nusxalandi."
-
-msgid "Could not share journal: {0}"
-msgstr "Jurnalni ulashib bo‘lmadi: {0}"
-
-msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
-msgstr "Demar VPN — Hysteria2 / sing-box mijozi.\n\nTafsilotlar loyiha omborida."
-
-msgid "Text copied to clipboard"
-msgstr "Matn buferga nusxalandi"
 
 msgid "Sign in / Register"
 msgstr "Kirish / Ro‘yxatdan o‘tish"
@@ -456,12 +348,6 @@ msgstr "Noto‘g‘ri email"
 msgid "Could not sign in. Try again"
 msgstr "Kirib bo‘lmadi. Qayta urinib ko‘ring"
 
-msgid "No connection to the server. Check the internet and try again"
-msgstr "Server bilan aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring"
-
-msgid "Could not load the document. Check the internet and try again"
-msgstr "Hujjatni yuklab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring"
-
 msgid "Account not found"
 msgstr "Hisob topilmadi"
 
@@ -479,9 +365,6 @@ msgstr "Kirildi"
 
 msgid "No servers available for your subscription"
 msgstr "Obunangiz uchun mavjud serverlar yo‘q"
-
-msgid "Retry"
-msgstr "Qayta urinish"
 
 msgid "Servers updated"
 msgstr "Serverlar yangilandi"
@@ -516,32 +399,8 @@ msgstr "Aloqa uzildi"
 msgid "Server unavailable"
 msgstr "Server mavjud emas"
 
-msgid "Connection cancelled (UAC)"
-msgstr "Ulanish bekor qilindi (UAC)"
-
 msgid "No permission for TUN. Confirm the UAC prompt when connecting."
 msgstr "TUN uchun ruxsat yo‘q. Ulanishda UAC so‘rovini tasdiqlang."
-
-msgid "Update available"
-msgstr "Yangilanish mavjud"
-
-msgid "Installed version {0}. Available {1}."
-msgstr "O‘rnatilgan versiya {0}. Mavjud {1}."
-
-msgid "Update now"
-msgstr "Hozir yangilash"
-
-msgid "On next launch"
-msgstr "Keyingi ishga tushirishda"
-
-msgid "Could not download the update"
-msgstr "Yangilanishni yuklab bo‘lmadi"
-
-msgid "Update file is corrupt (SHA-256). Try again."
-msgstr "Yangilanish fayli buzilgan (SHA-256). Qayta urinib ko‘ring."
-
-msgid "Downloading"
-msgstr "Yuklanmoqda"
 
 msgid "{0} day"
 msgstr "{0} kun"
@@ -591,15 +450,84 @@ msgstr "{0} daqiqa"
 msgid "{0} minutes"
 msgstr "{0} daqiqa"
 
-msgid "News"
-msgstr "Yangiliklar"
+msgid "Ad Block"
+msgstr "Reklama bloklash"
 
-msgid "Product updates and announcements."
-msgstr "Mahsulot yangilanishlari va e'lonlar."
+msgid "April"
+msgstr "aprel"
+
+msgid "August"
+msgstr "avgust"
+
+msgid "Connecting…"
+msgstr "Ulanmoqda…"
+
+msgid "day after tomorrow"
+msgstr "indinga"
+
+msgid "December"
+msgstr "dekabr"
+
+msgid "Disconnected"
+msgstr "Uzilgan"
+
+msgid "Disconnecting…"
+msgstr "Uzilmoqda…"
+
+msgid "February"
+msgstr "fevral"
 
 msgid "Important"
 msgstr "Muhim"
 
+msgid "January"
+msgstr "yanvar"
+
+msgid "July"
+msgstr "iyul"
+
+msgid "June"
+msgstr "iyun"
+
+msgid "March"
+msgstr "mart"
+
+msgid "May"
+msgstr "may"
+
+msgid "News"
+msgstr "Yangiliklar"
+
+msgid "No running apps with a window"
+msgstr "Oynali ishlayotgan ilovalar yo'q"
+
+msgid "November"
+msgstr "noyabr"
+
+msgid "October"
+msgstr "oktabr"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Product updates and announcements."
+msgstr "Mahsulot yangilanishlari va e'lonlar."
+
+msgid "Routing"
+msgstr "Marshrutlash"
+
 msgid "Security alerts and critical account notices."
-msgstr "Xavfsizlik ogohlantirishlari va muhim hisob bildirishnomalari."
+msgstr "Xavfsizlik ogohlantirishlari va muhim akkaunt xabarlari."
+
+msgid "September"
+msgstr "sentabr"
+
+msgid "Signed out"
+msgstr "Chiqildi"
+
+msgid "sing-box — not bundled"
+msgstr "sing-box — paketda yo'q"
+
+msgid "tomorrow"
+msgstr "ertaga"
 

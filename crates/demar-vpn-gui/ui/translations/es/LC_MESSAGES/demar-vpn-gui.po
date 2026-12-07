@@ -9,12 +9,6 @@ msgstr "Conectado"
 msgid "Not selected"
 msgstr "No seleccionado"
 
-msgid "Account"
-msgstr "Cuenta"
-
-msgid "Sign in to manage subscription and profile"
-msgstr "Inicia sesión para gestionar la suscripción y el perfil"
-
 msgid "ID copied"
 msgstr "ID copiado"
 
@@ -69,9 +63,6 @@ msgstr "1 plaza libre"
 msgid "Change"
 msgstr "Cambiar"
 
-msgid "Sign in"
-msgstr "Iniciar sesión"
-
 msgid "Sign out"
 msgstr "Cerrar sesión"
 
@@ -107,93 +98,6 @@ msgstr "Haz una pregunta u obtén ayuda con la app"
 
 msgid "Language"
 msgstr "Idioma"
-
-msgid "Create ticket"
-msgstr "Crear ticket"
-
-msgid "No tickets yet"
-msgstr "Aún no hay tickets"
-
-msgid "No messages"
-msgstr "Sin mensajes"
-
-msgid "Open"
-msgstr "Abierto"
-
-msgid "Closed"
-msgstr "Cerrado"
-
-msgid "Choose a topic"
-msgstr "Elige un tema"
-
-msgid "Select a topic for your request"
-msgstr "Selecciona un tema para tu solicitud"
-
-msgid "No topics available"
-msgstr "No hay temas disponibles"
-
-msgid "Message"
-msgstr "Mensaje"
-
-msgid "Send"
-msgstr "Enviar"
-
-msgid "Attach"
-msgstr "Adjuntar"
-
-msgid "You can attach up to 10 photos"
-msgstr "Puedes adjuntar hasta 10 fotos"
-
-msgid "Ticket #{0}"
-msgstr "Ticket #{0}"
-
-msgid "Open ticket"
-msgstr "Ticket abierto"
-
-msgid "You already have an open ticket. Create a new one?"
-msgstr "Ya tienes un ticket abierto. ¿Crear uno nuevo?"
-
-msgid "Create new"
-msgstr "Crear nuevo"
-
-msgid "This ticket was opened in another source. Reply there or create a new ticket."
-msgstr "Este ticket se abrió en otra fuente. Responde allí o crea uno nuevo."
-
-msgid "This ticket is closed"
-msgstr "Este ticket está cerrado"
-
-msgid "Edit"
-msgstr "Editar"
-
-msgid "Copy"
-msgstr "Copiar"
-
-msgid "Delete"
-msgstr "Eliminar"
-
-msgid "Save"
-msgstr "Guardar"
-
-msgid "Editing"
-msgstr "Editando"
-
-msgid "Message deleted"
-msgstr "Mensaje eliminado"
-
-msgid "Attachment"
-msgstr "Adjunto"
-
-msgid "File must not exceed 25 MB"
-msgstr "El archivo no debe superar 25 MB"
-
-msgid "Could not open file picker"
-msgstr "No se pudo abrir el selector de archivos"
-
-msgid "Could not reach api. Try again"
-msgstr "No se pudo contactar la api. Inténtalo de nuevo"
-
-msgid "Copied"
-msgstr "Copiado"
 
 msgid "Invite friends with a link"
 msgstr "Invita amigos con un enlace"
@@ -408,9 +312,6 @@ msgstr "Mensajes de la app y del núcleo VPN"
 msgid "Empty so far"
 msgstr "Vacío por ahora"
 
-msgid "Show journal"
-msgstr "Mostrar diario"
-
 msgid "Clear"
 msgstr "Borrar"
 
@@ -425,15 +326,6 @@ msgstr "El diario está vacío — no hay nada que compartir."
 
 msgid "Journal copied to clipboard."
 msgstr "Diario copiado al portapapeles."
-
-msgid "Could not share journal: {0}"
-msgstr "No se pudo compartir el diario: {0}"
-
-msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
-msgstr "Demar VPN — cliente Hysteria2 / sing-box.\n\nDetalles en el repositorio del proyecto."
-
-msgid "Text copied to clipboard"
-msgstr "Texto copiado al portapapeles"
 
 msgid "Sign in / Register"
 msgstr "Iniciar sesión / Registrarse"
@@ -456,12 +348,6 @@ msgstr "Correo no válido"
 msgid "Could not sign in. Try again"
 msgstr "No se pudo iniciar sesión. Inténtalo de nuevo"
 
-msgid "No connection to the server. Check the internet and try again"
-msgstr "Sin conexión al servidor. Comprueba internet e inténtalo de nuevo"
-
-msgid "Could not load the document. Check the internet and try again"
-msgstr "No se pudo cargar el documento. Comprueba internet e inténtalo de nuevo"
-
 msgid "Account not found"
 msgstr "Cuenta no encontrada"
 
@@ -479,9 +365,6 @@ msgstr "Sesión iniciada"
 
 msgid "No servers available for your subscription"
 msgstr "No hay servidores disponibles para tu suscripción"
-
-msgid "Retry"
-msgstr "Reintentar"
 
 msgid "Servers updated"
 msgstr "Servidores actualizados"
@@ -516,32 +399,8 @@ msgstr "Conexión perdida"
 msgid "Server unavailable"
 msgstr "Servidor no disponible"
 
-msgid "Connection cancelled (UAC)"
-msgstr "Conexión cancelada (UAC)"
-
 msgid "No permission for TUN. Confirm the UAC prompt when connecting."
 msgstr "Sin permiso para TUN. Confirma el aviso UAC al conectar."
-
-msgid "Update available"
-msgstr "Actualización disponible"
-
-msgid "Installed version {0}. Available {1}."
-msgstr "Versión instalada {0}. Disponible {1}."
-
-msgid "Update now"
-msgstr "Actualizar ahora"
-
-msgid "On next launch"
-msgstr "En el próximo inicio"
-
-msgid "Could not download the update"
-msgstr "No se pudo descargar la actualización"
-
-msgid "Update file is corrupt (SHA-256). Try again."
-msgstr "El archivo de actualización está dañado (SHA-256). Inténtalo de nuevo."
-
-msgid "Downloading"
-msgstr "Descargando"
 
 msgid "{0} day"
 msgstr "{0} día"
@@ -591,15 +450,84 @@ msgstr "{0} minutos"
 msgid "{0} minutes"
 msgstr "{0} minutos"
 
-msgid "News"
-msgstr "Noticias"
+msgid "Ad Block"
+msgstr "Bloqueo de anuncios"
 
-msgid "Product updates and announcements."
-msgstr "Actualizaciones del producto y anuncios."
+msgid "April"
+msgstr "abril"
+
+msgid "August"
+msgstr "agosto"
+
+msgid "Connecting…"
+msgstr "Conectando…"
+
+msgid "day after tomorrow"
+msgstr "pasado mañana"
+
+msgid "December"
+msgstr "diciembre"
+
+msgid "Disconnected"
+msgstr "Desconectado"
+
+msgid "Disconnecting…"
+msgstr "Desconectando…"
+
+msgid "February"
+msgstr "febrero"
 
 msgid "Important"
 msgstr "Importante"
 
+msgid "January"
+msgstr "enero"
+
+msgid "July"
+msgstr "julio"
+
+msgid "June"
+msgstr "junio"
+
+msgid "March"
+msgstr "marzo"
+
+msgid "May"
+msgstr "mayo"
+
+msgid "News"
+msgstr "Noticias"
+
+msgid "No running apps with a window"
+msgstr "No hay apps con ventana"
+
+msgid "November"
+msgstr "noviembre"
+
+msgid "October"
+msgstr "octubre"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Product updates and announcements."
+msgstr "Actualizaciones y anuncios."
+
+msgid "Routing"
+msgstr "Enrutamiento"
+
 msgid "Security alerts and critical account notices."
-msgstr "Alertas de seguridad y avisos críticos de la cuenta."
+msgstr "Alertas de seguridad y avisos críticos."
+
+msgid "September"
+msgstr "septiembre"
+
+msgid "Signed out"
+msgstr "Sesión cerrada"
+
+msgid "sing-box — not bundled"
+msgstr "sing-box — no incluido"
+
+msgid "tomorrow"
+msgstr "mañana"
 

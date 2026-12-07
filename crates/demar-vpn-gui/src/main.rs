@@ -5,6 +5,7 @@
 mod auth_bridge;
 mod docs_bridge;
 mod journal_bridge;
+mod pay_bridge;
 mod servers_bridge;
 mod settings_bridge;
 mod snackbar;
@@ -99,6 +100,7 @@ fn main() -> Result<(), slint::PlatformError> {
 
     let snacks = snackbar::Snackbar::new(ui.as_weak());
     auth_bridge::wire(&ui, snacks.clone());
+    pay_bridge::wire(&ui, snacks.clone());
     docs_bridge::wire(&ui);
     journal_bridge::wire(&ui, snacks.clone());
     settings_bridge::wire(&ui, snacks.clone());
@@ -112,7 +114,7 @@ fn main() -> Result<(), slint::PlatformError> {
         if let Some(uri) =
             demar_vpn_core::protocol::find_demar_uri(args.iter().map(String::as_str))
         {
-            auth_bridge::handle_handoff(ui.as_weak(), &uri);
+            let _ = pay_bridge::dispatch_uri(&ui, &uri);
         } else {
             auth_bridge::poll_pending_handoff(ui.as_weak());
         }

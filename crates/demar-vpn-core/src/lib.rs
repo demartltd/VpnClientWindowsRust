@@ -14,6 +14,7 @@ pub mod legal;
 pub mod locale;
 pub mod network;
 pub mod paths;
+pub mod pay;
 pub mod protocol;
 pub mod servers;
 pub mod social;

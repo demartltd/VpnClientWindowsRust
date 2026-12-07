@@ -9,7 +9,6 @@ use std::sync::atomic::Ordering;
 
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
-use crate::auth_bridge;
 use crate::snackbar::Snackbar;
 use crate::ui_spawn;
 use crate::win32;
@@ -173,7 +172,7 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         let ui_weak = ui.as_weak();
         ui.on_tun_buy_clicked(move || {
             if let Some(ui) = ui_weak.upgrade() {
-                auth_bridge::open_subscription_alert(&ui, 1);
+                crate::pay_bridge::open_checkout(&ui, demar_vpn_core::pay::CheckoutIntent::Buy);
             }
         });
     }

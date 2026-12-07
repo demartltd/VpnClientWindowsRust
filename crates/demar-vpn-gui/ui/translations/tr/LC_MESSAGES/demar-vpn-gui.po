@@ -9,12 +9,6 @@ msgstr "Bağlandı"
 msgid "Not selected"
 msgstr "Seçilmedi"
 
-msgid "Account"
-msgstr "Hesap"
-
-msgid "Sign in to manage subscription and profile"
-msgstr "Abonelik ve profili yönetmek için giriş yapın"
-
 msgid "ID copied"
 msgstr "ID kopyalandı"
 
@@ -69,9 +63,6 @@ msgstr "1 boş yer"
 msgid "Change"
 msgstr "Değiştir"
 
-msgid "Sign in"
-msgstr "Giriş yap"
-
 msgid "Sign out"
 msgstr "Çıkış yap"
 
@@ -107,93 +98,6 @@ msgstr "Soru sorun veya uygulama hakkında yardım alın"
 
 msgid "Language"
 msgstr "Dil"
-
-msgid "Create ticket"
-msgstr "Talep oluştur"
-
-msgid "No tickets yet"
-msgstr "Henüz talep yok"
-
-msgid "No messages"
-msgstr "Mesaj yok"
-
-msgid "Open"
-msgstr "Açık"
-
-msgid "Closed"
-msgstr "Kapalı"
-
-msgid "Choose a topic"
-msgstr "Bir konu seçin"
-
-msgid "Select a topic for your request"
-msgstr "Talebiniz için bir konu seçin"
-
-msgid "No topics available"
-msgstr "Konu yok"
-
-msgid "Message"
-msgstr "Mesaj"
-
-msgid "Send"
-msgstr "Gönder"
-
-msgid "Attach"
-msgstr "Ekle"
-
-msgid "You can attach up to 10 photos"
-msgstr "En fazla 10 fotoğraf ekleyebilirsiniz"
-
-msgid "Ticket #{0}"
-msgstr "Talep #{0}"
-
-msgid "Open ticket"
-msgstr "Açık talep"
-
-msgid "You already have an open ticket. Create a new one?"
-msgstr "Zaten açık bir talebiniz var. Yeni bir tane oluşturulsun mu?"
-
-msgid "Create new"
-msgstr "Yeni oluştur"
-
-msgid "This ticket was opened in another source. Reply there or create a new ticket."
-msgstr "Bu talep başka bir kaynaktan açıldı. Oradan yanıtlayın veya yeni bir talep oluşturun."
-
-msgid "This ticket is closed"
-msgstr "Bu talep kapalı"
-
-msgid "Edit"
-msgstr "Düzenle"
-
-msgid "Copy"
-msgstr "Kopyala"
-
-msgid "Delete"
-msgstr "Sil"
-
-msgid "Save"
-msgstr "Kaydet"
-
-msgid "Editing"
-msgstr "Düzenleniyor"
-
-msgid "Message deleted"
-msgstr "Mesaj silindi"
-
-msgid "Attachment"
-msgstr "Ek"
-
-msgid "File must not exceed 25 MB"
-msgstr "Dosya 25 MB’ı aşmamalı"
-
-msgid "Could not open file picker"
-msgstr "Dosya seçici açılamadı"
-
-msgid "Could not reach api. Try again"
-msgstr "API’ye ulaşılamadı. Tekrar deneyin"
-
-msgid "Copied"
-msgstr "Kopyalandı"
 
 msgid "Invite friends with a link"
 msgstr "Bağlantıyla arkadaş davet edin"
@@ -408,9 +312,6 @@ msgstr "Uygulama ve VPN çekirdek mesajları"
 msgid "Empty so far"
 msgstr "Şimdilik boş"
 
-msgid "Show journal"
-msgstr "Günlüğü göster"
-
 msgid "Clear"
 msgstr "Temizle"
 
@@ -425,15 +326,6 @@ msgstr "Günlük boş — paylaşacak bir şey yok."
 
 msgid "Journal copied to clipboard."
 msgstr "Günlük panoya kopyalandı."
-
-msgid "Could not share journal: {0}"
-msgstr "Günlük paylaşılamadı: {0}"
-
-msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
-msgstr "Demar VPN — Hysteria2 / sing-box istemcisi.\n\nAyrıntılar proje deposunda."
-
-msgid "Text copied to clipboard"
-msgstr "Metin panoya kopyalandı"
 
 msgid "Sign in / Register"
 msgstr "Giriş / Kayıt"
@@ -456,12 +348,6 @@ msgstr "Geçersiz e-posta"
 msgid "Could not sign in. Try again"
 msgstr "Giriş yapılamadı. Tekrar deneyin"
 
-msgid "No connection to the server. Check the internet and try again"
-msgstr "Sunucuya bağlantı yok. İnterneti kontrol edip tekrar deneyin"
-
-msgid "Could not load the document. Check the internet and try again"
-msgstr "Belge yüklenemedi. İnterneti kontrol edip tekrar deneyin"
-
 msgid "Account not found"
 msgstr "Hesap bulunamadı"
 
@@ -479,9 +365,6 @@ msgstr "Giriş yapıldı"
 
 msgid "No servers available for your subscription"
 msgstr "Aboneliğiniz için kullanılabilir sunucu yok"
-
-msgid "Retry"
-msgstr "Yeniden dene"
 
 msgid "Servers updated"
 msgstr "Sunucular güncellendi"
@@ -516,32 +399,8 @@ msgstr "Bağlantı kesildi"
 msgid "Server unavailable"
 msgstr "Sunucu kullanılamıyor"
 
-msgid "Connection cancelled (UAC)"
-msgstr "Bağlantı iptal edildi (UAC)"
-
 msgid "No permission for TUN. Confirm the UAC prompt when connecting."
 msgstr "TUN için izin yok. Bağlanırken UAC istemini onaylayın."
-
-msgid "Update available"
-msgstr "Güncelleme mevcut"
-
-msgid "Installed version {0}. Available {1}."
-msgstr "Yüklü sürüm {0}. Mevcut {1}."
-
-msgid "Update now"
-msgstr "Şimdi güncelle"
-
-msgid "On next launch"
-msgstr "Sonraki açılışta"
-
-msgid "Could not download the update"
-msgstr "Güncelleme indirilemedi"
-
-msgid "Update file is corrupt (SHA-256). Try again."
-msgstr "Güncelleme dosyası bozuk (SHA-256). Tekrar deneyin."
-
-msgid "Downloading"
-msgstr "İndiriliyor"
 
 msgid "{0} day"
 msgstr "{0} gün"
@@ -591,15 +450,84 @@ msgstr "{0} dakika"
 msgid "{0} minutes"
 msgstr "{0} dakika"
 
-msgid "News"
-msgstr "Haberler"
+msgid "Ad Block"
+msgstr "Reklam Engelleme"
 
-msgid "Product updates and announcements."
-msgstr "Ürün güncellemeleri ve duyurular."
+msgid "April"
+msgstr "Nisan"
+
+msgid "August"
+msgstr "Ağustos"
+
+msgid "Connecting…"
+msgstr "Bağlanıyor…"
+
+msgid "day after tomorrow"
+msgstr "öbür gün"
+
+msgid "December"
+msgstr "Aralık"
+
+msgid "Disconnected"
+msgstr "Bağlı değil"
+
+msgid "Disconnecting…"
+msgstr "Bağlantı kesiliyor…"
+
+msgid "February"
+msgstr "Şubat"
 
 msgid "Important"
 msgstr "Önemli"
 
+msgid "January"
+msgstr "Ocak"
+
+msgid "July"
+msgstr "Temmuz"
+
+msgid "June"
+msgstr "Haziran"
+
+msgid "March"
+msgstr "Mart"
+
+msgid "May"
+msgstr "Mayıs"
+
+msgid "News"
+msgstr "Haberler"
+
+msgid "No running apps with a window"
+msgstr "Pencereli çalışan uygulama yok"
+
+msgid "November"
+msgstr "Kasım"
+
+msgid "October"
+msgstr "Ekim"
+
+msgid "OK"
+msgstr "Tamam"
+
+msgid "Product updates and announcements."
+msgstr "Ürün güncellemeleri ve duyurular."
+
+msgid "Routing"
+msgstr "Yönlendirme"
+
 msgid "Security alerts and critical account notices."
 msgstr "Güvenlik uyarıları ve kritik hesap bildirimleri."
+
+msgid "September"
+msgstr "Eylül"
+
+msgid "Signed out"
+msgstr "Oturum kapatıldı"
+
+msgid "sing-box — not bundled"
+msgstr "sing-box — pakette yok"
+
+msgid "tomorrow"
+msgstr "yarın"
 

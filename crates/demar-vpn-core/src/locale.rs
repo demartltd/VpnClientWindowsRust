@@ -147,6 +147,15 @@ pub fn display_name() -> &'static str {
     display_name_of(&t)
 }
 
+/// Parity C# `LocaleStore.DefaultCurrency` — RU → RUB, else EUR.
+pub fn default_currency() -> &'static str {
+    if tag().eq_ignore_ascii_case(RU) {
+        "RUB"
+    } else {
+        "EUR"
+    }
+}
+
 /// Parity C# `LocaleStore.UsesSlavicPlurals` (ru / uk).
 pub fn uses_slavic_plurals() -> bool {
     let t = tag();

@@ -1,4 +1,4 @@
-//! `demarvpn://` OAuth handoff polling.
+//! `demarvpn://` OAuth + deep-link polling.
 
 use std::time::Duration;
 
@@ -10,7 +10,8 @@ use crate::AppWindow;
 
 use super::login::{run_auth_bg, AuthBg};
 
-pub fn handle_handoff(ui_weak: Weak<AppWindow>, uri: &str) {
+/// Auth-only handoff (token/code exchange).
+pub fn handle_auth_uri(ui_weak: Weak<AppWindow>, uri: &str) {
     let Some(hand) = protocol::parse_auth_handoff(uri) else {
         return;
     };
@@ -24,8 +25,14 @@ pub fn handle_handoff(ui_weak: Weak<AppWindow>, uri: &str) {
 }
 
 pub fn poll_pending_handoff(ui_weak: Weak<AppWindow>) {
-    if let Some(uri) = protocol::consume_pending_uri() {
-        handle_handoff(ui_weak, &uri);
+    let Some(uri) = protocol::peek_pending_uri() else {
+        return;
+    };
+    let Some(ui) = ui_weak.upgrade() else {
+        return;
+    };
+    if crate::pay_bridge::dispatch_uri(&ui, &uri) {
+        protocol::clear_pending_uri();
     }
 }
 

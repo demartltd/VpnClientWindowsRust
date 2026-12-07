@@ -28,7 +28,7 @@ pub fn open_subscription_alert(ui: &AppWindow, kind: i32) {
         open_login(ui, 3);
         return;
     }
-    ui.set_traffic_open(false);
+    crate::pay_bridge::dismiss_account_sheets(ui, false, true, false, false);
     ui.set_sheet_highlight(subscription_alert::highlight(kind as u8).into());
     ui.set_sheet_kind(kind);
 }
@@ -40,6 +40,8 @@ pub fn evaluate_subscription_alerts(ui: &AppWindow) {
     }
     if ui.get_sheet_kind() >= 0
         || ui.get_traffic_open()
+        || ui.get_checkout_open()
+        || ui.get_compare_open()
         || ui.get_login_open()
         || ui.get_notify_open()
     {
@@ -161,6 +163,7 @@ pub fn bootstrap_async(ui_weak: Weak<AppWindow>) {
             };
             if ok {
                 let _ = demar_vpn_core::servers::vpn::refresh_session_data(true);
+                demar_vpn_core::pay::warm_plans();
             } else if auth_session::current().is_none() {
                 vpn_account::clear();
                 demar_vpn_core::servers::vpn::clear_session_local();

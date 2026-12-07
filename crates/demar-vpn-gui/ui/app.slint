@@ -9,6 +9,8 @@ import { LoginSheetHost } from "./components/login_sheet.slint";
 import { NotifySheetHost } from "./components/notify_sheet.slint";
 import { ConfirmAlertHost } from "./components/confirm_alert.slint";
 import { TrafficSheetHost, TrafficSlice } from "./components/traffic_sheet.slint";
+import { CheckoutSheetHost, CheckoutPeriodRow, CheckoutPlanCard } from "./components/checkout_sheet.slint";
+import { PlanCompareSheetHost } from "./components/plan_compare_sheet.slint";
 import { HomePage } from "./pages/home.slint";
 import { ServersPage, ServerRowData } from "./pages/servers.slint";
 import { SettingsPage } from "./pages/settings.slint";
@@ -22,7 +24,7 @@ import { ServerDetailsSheetHost } from "./components/server_details_sheet.slint"
 
 import { EditKeys } from "./components/edit_shortcut.slint";
 import { FieldLimits } from "./components/demar_field.slint";
-export { DemarTheme, DeviceKv, DocBlock, LangItem, TrafficSlice, ServerRowData, FilterChip, FilterRow, TunChip, TunChipRow, TunExeRow, TunGroupRow, EditKeys, FieldLimits }
+export { DemarTheme, DeviceKv, DocBlock, LangItem, TrafficSlice, ServerRowData, FilterChip, FilterRow, TunChip, TunChipRow, TunExeRow, TunGroupRow, CheckoutPeriodRow, CheckoutPlanCard, EditKeys, FieldLimits }
 
 export component AppWindow inherits Window {
     in-out property <string> app-title: "Demar VPN";
@@ -135,6 +137,18 @@ export component AppWindow inherits Window {
     in-out property <float> account-traffic-progress: -1;
     in-out property <bool> account-traffic-danger: false;
     in-out property <bool> traffic-open: false;
+    in-out property <bool> checkout-open: false;
+    in-out property <bool> compare-open: false;
+    in-out property <bool> checkout-currency-eur: false;
+    in-out property <bool> checkout-tier-vip: false;
+    in-out property <string> checkout-price-main;
+    in-out property <string> checkout-price-strike;
+    in-out property <string> checkout-promo-label;
+    in-out property <string> checkout-plans-error;
+    in-out property <bool> checkout-pay-enabled: false;
+    in-out property <bool> checkout-paying: false;
+    in-out property <[CheckoutPeriodRow]> checkout-periods;
+    in-out property <[CheckoutPlanCard]> checkout-cards;
     in-out property <string> traffic-title;
     in-out property <string> traffic-status;
     in-out property <string> traffic-account;
@@ -234,6 +248,15 @@ export component AppWindow inherits Window {
     callback account-traffic;
     callback traffic-dismissed;
     callback traffic-increase;
+    callback checkout-dismissed;
+    callback checkout-currency(bool);
+    callback checkout-tier(bool);
+    callback checkout-period(string);
+    callback checkout-promo;
+    callback checkout-compare;
+    callback checkout-pay;
+    callback compare-dismissed;
+    callback compare-buy;
     callback account-family;
     callback account-notify;
     callback account-sign-out;
@@ -548,6 +571,40 @@ export component AppWindow inherits Window {
                 slices: root.traffic-slices;
                 dismissed => { root.traffic-dismissed(); }
                 increase-clicked => { root.traffic-increase(); }
+            }
+
+            if root.checkout-open: CheckoutSheetHost {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                wide: root.width >= DemarTheme.toolbar-wide-breakpoint;
+                currency-eur: root.checkout-currency-eur;
+                tier-vip: root.checkout-tier-vip;
+                price-main: root.checkout-price-main;
+                price-strike: root.checkout-price-strike;
+                promo-label: root.checkout-promo-label;
+                plans-error: root.checkout-plans-error;
+                pay-enabled: root.checkout-pay-enabled;
+                paying: root.checkout-paying;
+                periods: root.checkout-periods;
+                cards: root.checkout-cards;
+                dismissed => { root.checkout-dismissed(); }
+                currency-picked(eur) => { root.checkout-currency(eur); }
+                tier-picked(vip) => { root.checkout-tier(vip); }
+                period-picked(id) => { root.checkout-period(id); }
+                promo-clicked => { root.checkout-promo(); }
+                compare-clicked => { root.checkout-compare(); }
+                pay-clicked => { root.checkout-pay(); }
+            }
+
+            if root.compare-open: PlanCompareSheetHost {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                dismissed => { root.compare-dismissed(); }
+                buy-clicked => { root.compare-buy(); }
             }
 
             if root.notify-open: NotifySheetHost {

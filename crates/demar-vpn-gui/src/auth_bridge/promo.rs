@@ -11,7 +11,7 @@ use crate::AppWindow;
 use super::account::{apply_account_ui, suppress_notify};
 use super::login::open_login;
 
-pub(super) fn clear_alert(ui: &AppWindow) {
+pub fn clear_alert(ui: &AppWindow) {
     win32::keyboard_restore();
     ui.set_alert_kind(0);
     ui.set_alert_with_input(false);

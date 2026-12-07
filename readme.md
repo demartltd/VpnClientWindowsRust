@@ -8,11 +8,11 @@ Platform: **Windows only** (x64). Android/iOS/macOS are out of scope.
 
 Core: **sing-box latest** (**Hysteria2 + Trojan + VLESS Reality**). Docs: https://sing-box.sagernet.org/
 
-**UI:** Slint, **dark theme only** (DemarTheme tokens; WinUI fallback parity). Shell + Home (centered connect + server card with flag/badges) + Servers (list, filters, details, favorites, reachability) + Account (email OTP / TOTP / Telegram OAuth + notify toggles) + API session (`demar_auth_session.json`) + latest version check (Service menu / beta channel) + SnackBar + ServiceMenu + Settings + **Routing** (Ad Block / master rules / custom apps·sites / API groups; shared `tun_settings.json`) + Documents + **13 languages**.
+**UI:** Slint, **dark theme only** (DemarTheme tokens; WinUI fallback parity). Shell + Home (centered connect + server card with flag/badges) + Servers (list, filters, details, favorites, reachability) + Account (email OTP / TOTP / Telegram OAuth + notify toggles + **checkout / plan compare** → browser pay → `demarvpn://pay/ok|fail`) + API session (`demar_auth_session.json`) + latest version check (Service menu / beta channel) + SnackBar + ServiceMenu + Settings + **Routing** (Ad Block / master rules / custom apps·sites / API groups; shared `tun_settings.json`) + Documents + **13 languages**.
 
 **VPN:** Throne-style architecture — GUI never hosts sing-box. Separate `demar-vpn-daemon.exe` over named-pipe IPC; one-shot elevation grant (Scheduled Task) then connect without UAC every time. Config built in `demar-vpn-core` (HY2 / Trojan / VLESS Reality), daemon supervises `sing-box.exe` + Wintun. (https://github.com/throneproj/Throne)
 
-**Language:** App settings → Language. Persist `%LOCALAPPDATA%\DemarVpn\locale` (shared with C#). Sync catalogs: `pwsh scripts/sync_locales.ps1`.
+**Language:** App settings → Language. Persist `%LOCALAPPDATA%\DemarVpn\locale`. Catalogs live in-repo: `crates/demar-vpn-core/locales/*.json` + Slint `.po` under `crates/demar-vpn-gui/ui/translations/`.
 
 Layout: `filestree.md` · core: `readme-core.md`
 
@@ -21,7 +21,7 @@ Layout: `filestree.md` · core: `readme-core.md`
 - Prefer **≤500 lines** per `.rs` file unless a single cohesive unit truly needs more.
 - Split reusable helpers into their own module/file; call them from the bridge/service that owns the feature. Keep a stable public path via `mod` + `pub use` (e.g. `crate::win32::…`, `crate::auth_bridge::…`).
 - Dedup shared logic (snackbar host, TCP/TLS probe primitives, formatters) instead of copy-paste across bridges.
-- Do **not** delete stubs or unfinished surfaces that still map to the C# client (`demar_vpn_windows`) — connect engine, pay/support/update hooks, `Coming soon`, timeouts / diag / release channel stay until ported.
+- Do **not** delete stubs or unfinished surfaces that still map to the C# client (`demar_vpn_windows`) — support/update hooks, family `Coming soon`, timeouts / diag / release channel stay until ported.
 
 ### App data (shared with C# `demar_vpn_windows`)
 

@@ -9,12 +9,6 @@ msgstr "Підключено"
 msgid "Not selected"
 msgstr "Не вибрано"
 
-msgid "Account"
-msgstr "Акаунт"
-
-msgid "Sign in to manage subscription and profile"
-msgstr "Увійдіть, щоб керувати підпискою та профілем"
-
 msgid "ID copied"
 msgstr "ID скопійовано"
 
@@ -69,9 +63,6 @@ msgstr "Є 1 вільне місце"
 msgid "Change"
 msgstr "Змінити"
 
-msgid "Sign in"
-msgstr "Увійти"
-
 msgid "Sign out"
 msgstr "Вийти"
 
@@ -107,93 +98,6 @@ msgstr "Поставити запитання або отримати допом
 
 msgid "Language"
 msgstr "Мова"
-
-msgid "Create ticket"
-msgstr "Створити тікет"
-
-msgid "No tickets yet"
-msgstr "Тікетів поки немає"
-
-msgid "No messages"
-msgstr "Немає повідомлень"
-
-msgid "Open"
-msgstr "Відкритий"
-
-msgid "Closed"
-msgstr "Закритий"
-
-msgid "Choose a topic"
-msgstr "Оберіть тему"
-
-msgid "Select a topic for your request"
-msgstr "Тема звернення"
-
-msgid "No topics available"
-msgstr "Теми недоступні"
-
-msgid "Message"
-msgstr "Повідомлення"
-
-msgid "Send"
-msgstr "Надіслати"
-
-msgid "Attach"
-msgstr "Вкласти"
-
-msgid "You can attach up to 10 photos"
-msgstr "Можна прикріпити не більше 10 фото"
-
-msgid "Ticket #{0}"
-msgstr "Тікет #{0}"
-
-msgid "Open ticket"
-msgstr "Відкритий тікет"
-
-msgid "You already have an open ticket. Create a new one?"
-msgstr "У вас уже є відкритий тікет, створити новий?"
-
-msgid "Create new"
-msgstr "Створити новий"
-
-msgid "This ticket was opened in another source. Reply there or create a new ticket."
-msgstr "Тікет відкрито в іншому джерелі. Відповідайте там або створіть новий."
-
-msgid "This ticket is closed"
-msgstr "Тікет закрито"
-
-msgid "Edit"
-msgstr "Змінити"
-
-msgid "Copy"
-msgstr "Скопіювати"
-
-msgid "Delete"
-msgstr "Видалити"
-
-msgid "Save"
-msgstr "Зберегти"
-
-msgid "Editing"
-msgstr "Редагування"
-
-msgid "Message deleted"
-msgstr "Повідомлення видалено"
-
-msgid "Attachment"
-msgstr "Вкладення"
-
-msgid "File must not exceed 25 MB"
-msgstr "Файл не повинен перевищувати 25 МБ"
-
-msgid "Could not open file picker"
-msgstr "Не вдалося відкрити вибір файлу"
-
-msgid "Could not reach api. Try again"
-msgstr "Не вдалося зв’язатися з api. Спробуйте знову"
-
-msgid "Copied"
-msgstr "Скопійовано"
 
 msgid "Invite friends with a link"
 msgstr "Запросіть друзів за посиланням"
@@ -408,9 +312,6 @@ msgstr "Повідомлення застосунку та ядра VPN"
 msgid "Empty so far"
 msgstr "Поки порожньо"
 
-msgid "Show journal"
-msgstr "Показати журнал"
-
 msgid "Clear"
 msgstr "Очистити"
 
@@ -425,15 +326,6 @@ msgstr "Журнал порожній — немає чим поділитися
 
 msgid "Journal copied to clipboard."
 msgstr "Журнал скопійовано в буфер обміну."
-
-msgid "Could not share journal: {0}"
-msgstr "Не вдалося поділитися журналом: {0}"
-
-msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
-msgstr "Demar VPN — клієнт Hysteria2 / sing-box.\n\nПодробиці в репозиторії проєкту."
-
-msgid "Text copied to clipboard"
-msgstr "Текст скопійовано в буфер обміну"
 
 msgid "Sign in / Register"
 msgstr "Вхід/Реєстрація"
@@ -456,12 +348,6 @@ msgstr "Неправильний email"
 msgid "Could not sign in. Try again"
 msgstr "Не вдалося увійти. Спробуйте ще раз"
 
-msgid "No connection to the server. Check the internet and try again"
-msgstr "Немає зв’язку з сервером. Перевірте інтернет і спробуйте знову"
-
-msgid "Could not load the document. Check the internet and try again"
-msgstr "Не вдалося завантажити документ. Перевірте інтернет і спробуйте знову"
-
 msgid "Account not found"
 msgstr "Акаунт не знайдено"
 
@@ -479,9 +365,6 @@ msgstr "Вхід виконано"
 
 msgid "No servers available for your subscription"
 msgstr "Немає доступних серверів для вашої підписки"
-
-msgid "Retry"
-msgstr "Повторити"
 
 msgid "Servers updated"
 msgstr "Сервери оновлено"
@@ -516,32 +399,8 @@ msgstr "З’єднання втрачено"
 msgid "Server unavailable"
 msgstr "Сервер недоступний"
 
-msgid "Connection cancelled (UAC)"
-msgstr "Підключення скасовано (UAC)"
-
 msgid "No permission for TUN. Confirm the UAC prompt when connecting."
 msgstr "Немає прав для TUN. Підтвердіть запит UAC під час підключення."
-
-msgid "Update available"
-msgstr "Доступне оновлення"
-
-msgid "Installed version {0}. Available {1}."
-msgstr "Встановлена версія {0}. Доступна {1}."
-
-msgid "Update now"
-msgstr "Оновити зараз"
-
-msgid "On next launch"
-msgstr "При наступному запуску"
-
-msgid "Could not download the update"
-msgstr "Не вдалося завантажити оновлення"
-
-msgid "Update file is corrupt (SHA-256). Try again."
-msgstr "Файл оновлення пошкоджено (SHA-256). Спробуйте знову."
-
-msgid "Downloading"
-msgstr "Завантаження"
 
 msgid "{0} day"
 msgstr "{0} день"
@@ -591,15 +450,84 @@ msgstr "{0} хвилини"
 msgid "{0} minutes"
 msgstr "{0} хвилин"
 
+msgid "Ad Block"
+msgstr "Блокування реклами"
+
+msgid "April"
+msgstr "квітня"
+
+msgid "August"
+msgstr "серпня"
+
+msgid "Connecting…"
+msgstr "Підключення…"
+
+msgid "day after tomorrow"
+msgstr "післязавтра"
+
+msgid "December"
+msgstr "грудня"
+
+msgid "Disconnected"
+msgstr "Відключено"
+
+msgid "Disconnecting…"
+msgstr "Відключення…"
+
+msgid "February"
+msgstr "лютого"
+
+msgid "Important"
+msgstr "Важливі"
+
+msgid "January"
+msgstr "січня"
+
+msgid "July"
+msgstr "липня"
+
+msgid "June"
+msgstr "червня"
+
+msgid "March"
+msgstr "березня"
+
+msgid "May"
+msgstr "травня"
+
 msgid "News"
 msgstr "Новини"
 
-msgid "Product updates and announcements."
-msgstr "Оновлення продукту та оголошення."
+msgid "No running apps with a window"
+msgstr "Немає запущених програм з вікном"
 
-msgid "Important"
-msgstr "Важливе"
+msgid "November"
+msgstr "листопада"
+
+msgid "October"
+msgstr "жовтня"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Product updates and announcements."
+msgstr "Оновлення продукту та анонси."
+
+msgid "Routing"
+msgstr "Маршрутизація"
 
 msgid "Security alerts and critical account notices."
-msgstr "Сповіщення безпеки та важливі повідомлення акаунта."
+msgstr "Сповіщення безпеки та критичні повідомлення акаунта."
+
+msgid "September"
+msgstr "вересня"
+
+msgid "Signed out"
+msgstr "Ви вийшли"
+
+msgid "sing-box — not bundled"
+msgstr "sing-box — не в комплекті"
+
+msgid "tomorrow"
+msgstr "завтра"
 

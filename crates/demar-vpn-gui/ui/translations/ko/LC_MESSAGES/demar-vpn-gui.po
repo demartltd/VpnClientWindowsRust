@@ -9,12 +9,6 @@ msgstr "연결됨"
 msgid "Not selected"
 msgstr "선택되지 않음"
 
-msgid "Account"
-msgstr "계정"
-
-msgid "Sign in to manage subscription and profile"
-msgstr "구독 및 프로필을 관리하려면 로그인하세요"
-
 msgid "ID copied"
 msgstr "ID 복사됨"
 
@@ -69,9 +63,6 @@ msgstr "빈자리 1개"
 msgid "Change"
 msgstr "변경"
 
-msgid "Sign in"
-msgstr "로그인"
-
 msgid "Sign out"
 msgstr "로그아웃"
 
@@ -107,93 +98,6 @@ msgstr "질문하거나 앱 도움 받기"
 
 msgid "Language"
 msgstr "언어"
-
-msgid "Create ticket"
-msgstr "티켓 만들기"
-
-msgid "No tickets yet"
-msgstr "티켓이 아직 없음"
-
-msgid "No messages"
-msgstr "메시지 없음"
-
-msgid "Open"
-msgstr "열림"
-
-msgid "Closed"
-msgstr "닫힘"
-
-msgid "Choose a topic"
-msgstr "주제 선택"
-
-msgid "Select a topic for your request"
-msgstr "요청 주제를 선택하세요"
-
-msgid "No topics available"
-msgstr "사용 가능한 주제 없음"
-
-msgid "Message"
-msgstr "메시지"
-
-msgid "Send"
-msgstr "보내기"
-
-msgid "Attach"
-msgstr "첨부"
-
-msgid "You can attach up to 10 photos"
-msgstr "사진은 최대 10장까지 첨부할 수 있습니다"
-
-msgid "Ticket #{0}"
-msgstr "티켓 #{0}"
-
-msgid "Open ticket"
-msgstr "열린 티켓"
-
-msgid "You already have an open ticket. Create a new one?"
-msgstr "이미 열린 티켓이 있습니다. 새로 만들까요?"
-
-msgid "Create new"
-msgstr "새로 만들기"
-
-msgid "This ticket was opened in another source. Reply there or create a new ticket."
-msgstr "이 티켓은 다른 출처에서 열렸습니다. 거기에서 답장하거나 새 티켓을 만드세요."
-
-msgid "This ticket is closed"
-msgstr "이 티켓은 닫혀 있습니다"
-
-msgid "Edit"
-msgstr "편집"
-
-msgid "Copy"
-msgstr "복사"
-
-msgid "Delete"
-msgstr "삭제"
-
-msgid "Save"
-msgstr "저장"
-
-msgid "Editing"
-msgstr "편집 중"
-
-msgid "Message deleted"
-msgstr "메시지 삭제됨"
-
-msgid "Attachment"
-msgstr "첨부파일"
-
-msgid "File must not exceed 25 MB"
-msgstr "파일은 25 MB를 초과할 수 없습니다"
-
-msgid "Could not open file picker"
-msgstr "파일 선택기를 열 수 없습니다"
-
-msgid "Could not reach api. Try again"
-msgstr "api에 연결할 수 없습니다. 다시 시도하세요"
-
-msgid "Copied"
-msgstr "복사됨"
 
 msgid "Invite friends with a link"
 msgstr "링크로 친구 초대"
@@ -408,9 +312,6 @@ msgstr "앱 및 VPN 코어 메시지"
 msgid "Empty so far"
 msgstr "아직 비어 있음"
 
-msgid "Show journal"
-msgstr "저널 표시"
-
 msgid "Clear"
 msgstr "지우기"
 
@@ -425,15 +326,6 @@ msgstr "저널이 비어 있어 공유할 내용이 없습니다."
 
 msgid "Journal copied to clipboard."
 msgstr "저널이 클립보드에 복사되었습니다."
-
-msgid "Could not share journal: {0}"
-msgstr "저널을 공유할 수 없습니다: {0}"
-
-msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
-msgstr "Demar VPN — Hysteria2 / sing-box 클라이언트.\n\n자세한 내용은 프로젝트 저장소를 확인하세요."
-
-msgid "Text copied to clipboard"
-msgstr "텍스트가 클립보드에 복사되었습니다"
 
 msgid "Sign in / Register"
 msgstr "로그인 / 등록"
@@ -456,12 +348,6 @@ msgstr "잘못된 이메일"
 msgid "Could not sign in. Try again"
 msgstr "로그인할 수 없습니다. 다시 시도하세요"
 
-msgid "No connection to the server. Check the internet and try again"
-msgstr "서버에 연결할 수 없습니다. 인터넷을 확인하고 다시 시도하세요"
-
-msgid "Could not load the document. Check the internet and try again"
-msgstr "문서를 불러올 수 없습니다. 인터넷을 확인하고 다시 시도하세요"
-
 msgid "Account not found"
 msgstr "계정을 찾을 수 없음"
 
@@ -479,9 +365,6 @@ msgstr "로그인됨"
 
 msgid "No servers available for your subscription"
 msgstr "구독에 사용 가능한 서버가 없습니다"
-
-msgid "Retry"
-msgstr "다시 시도"
 
 msgid "Servers updated"
 msgstr "서버가 업데이트됨"
@@ -516,32 +399,8 @@ msgstr "연결이 끊어졌습니다"
 msgid "Server unavailable"
 msgstr "서버를 사용할 수 없습니다"
 
-msgid "Connection cancelled (UAC)"
-msgstr "연결이 취소됨 (UAC)"
-
 msgid "No permission for TUN. Confirm the UAC prompt when connecting."
 msgstr "TUN 권한이 없습니다. 연결 시 UAC 프롬프트를 확인하세요."
-
-msgid "Update available"
-msgstr "업데이트 가능"
-
-msgid "Installed version {0}. Available {1}."
-msgstr "설치된 버전 {0}. 사용 가능 {1}."
-
-msgid "Update now"
-msgstr "지금 업데이트"
-
-msgid "On next launch"
-msgstr "다음 실행 시"
-
-msgid "Could not download the update"
-msgstr "업데이트를 다운로드할 수 없습니다"
-
-msgid "Update file is corrupt (SHA-256). Try again."
-msgstr "업데이트 파일이 손상되었습니다 (SHA-256). 다시 시도하세요."
-
-msgid "Downloading"
-msgstr "다운로드 중"
 
 msgid "{0} day"
 msgstr "{0}일"
@@ -591,15 +450,84 @@ msgstr "{0}분"
 msgid "{0} minutes"
 msgstr "{0}분"
 
-msgid "News"
-msgstr "뉴스"
+msgid "Ad Block"
+msgstr "광고 차단"
 
-msgid "Product updates and announcements."
-msgstr "제품 업데이트 및 공지."
+msgid "April"
+msgstr "4월"
+
+msgid "August"
+msgstr "8월"
+
+msgid "Connecting…"
+msgstr "연결 중…"
+
+msgid "day after tomorrow"
+msgstr "모레"
+
+msgid "December"
+msgstr "12월"
+
+msgid "Disconnected"
+msgstr "연결 끊김"
+
+msgid "Disconnecting…"
+msgstr "연결 해제 중…"
+
+msgid "February"
+msgstr "2월"
 
 msgid "Important"
 msgstr "중요"
 
+msgid "January"
+msgstr "1월"
+
+msgid "July"
+msgstr "7월"
+
+msgid "June"
+msgstr "6월"
+
+msgid "March"
+msgstr "3월"
+
+msgid "May"
+msgstr "5월"
+
+msgid "News"
+msgstr "뉴스"
+
+msgid "No running apps with a window"
+msgstr "창이 있는 실행 중인 앱 없음"
+
+msgid "November"
+msgstr "11월"
+
+msgid "October"
+msgstr "10월"
+
+msgid "OK"
+msgstr "확인"
+
+msgid "Product updates and announcements."
+msgstr "제품 업데이트 및 공지."
+
+msgid "Routing"
+msgstr "라우팅"
+
 msgid "Security alerts and critical account notices."
 msgstr "보안 알림 및 중요 계정 공지."
+
+msgid "September"
+msgstr "9월"
+
+msgid "Signed out"
+msgstr "로그아웃됨"
+
+msgid "sing-box — not bundled"
+msgstr "sing-box — 미포함"
+
+msgid "tomorrow"
+msgstr "내일"
 

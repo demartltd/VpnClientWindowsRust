@@ -9,12 +9,6 @@ msgstr "已連線"
 msgid "Not selected"
 msgstr "未選取"
 
-msgid "Account"
-msgstr "帳戶"
-
-msgid "Sign in to manage subscription and profile"
-msgstr "登入以管理訂閱和帳戶"
-
 msgid "ID copied"
 msgstr "已複製 ID"
 
@@ -69,9 +63,6 @@ msgstr "剩餘 1 個名額"
 msgid "Change"
 msgstr "變更"
 
-msgid "Sign in"
-msgstr "登入"
-
 msgid "Sign out"
 msgstr "登出"
 
@@ -107,93 +98,6 @@ msgstr "提問或取得 App 協助"
 
 msgid "Language"
 msgstr "語言"
-
-msgid "Create ticket"
-msgstr "建立工單"
-
-msgid "No tickets yet"
-msgstr "尚無工單"
-
-msgid "No messages"
-msgstr "暫無訊息"
-
-msgid "Open"
-msgstr "進行中"
-
-msgid "Closed"
-msgstr "已關閉"
-
-msgid "Choose a topic"
-msgstr "選擇主題"
-
-msgid "Select a topic for your request"
-msgstr "為您的請求選擇主題"
-
-msgid "No topics available"
-msgstr "沒有可用主題"
-
-msgid "Message"
-msgstr "訊息"
-
-msgid "Send"
-msgstr "傳送"
-
-msgid "Attach"
-msgstr "附加"
-
-msgid "You can attach up to 10 photos"
-msgstr "最多可附加 10 張照片"
-
-msgid "Ticket #{0}"
-msgstr "工單 #{0}"
-
-msgid "Open ticket"
-msgstr "進行中的工單"
-
-msgid "You already have an open ticket. Create a new one?"
-msgstr "您已有進行中的工單。要建立新的嗎？"
-
-msgid "Create new"
-msgstr "建立新工單"
-
-msgid "This ticket was opened in another source. Reply there or create a new ticket."
-msgstr "此工單在其他來源開啟。請在該處回覆或建立新工單。"
-
-msgid "This ticket is closed"
-msgstr "此工單已關閉"
-
-msgid "Edit"
-msgstr "編輯"
-
-msgid "Copy"
-msgstr "複製"
-
-msgid "Delete"
-msgstr "刪除"
-
-msgid "Save"
-msgstr "儲存"
-
-msgid "Editing"
-msgstr "編輯中"
-
-msgid "Message deleted"
-msgstr "訊息已刪除"
-
-msgid "Attachment"
-msgstr "附件"
-
-msgid "File must not exceed 25 MB"
-msgstr "檔案不得超過 25 MB"
-
-msgid "Could not open file picker"
-msgstr "無法開啟檔案選擇器"
-
-msgid "Could not reach api. Try again"
-msgstr "無法連線 api。請再試一次"
-
-msgid "Copied"
-msgstr "已複製"
 
 msgid "Invite friends with a link"
 msgstr "透過連結邀請好友"
@@ -408,9 +312,6 @@ msgstr "App 與 VPN 核心訊息"
 msgid "Empty so far"
 msgstr "暫無內容"
 
-msgid "Show journal"
-msgstr "顯示日誌"
-
 msgid "Clear"
 msgstr "清除"
 
@@ -425,15 +326,6 @@ msgstr "日誌為空 — 沒有可分享的內容。"
 
 msgid "Journal copied to clipboard."
 msgstr "日誌已複製到剪貼簿。"
-
-msgid "Could not share journal: {0}"
-msgstr "無法分享日誌：{0}"
-
-msgid "Demar VPN — Hysteria2 / sing-box client.\n\nDetails in the project repository."
-msgstr "Demar VPN — Hysteria2 / sing-box 用戶端。\n\n詳情見專案存放庫。"
-
-msgid "Text copied to clipboard"
-msgstr "文字已複製到剪貼簿"
 
 msgid "Sign in / Register"
 msgstr "登入 / 註冊"
@@ -456,12 +348,6 @@ msgstr "電郵無效"
 msgid "Could not sign in. Try again"
 msgstr "無法登入。請再試一次"
 
-msgid "No connection to the server. Check the internet and try again"
-msgstr "無法連線伺服器。請檢查網路後再試"
-
-msgid "Could not load the document. Check the internet and try again"
-msgstr "無法載入文件。請檢查網路後再試"
-
 msgid "Account not found"
 msgstr "找不到帳戶"
 
@@ -479,9 +365,6 @@ msgstr "已登入"
 
 msgid "No servers available for your subscription"
 msgstr "您的訂閱沒有可用伺服器"
-
-msgid "Retry"
-msgstr "重試"
 
 msgid "Servers updated"
 msgstr "伺服器已更新"
@@ -516,32 +399,8 @@ msgstr "連線已中斷"
 msgid "Server unavailable"
 msgstr "伺服器無法使用"
 
-msgid "Connection cancelled (UAC)"
-msgstr "連線已取消 (UAC)"
-
 msgid "No permission for TUN. Confirm the UAC prompt when connecting."
 msgstr "沒有 TUN 權限。連線時請確認 UAC 提示。"
-
-msgid "Update available"
-msgstr "有可用更新"
-
-msgid "Installed version {0}. Available {1}."
-msgstr "已安裝版本 {0}。可用版本 {1}。"
-
-msgid "Update now"
-msgstr "立即更新"
-
-msgid "On next launch"
-msgstr "下次啟動時"
-
-msgid "Could not download the update"
-msgstr "無法下載更新"
-
-msgid "Update file is corrupt (SHA-256). Try again."
-msgstr "更新檔案損毀 (SHA-256)。請再試一次。"
-
-msgid "Downloading"
-msgstr "下載中"
 
 msgid "{0} day"
 msgstr "{0} 天"
@@ -591,15 +450,84 @@ msgstr "{0} 分鐘"
 msgid "{0} minutes"
 msgstr "{0} 分鐘"
 
-msgid "News"
-msgstr "新聞"
+msgid "Ad Block"
+msgstr "廣告封鎖"
 
-msgid "Product updates and announcements."
-msgstr "產品更新與公告。"
+msgid "April"
+msgstr "4月"
+
+msgid "August"
+msgstr "8月"
+
+msgid "Connecting…"
+msgstr "正在連線…"
+
+msgid "day after tomorrow"
+msgstr "後天"
+
+msgid "December"
+msgstr "12月"
+
+msgid "Disconnected"
+msgstr "已中斷"
+
+msgid "Disconnecting…"
+msgstr "正在中斷…"
+
+msgid "February"
+msgstr "2月"
 
 msgid "Important"
 msgstr "重要"
 
+msgid "January"
+msgstr "1月"
+
+msgid "July"
+msgstr "7月"
+
+msgid "June"
+msgstr "6月"
+
+msgid "March"
+msgstr "3月"
+
+msgid "May"
+msgstr "5月"
+
+msgid "News"
+msgstr "新聞"
+
+msgid "No running apps with a window"
+msgstr "沒有帶視窗的執行中應用"
+
+msgid "November"
+msgstr "11月"
+
+msgid "October"
+msgstr "10月"
+
+msgid "OK"
+msgstr "確定"
+
+msgid "Product updates and announcements."
+msgstr "產品更新與公告。"
+
+msgid "Routing"
+msgstr "路由"
+
 msgid "Security alerts and critical account notices."
-msgstr "安全警報與重要帳戶通知。"
+msgstr "安全警示與重要帳戶通知。"
+
+msgid "September"
+msgstr "9月"
+
+msgid "Signed out"
+msgstr "已登出"
+
+msgid "sing-box — not bundled"
+msgstr "sing-box — 未打包"
+
+msgid "tomorrow"
+msgstr "明天"
 
