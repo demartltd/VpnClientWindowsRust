@@ -67,9 +67,8 @@ pub fn apply_locale_ui(ui: &AppWindow) {
     }
     ui.set_language_display(demar_vpn_core::locale::display_name().into());
     ui.set_language_items(language_model(&demar_vpn_core::locale::tag()));
-    if !ui.get_vpn_connected() {
-        ui.set_vpn_status(demar_vpn_core::i18n::t("Disconnected").into());
-    }
+    auth_bridge::apply_account_ui(ui);
+    crate::servers_bridge::apply_vpn_ui(ui);
     crate::servers_bridge::apply_ui(ui);
 }
 

@@ -91,8 +91,10 @@ pub fn apply_account_ui(ui: &AppWindow) {
             .into(),
         );
         let loading = vpn_account::loading();
+        ui.set_account_busy(loading && account.is_none() && sub.is_none());
+
         let traffic = vpn_account::traffic();
-        let (sub, progress, danger) = match (&traffic, loading) {
+        let (traffic_sub, progress, danger) = match (&traffic, loading) {
             (None, true) => (i18n::t("Loading…"), -1.0, false),
             (None, false) => (i18n::t("Traffic unavailable"), -1.0, false),
             (Some(t), _) => {
@@ -108,10 +110,9 @@ pub fn apply_account_ui(ui: &AppWindow) {
                 )
             }
         };
-        ui.set_account_traffic_sub(sub.into());
+        ui.set_account_traffic_sub(traffic_sub.into());
         ui.set_account_traffic_progress(progress);
         ui.set_account_traffic_danger(danger);
-        ui.set_account_busy(loading);
         if let Some(a) = account {
             ui.set_notify_news(a.notify_news);
             ui.set_notify_important(a.notify_important);
