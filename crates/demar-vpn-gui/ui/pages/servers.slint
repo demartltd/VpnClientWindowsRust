@@ -131,6 +131,7 @@ export component ServersPage inherits Rectangle {
             border-radius: 20px;
             background: DemarTheme.on-tertiary;
             horizontal-stretch: 0;
+            opacity: root.loading || root.refresh-finishing ? 0.55 : 1.0;
             // Rotate wrapper (cached Path) — Timer-driven angle, no animation-tick jitter
             Rectangle {
                 width: 30px;
@@ -154,7 +155,7 @@ export component ServersPage inherits Rectangle {
                 }
             }
             TouchArea {
-                mouse-cursor: pointer;
+                mouse-cursor: root.loading || root.refresh-finishing ? default : pointer;
                 enabled: !root.loading && !root.refresh-finishing;
                 clicked => { root.refresh-clicked(); }
             }

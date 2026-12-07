@@ -9,8 +9,10 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::auth_bridge;
 use crate::servers_bridge;
+use crate::session_ux;
 use crate::snackbar::{self, Snackbar};
 use crate::traffic_bridge;
+use crate::ui_alert::{self, AlertSpec};
 use crate::ui_spawn;
 use crate::win32;
 use crate::{AppWindow, DeviceKv, LangItem};
@@ -26,10 +28,6 @@ fn kv_model(rows: Vec<(String, String)>) -> ModelRc<DeviceKv> {
         })
         .collect();
     ModelRc::new(VecModel::from(items))
-}
-
-fn device_model(rows: Vec<(String, String)>) -> ModelRc<DeviceKv> {
-    kv_model(rows)
 }
 
 fn placeholder_hosts() -> ModelRc<DeviceKv> {
@@ -81,7 +79,7 @@ fn load_device_async(ui_weak: slint::Weak<AppWindow>) {
         ui_weak,
         || demar_vpn_core::device::load(false),
         |ui, rows| {
-            ui.set_device_rows(device_model(rows));
+            ui.set_device_rows(kv_model(rows));
             ui.set_device_busy(false);
         },
     );
@@ -171,16 +169,16 @@ fn load_egress_async(ui_weak: slint::Weak<AppWindow>) {
 }
 
 fn open_promo_prompt(ui: &AppWindow) {
-    win32::keyboard_prefer_us_english();
-    ui.set_alert_kind(3);
-    ui.set_alert_title(demar_vpn_core::i18n::t("Enter promo code").into());
-    ui.set_alert_body(SharedString::default());
-    ui.set_alert_primary(demar_vpn_core::i18n::t("Activate").into());
-    ui.set_alert_secondary(demar_vpn_core::i18n::t("Cancel").into());
-    ui.set_alert_confirm(true);
-    ui.set_alert_with_input(true);
-    ui.set_alert_input_text(SharedString::default());
-    ui.set_alert_input_placeholder("DEMARFREE".into());
+    ui_alert::present(
+        ui,
+        AlertSpec::input(
+            3,
+            demar_vpn_core::i18n::t("Enter promo code"),
+            demar_vpn_core::i18n::t("Activate"),
+            demar_vpn_core::i18n::t("Cancel"),
+            "DEMARFREE",
+        ),
+    );
 }
 
 pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
@@ -192,11 +190,7 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         let ui_weak = ui.as_weak();
         ui.on_promo_clicked(move || {
             let Some(ui) = ui_weak.upgrade() else { return };
-            if !ui.get_signed_in() {
-                auth_bridge::open_login(&ui, 2);
-                return;
-            }
-            open_promo_prompt(&ui);
+            session_ux::require_sign_in(&ui, 2, open_promo_prompt);
         });
     }
     {
@@ -405,18 +399,17 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
             }
             // Revert switch until Got it — parity Android/C# beta-off dialog.
             ui.set_prefer_beta(true);
-            ui.set_alert_with_input(false);
-            ui.set_alert_input_text(SharedString::default());
-            ui.set_alert_kind(2);
-            ui.set_alert_title(demar_vpn_core::i18n::t("Leaving the beta channel").into());
-            ui.set_alert_body(
-                demar_vpn_core::i18n::t(
-                    "If a beta newer than stable is installed, the app stays on the current version until a newer stable release is available — it will install automatically.",
+            ui_alert::present(
+                &ui,
+                AlertSpec::message(
+                    2,
+                    demar_vpn_core::i18n::t("Leaving the beta channel"),
+                    demar_vpn_core::i18n::t(
+                        "If a beta newer than stable is installed, the app stays on the current version until a newer stable release is available — it will install automatically.",
+                    ),
                 )
-                .into(),
+                .primary(demar_vpn_core::i18n::t("Got it")),
             );
-            ui.set_alert_primary(demar_vpn_core::i18n::t("Got it").into());
-            ui.set_alert_confirm(false);
         });
     }
     {

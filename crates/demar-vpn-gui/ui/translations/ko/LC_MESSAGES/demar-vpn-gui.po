@@ -450,9 +450,6 @@ msgstr "{0}분"
 msgid "{0} minutes"
 msgstr "{0}분"
 
-msgid "Ad Block"
-msgstr "광고 차단"
-
 msgid "April"
 msgstr "4월"
 
@@ -512,9 +509,6 @@ msgstr "확인"
 
 msgid "Product updates and announcements."
 msgstr "제품 업데이트 및 공지."
-
-msgid "Routing"
-msgstr "라우팅"
 
 msgid "Security alerts and critical account notices."
 msgstr "보안 알림 및 중요 계정 공지."

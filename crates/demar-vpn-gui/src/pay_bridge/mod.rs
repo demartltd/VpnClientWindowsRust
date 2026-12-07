@@ -9,14 +9,15 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use demar_vpn_core::domain::vpn::tun::is_free_subscription;
 use demar_vpn_core::pay::{self, CheckoutIntent, PayCatalog};
 use demar_vpn_core::protocol::{AccountSheet, DemarLink};
-use demar_vpn_core::{auth_repo, auth_session, i18n, locale, vpn_account};
+use demar_vpn_core::{auth_session, i18n, locale, vpn_account};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel, Weak};
 
 use crate::auth_bridge;
+use crate::session_ux;
 use crate::snackbar::{self, Kind as SnackKind};
 use crate::traffic_bridge;
+use crate::ui_alert::{self, AlertSpec};
 use crate::ui_spawn;
-use crate::win32;
 use crate::{AppWindow, CheckoutPeriodRow, CheckoutPlanCard};
 
 pub use wire::wire;
@@ -303,14 +304,10 @@ pub fn handle_pay_return(ui: &AppWindow, success: bool) {
         ui_weak,
         || demar_vpn_core::servers::vpn::refresh_session_data(true),
         |ui, result| {
-            auth_bridge::apply_account_ui(ui);
-            crate::servers_bridge::apply_ui(ui);
+            session_ux::refresh_signed_in_ui(ui);
             if let Err(e) = result {
                 if e.is_session_invalid() {
-                    auth_repo::clear_local();
-                    demar_vpn_core::servers::vpn::on_signed_out();
-                    auth_bridge::apply_account_ui(ui);
-                    crate::servers_bridge::on_signed_out(ui);
+                    session_ux::invalidate_session(ui);
                 }
             }
         },
@@ -370,27 +367,20 @@ fn load_plans(ui_weak: Weak<AppWindow>) {
 
 fn show_checkout_promo_alert(ui: &AppWindow) {
     // Parity Android CheckoutPromoDialog: title + hint body + DEMAR10 placeholder.
-    win32::keyboard_prefer_us_english();
-    ui.set_alert_with_input(true);
-    ui.set_alert_input_text(SharedString::default());
-    ui.set_alert_input_placeholder("DEMAR10".into());
-    ui.set_alert_kind(ALERT_CHECKOUT_PROMO);
-    ui.set_alert_title(i18n::t("Enter promo code").into());
-    ui.set_alert_body(SharedString::default());
-    ui.set_alert_primary(i18n::t("Apply").into());
-    ui.set_alert_secondary(i18n::t("Cancel").into());
-    ui.set_alert_confirm(true);
+    ui_alert::present(
+        ui,
+        AlertSpec::input(
+            ALERT_CHECKOUT_PROMO,
+            i18n::t("Enter promo code"),
+            i18n::t("Apply"),
+            i18n::t("Cancel"),
+            "DEMAR10",
+        ),
+    );
 }
 
 fn show_promo_message(ui: &AppWindow, body: impl Into<SharedString>) {
-    win32::keyboard_restore();
-    ui.set_alert_with_input(false);
-    ui.set_alert_input_text(SharedString::default());
-    ui.set_alert_kind(4);
-    ui.set_alert_title(i18n::t("Promo code").into());
-    ui.set_alert_body(body.into());
-    ui.set_alert_primary("OK".into());
-    ui.set_alert_confirm(false);
+    ui_alert::present(ui, AlertSpec::message(4, i18n::t("Promo code"), body));
 }
 
 pub fn submit_checkout_promo(ui: &AppWindow, ui_weak: Weak<AppWindow>) {
@@ -430,10 +420,7 @@ pub fn submit_checkout_promo(ui: &AppWindow, ui_weak: Weak<AppWindow>) {
             }
             Err(e) => {
                 if e.is_session_invalid() {
-                    auth_repo::clear_local();
-                    demar_vpn_core::servers::vpn::on_signed_out();
-                    auth_bridge::apply_account_ui(ui);
-                    crate::servers_bridge::on_signed_out(ui);
+                    session_ux::invalidate_session(ui);
                 }
                 show_promo_message(ui, e.to_string());
             }
@@ -477,13 +464,10 @@ fn do_pay(ui: &AppWindow, ui_weak: Weak<AppWindow>) {
             match result {
                 Ok(checkout) => {
                     ui.set_checkout_open(false);
-                    win32::open_url(&checkout.pay_url);
+                    crate::win32::open_url(&checkout.pay_url);
                 }
                 Err(e) if e.is_session_invalid() => {
-                    auth_repo::clear_local();
-                    demar_vpn_core::servers::vpn::on_signed_out();
-                    auth_bridge::apply_account_ui(ui);
-                    crate::servers_bridge::on_signed_out(ui);
+                    session_ux::invalidate_session(ui);
                 }
                 Err(e) if e.status == 429 => {
                     refresh_checkout_ui(ui);

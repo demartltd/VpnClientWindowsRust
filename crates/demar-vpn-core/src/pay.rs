@@ -2,7 +2,7 @@
 
 use std::sync::{Mutex, OnceLock};
 
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value};
 
 use crate::http::{self, ApiError};
 
@@ -96,7 +96,7 @@ static IN_FLIGHT: Mutex<bool> = Mutex::new(false);
 static WARM_ONCE: OnceLock<()> = OnceLock::new();
 
 pub fn cached_plans() -> Option<PayCatalog> {
-    CACHE.lock().ok()?.clone()
+    crate::sync_util::lock_recover(&CACHE).clone()
 }
 
 pub fn warm_plans() {
@@ -107,37 +107,41 @@ pub fn warm_plans() {
 }
 
 pub fn fetch_plans() -> Result<PayCatalog, ApiError> {
-    if let Ok(g) = CACHE.lock() {
-        if let Some(hit) = g.clone() {
-            return Ok(hit);
-        }
+    if let Some(hit) = cached_plans() {
+        return Ok(hit);
     }
-    {
-        let mut flying = IN_FLIGHT.lock().map_err(|_| ApiError::generic())?;
+    let do_fetch = {
+        let mut flying = crate::sync_util::lock_recover(&IN_FLIGHT);
         if *flying {
-            // Another call is fetching; wait briefly by re-checking cache after release.
+            false
         } else {
             *flying = true;
+            true
         }
+    };
+    if !do_fetch {
+        for _ in 0..40 {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            if let Some(hit) = cached_plans() {
+                return Ok(hit);
+            }
+            if !*crate::sync_util::lock_recover(&IN_FLIGHT) {
+                break;
+            }
+        }
+        return cached_plans().ok_or_else(ApiError::generic);
     }
     let result = (|| {
-        let url = format!("{}/vpn/pay/plans", http::vpn_base().trim_end_matches('/'));
-        let json = http::get_json(&url, None)?;
+        let json = http::get_json(&http::url(http::vpn_base(), "/vpn/pay/plans"), None)?;
         let catalog = parse_catalog(&json);
         if !catalog.tiers.is_empty() {
-            if let Ok(mut g) = CACHE.lock() {
-                *g = Some(catalog.clone());
-            }
+            *crate::sync_util::lock_recover(&CACHE) = Some(catalog.clone());
         }
         Ok(catalog)
     })();
-    if let Ok(mut flying) = IN_FLIGHT.lock() {
-        *flying = false;
-    }
-    if let Ok(g) = CACHE.lock() {
-        if let Some(hit) = g.clone() {
-            return Ok(hit);
-        }
+    *crate::sync_util::lock_recover(&IN_FLIGHT) = false;
+    if let Some(hit) = cached_plans() {
+        return Ok(hit);
     }
     result
 }
@@ -150,20 +154,19 @@ pub fn create(
     currency: &str,
     code: Option<&str>,
 ) -> Result<PayCheckout, ApiError> {
-    let mut body = json!({
-        "userId": user_id,
-        "loginAt": login_at,
-        "tier": tier,
-        "period": period,
-        "currency": currency.to_ascii_uppercase(),
-    });
-    if let Some(c) = code.map(str::trim).filter(|s| !s.is_empty()) {
-        if let Some(obj) = body.as_object_mut() {
+    let mut body = http::session_body(user_id, login_at);
+    if let Some(obj) = body.as_object_mut() {
+        obj.insert("tier".into(), Value::String(tier.into()));
+        obj.insert("period".into(), Value::String(period.into()));
+        obj.insert(
+            "currency".into(),
+            Value::String(currency.to_ascii_uppercase()),
+        );
+        if let Some(c) = code.map(str::trim).filter(|s| !s.is_empty()) {
             obj.insert("code".into(), Value::String(c.to_string()));
         }
     }
-    let url = format!("{}/vpn/pay/create", http::vpn_base().trim_end_matches('/'));
-    let json = http::post_json(&url, &body)?;
+    let json = http::post_json(&http::url(http::vpn_base(), "/vpn/pay/create"), &body)?;
     parse_checkout(&json).ok_or_else(|| ApiError {
         message: "invalid_checkout".into(),
         status: 502,

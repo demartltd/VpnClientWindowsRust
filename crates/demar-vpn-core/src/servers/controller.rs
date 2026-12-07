@@ -73,6 +73,17 @@ pub fn loading() -> bool {
     gate().loading
 }
 
+/// Claim probe-refresh busy flag. Returns false if a refresh is already in flight.
+pub fn try_begin_loading() -> bool {
+    let mut g = gate();
+    if g.loading {
+        return false;
+    }
+    g.loading = true;
+    g.error = None;
+    true
+}
+
 pub fn error() -> Option<String> {
     gate().error.clone()
 }
@@ -177,31 +188,37 @@ pub fn refresh_session_data(probe: bool) -> Result<(), ApiError> {
         clear_session_local();
         return Ok(());
     }
-    if !probe {
+    if probe {
+        let mut g = gate();
+        g.loading = true;
+        g.error = None;
+    } else {
         app_log::append("session: refresh begin");
     }
-    let account_ok = vpn_account::refresh();
-    if auth_session::current().is_none() {
-        clear_session_local();
-        if !probe {
-            app_log::append("session: refresh end");
+    let result = (|| {
+        let account_ok = vpn_account::refresh();
+        if auth_session::current().is_none() {
+            clear_session_local();
+            return Err(ApiError {
+                message: "session revoked".into(),
+                status: 401,
+                hint: None,
+                retry_after: None,
+            });
         }
-        return Err(ApiError {
-            message: "session revoked".into(),
-            status: 401,
-            hint: None,
-            retry_after: None,
-        });
-    }
-    let _ = crate::tun_settings::refresh_groups();
-    let servers_result = refresh_servers_inner(probe);
-    if account_ok || servers_result.is_ok() {
-        gate().last_session_data_refresh_at = Some(Instant::now());
-    }
-    if !probe {
+        let _ = crate::tun_settings::refresh_groups();
+        let servers_result = refresh_servers_inner(probe);
+        if account_ok || servers_result.is_ok() {
+            gate().last_session_data_refresh_at = Some(Instant::now());
+        }
+        servers_result
+    })();
+    if probe {
+        gate().loading = false;
+    } else {
         app_log::append("session: refresh end");
     }
-    servers_result
+    result
 }
 
 /// Silent refresh when TTL elapsed — parity C# `RefreshSessionDataIfStaleAsync`.
@@ -225,11 +242,6 @@ fn refresh_servers_inner(probe: bool) -> Result<(), ApiError> {
         clear_session_local();
         return Ok(());
     };
-    if probe {
-        let mut g = gate();
-        g.loading = true;
-        g.error = None;
-    }
     let result = match super::api::fetch(&session.user_id, &session.login_at) {
         Ok(r) => r,
         Err(e) => {
@@ -237,9 +249,7 @@ fn refresh_servers_inner(probe: bool) -> Result<(), ApiError> {
                 return Err(e);
             }
             if probe {
-                let mut g = gate();
-                g.error = Some(e.message.clone());
-                g.loading = false;
+                gate().error = Some(e.message.clone());
             }
             app_log::append(&format!("servers: fetch failed — {}", e.message));
             return Err(e);
@@ -250,7 +260,6 @@ fn refresh_servers_inner(probe: bool) -> Result<(), ApiError> {
         let mut g = gate();
         g.traffic_exceeded = result.traffic_exceeded;
         if probe {
-            g.loading = false;
             g.error = None;
         }
     }

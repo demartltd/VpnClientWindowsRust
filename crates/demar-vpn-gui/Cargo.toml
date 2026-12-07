@@ -16,7 +16,7 @@ test = false
 demar-vpn-core = { path = "../demar-vpn-core" }
 raw-window-handle = "0.6"
 slint = { version = "1.19", default-features = true, features = ["raw-window-handle-06"] }
-windows = { version = "0.61", features = [
+windows = { workspace = true, features = [
     "Win32_Foundation",
     "Win32_Graphics_Dwm",
     "Win32_Graphics_Gdi",

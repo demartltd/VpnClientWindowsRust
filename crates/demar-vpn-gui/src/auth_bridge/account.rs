@@ -6,6 +6,7 @@ use std::thread;
 use demar_vpn_core::{auth_repo, auth_session, i18n, subscription_alert, vpn_account, windows_release};
 use slint::{SharedString, Weak};
 
+use crate::session_ux;
 use crate::snackbar::{self, Kind as SnackKind};
 use crate::ui_spawn;
 use crate::AppWindow;
@@ -14,11 +15,11 @@ use super::login::open_login;
 
 static NOTIFY_SUPPRESS: AtomicBool = AtomicBool::new(false);
 
-pub(super) fn suppress_notify(on: bool) {
+pub fn suppress_notify(on: bool) {
     NOTIFY_SUPPRESS.store(on, Ordering::SeqCst);
 }
 
-pub(super) fn notify_suppressed() -> bool {
+pub(crate) fn notify_suppressed() -> bool {
     NOTIFY_SUPPRESS.load(Ordering::SeqCst)
 }
 
@@ -142,10 +143,7 @@ pub fn refresh_account_async(ui_weak: Weak<AppWindow>) {
             !auth_repo::is_signed_in()
         },
         |ui, signed_out| {
-            suppress_notify(true);
-            apply_account_ui(ui);
-            crate::servers_bridge::apply_ui(ui);
-            suppress_notify(false);
+            session_ux::refresh_signed_in_ui(ui);
             if signed_out {
                 snackbar::show(SnackKind::Info, i18n::t("Signed out"));
             }
@@ -172,14 +170,11 @@ pub fn bootstrap_async(ui_weak: Weak<AppWindow>) {
             windows_release::fetch_latest_label()
         },
         |ui, latest| {
-            suppress_notify(true);
-            apply_account_ui(ui);
-            crate::servers_bridge::apply_ui(ui);
+            session_ux::refresh_signed_in_ui(ui);
             if ui.get_tun_settings_open() {
                 crate::tun_bridge::apply_ui(ui);
             }
             ui.set_latest_version(latest.into());
-            suppress_notify(false);
         },
     );
 }
@@ -195,10 +190,7 @@ pub fn start_background_refresh(ui_weak: Weak<AppWindow>) {
                 let Some(ui) = ui_weak.upgrade() else { return };
                 ui.set_latest_version(latest.into());
                 if did {
-                    suppress_notify(true);
-                    apply_account_ui(&ui);
-                    crate::servers_bridge::apply_ui(&ui);
-                    suppress_notify(false);
+                    session_ux::refresh_signed_in_ui(&ui);
                 } else {
                     evaluate_subscription_alerts(&ui);
                 }
@@ -233,11 +225,10 @@ pub(super) fn set_notify(ui_weak: Weak<AppWindow>, news: Option<bool>, important
     if let Some(ui) = ui_weak.upgrade() {
         ui.set_notify_busy(true);
     }
-    thread::spawn(move || {
-        let result =
-            vpn_account::update_notify(&session.user_id, &session.login_at, news, important);
-        let _ = slint::invoke_from_event_loop(move || {
-            let Some(ui) = ui_weak.upgrade() else { return };
+    ui_spawn::spawn_bg(
+        ui_weak,
+        move || vpn_account::update_notify(&session.user_id, &session.login_at, news, important),
+        move |ui, result| {
             ui.set_notify_busy(false);
             match result {
                 Ok((n, i)) => {
@@ -252,9 +243,7 @@ pub(super) fn set_notify(ui_weak: Weak<AppWindow>, news: Option<bool>, important
                     suppress_notify(false);
                 }
                 Err(e) if e.is_session_invalid() => {
-                    auth_repo::clear_local();
-                    vpn_account::clear();
-                    apply_account_ui(&ui);
+                    session_ux::invalidate_session(ui);
                     ui.set_notify_open(false);
                     snackbar::show(SnackKind::Error, i18n::t("Could not update notifications"));
                 }
@@ -269,6 +258,6 @@ pub(super) fn set_notify(ui_weak: Weak<AppWindow>, news: Option<bool>, important
                     snackbar::show(SnackKind::Error, i18n::t("Could not update notifications"));
                 }
             }
-        });
-    });
+        },
+    );
 }

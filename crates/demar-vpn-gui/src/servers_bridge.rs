@@ -18,7 +18,8 @@ use slint::{
 };
 
 use crate::auth_bridge;
-use crate::snackbar::{self, Kind as SnackKind, Snackbar};
+use crate::session_ux;
+use crate::snackbar::{self, Kind as SnackKind};
 use crate::{AppWindow, FilterChip, FilterRow, ServerRowData};
 
 static DETAILS_ID: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
@@ -282,46 +283,46 @@ pub fn apply_vpn_ui(ui: &AppWindow) {
 }
 
 pub fn refresh_async(ui_weak: Weak<AppWindow>, probe: bool) {
+    if probe && !controller::try_begin_loading() {
+        return;
+    }
     if let Some(ui) = ui_weak.upgrade() {
         ui.set_servers_loading(probe);
     }
-    thread::spawn(move || {
-        let result = controller::refresh_session_data(probe);
-        let _ = slint::invoke_from_event_loop(move || {
-            let Some(ui) = ui_weak.upgrade() else { return };
-            match result {
-                Ok(()) => {
-                    apply_ui(&ui);
-                    if probe {
-                        snackbar::show(SnackKind::Success, i18n::t("Servers updated"));
-                    }
-                }
-                Err(e) if e.is_session_invalid() => {
-                    demar_vpn_core::auth_repo::clear_local();
-                    controller::on_signed_out();
-                    auth_bridge::apply_account_ui(&ui);
-                    apply_ui(&ui);
-                    snackbar::show(SnackKind::Error, i18n::t("Could not refresh servers"));
-                }
-                Err(_) => {
-                    apply_ui(&ui);
-                    if probe {
-                        snackbar::show(SnackKind::Error, i18n::t("Could not refresh servers"));
-                    }
+    crate::ui_spawn::spawn_bg(
+        ui_weak,
+        move || controller::refresh_session_data(probe),
+        move |ui, result| match result {
+            Ok(()) => {
+                apply_ui(ui);
+                if probe {
+                    snackbar::show(SnackKind::Success, i18n::t("Servers updated"));
                 }
             }
-        });
-        // Reachability updates trickle in — poll UI for a bit.
-        if probe {
+            Err(e) if e.is_session_invalid() => {
+                session_ux::invalidate_session(ui);
+                snackbar::show(SnackKind::Error, i18n::t("Could not refresh servers"));
+            }
+            Err(_) => {
+                apply_ui(ui);
+                if probe {
+                    snackbar::show(SnackKind::Error, i18n::t("Could not refresh servers"));
+                }
+            }
+        },
+    );
+    // Reachability updates trickle in — poll UI for a bit.
+    if probe {
+        thread::spawn(|| {
             for _ in 0..40 {
                 thread::sleep(Duration::from_millis(250));
                 UI_DIRTY.store(true, Ordering::SeqCst);
             }
-        }
-    });
+        });
+    }
 }
 
-pub fn wire(ui: &AppWindow, _snacks: Rc<RefCell<Snackbar>>) {
+pub fn wire(ui: &AppWindow) {
 
     {
         let ui_weak = ui.as_weak();

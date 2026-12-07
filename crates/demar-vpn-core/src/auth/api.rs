@@ -23,18 +23,15 @@ pub fn telegram_oauth_start_url() -> String {
     let return_to = urlencoding(&http::oauth_return());
     let ua = urlencoding(&http::user_agent());
     format!(
-        "{}/auth/oauth/telegram/start?return_to={return_to}&client={}&ua={ua}",
-        http::auth_base().trim_end_matches('/'),
+        "{}?return_to={return_to}&client={}&ua={ua}",
+        http::url(http::auth_base(), "/auth/oauth/telegram/start"),
         http::CLIENT_ID
     )
 }
 
 pub fn send_email(email: &str, purpose: &str) -> Result<(), ApiError> {
     http::post_json(
-        &format!(
-            "{}/auth/mobile/email/send",
-            http::auth_base().trim_end_matches('/')
-        ),
+        &http::url(http::auth_base(), "/auth/mobile/email/send"),
         &json!({ "email": email, "purpose": purpose }),
     )?;
     Ok(())
@@ -42,10 +39,7 @@ pub fn send_email(email: &str, purpose: &str) -> Result<(), ApiError> {
 
 pub fn confirm_email(email: &str, code: &str) -> Result<EmailConfirmResult, ApiError> {
     let json = http::post_json(
-        &format!(
-            "{}/auth/mobile/email/confirm",
-            http::auth_base().trim_end_matches('/')
-        ),
+        &http::url(http::auth_base(), "/auth/mobile/email/confirm"),
         &json!({ "email": email, "code": code }),
     )?;
     if http::opt_bool(&json, "requiresTotp", false) {
@@ -60,10 +54,7 @@ pub fn confirm_email(email: &str, code: &str) -> Result<EmailConfirmResult, ApiE
 
 pub fn verify_totp(challenge_token: &str, code: &str) -> Result<String, ApiError> {
     let json = http::post_json(
-        &format!(
-            "{}/auth/mobile/totp/verify",
-            http::auth_base().trim_end_matches('/')
-        ),
+        &http::url(http::auth_base(), "/auth/mobile/totp/verify"),
         &json!({ "challengeToken": challenge_token, "code": code }),
     )?;
     http::opt_str(&json, "exchangeCode").ok_or_else(|| ApiError::missing("exchangeCode"))
@@ -71,10 +62,7 @@ pub fn verify_totp(challenge_token: &str, code: &str) -> Result<String, ApiError
 
 pub fn exchange_session(code: &str) -> Result<SessionExchange, ApiError> {
     let json = http::post_json(
-        &format!(
-            "{}/auth/mobile/session/exchange",
-            http::auth_base().trim_end_matches('/')
-        ),
+        &http::url(http::auth_base(), "/auth/mobile/session/exchange"),
         &json!({ "code": code }),
     )?;
     parse_session(&json)
@@ -82,32 +70,23 @@ pub fn exchange_session(code: &str) -> Result<SessionExchange, ApiError> {
 
 pub fn check_session(user_id: &str, login_at: &str) -> Result<SessionExchange, ApiError> {
     let json = http::post_json(
-        &format!(
-            "{}/auth/mobile/session/check",
-            http::auth_base().trim_end_matches('/')
-        ),
-        &json!({ "userId": user_id, "loginAt": login_at }),
+        &http::url(http::auth_base(), "/auth/mobile/session/check"),
+        &http::session_body(user_id, login_at),
     )?;
     parse_session(&json)
 }
 
 pub fn logout_session(user_id: &str, login_at: &str) -> Result<(), ApiError> {
     http::post_json(
-        &format!(
-            "{}/auth/mobile/session/logout",
-            http::auth_base().trim_end_matches('/')
-        ),
-        &json!({ "userId": user_id, "loginAt": login_at }),
+        &http::url(http::auth_base(), "/auth/mobile/session/logout"),
+        &http::session_body(user_id, login_at),
     )?;
     Ok(())
 }
 
 pub fn session_from_client_token(token: &str) -> Result<SessionExchange, ApiError> {
     let json = http::get_json(
-        &format!(
-            "{}/api/auth/client/me",
-            http::account_base().trim_end_matches('/')
-        ),
+        &http::url(http::account_base(), "/api/auth/client/me"),
         Some(token),
     )?;
     let login_at = http::opt_str(&json, "loginAt").ok_or_else(|| ApiError::missing("loginAt"))?;

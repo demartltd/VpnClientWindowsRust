@@ -47,6 +47,10 @@ pub fn show(kind: Kind, text: impl Into<String>) {
     });
 }
 
+pub fn show_soon() {
+    show(Kind::Info, demar_vpn_core::i18n::t("Coming soon"));
+}
+
 pub struct Snackbar {
     ui: Weak<AppWindow>,
     timer: Timer,

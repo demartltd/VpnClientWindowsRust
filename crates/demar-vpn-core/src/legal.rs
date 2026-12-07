@@ -37,7 +37,7 @@ impl LegalDocument {
 static CACHE: Mutex<Option<HashMap<LegalDocument, String>>> = Mutex::new(None);
 
 fn cache() -> std::sync::MutexGuard<'static, Option<HashMap<LegalDocument, String>>> {
-    CACHE.lock().unwrap_or_else(|e| e.into_inner())
+    crate::sync_util::lock_recover(&CACHE)
 }
 
 /// Pure decode for tests — parity C# `RawTextFetcher.Decode`.

@@ -1,0 +1,9 @@
+import { DemarTheme } from "../theme.slint";
+
+/// Horizontal divider used by info / compare sheets.
+export component HRule inherits Rectangle {
+    in property <float> line-opacity: 0.45;
+    height: 1px;
+    background: DemarTheme.outline-variant;
+    opacity: root.line-opacity;
+}

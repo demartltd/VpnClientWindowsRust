@@ -20,3 +20,12 @@ pub use tunnel_diag::{diag_http_get, TRACE_HOST_URL, TRACE_IP_URL};
 pub use uplink::{
     diag_port_open, flush_dns_cache, resolve_detailed, tcp443_via_diag, wait_diag_closed, warmup,
 };
+
+/// Probe log latency: `42ms` or `fail`.
+pub fn format_probe_ms(v: i32) -> String {
+    if v >= 0 {
+        format!("{v}ms")
+    } else {
+        "fail".into()
+    }
+}

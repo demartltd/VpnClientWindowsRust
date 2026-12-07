@@ -1,12 +1,8 @@
 //! Traffic sheet + donut chart binding.
 
-use std::cell::RefCell;
-use std::rc::Rc;
-
 use demar_vpn_core::{auth_session, i18n, vpn_account};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
-use crate::snackbar::Snackbar;
 use crate::{AppWindow, TrafficSlice};
 
 /// Filled annular sector — avoids stroked-arc join artifacts in Slint Path.
@@ -94,7 +90,7 @@ pub fn open_traffic_sheet(ui: &AppWindow) {
     ui.set_traffic_open(true);
 }
 
-pub fn wire(ui: &AppWindow, _snacks: Rc<RefCell<Snackbar>>) {
+pub fn wire(ui: &AppWindow) {
     {
         let ui_weak = ui.as_weak();
         ui.on_account_traffic(move || {

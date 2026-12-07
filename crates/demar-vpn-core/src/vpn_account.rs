@@ -3,7 +3,7 @@
 use std::sync::Mutex;
 
 use chrono::{Datelike, Local, TimeZone, Timelike};
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value};
 
 use crate::app_log;
 use crate::auth_repo;
@@ -91,23 +91,22 @@ fn persist_snapshot(account: Option<&VpnAccount>, traffic: Option<&VpnTraffic>) 
     }
 }
 
-fn session_body(user_id: &str, login_at: &str) -> Value {
-    json!({ "userId": user_id, "loginAt": login_at })
-}
-
 fn post(path: &str, body: Value) -> Result<Map<String, Value>, ApiError> {
-    http::post_json(
-        &format!("{}{path}", http::vpn_base().trim_end_matches('/')),
-        &body,
-    )
+    http::post_json(&http::url(http::vpn_base(), path), &body)
 }
 
 pub fn fetch_account(user_id: &str, login_at: &str) -> Result<VpnAccount, ApiError> {
-    Ok(parse_account(&post("/vpn/account", session_body(user_id, login_at))?))
+    Ok(parse_account(&post(
+        "/vpn/account",
+        http::session_body(user_id, login_at),
+    )?))
 }
 
 pub fn fetch_traffic(user_id: &str, login_at: &str) -> Result<VpnTraffic, ApiError> {
-    Ok(parse_traffic(&post("/vpn/traffic", session_body(user_id, login_at))?))
+    Ok(parse_traffic(&post(
+        "/vpn/traffic",
+        http::session_body(user_id, login_at),
+    )?))
 }
 
 pub fn update_notify(
@@ -116,7 +115,7 @@ pub fn update_notify(
     notify_news: Option<bool>,
     notify_important: Option<bool>,
 ) -> Result<(bool, bool), ApiError> {
-    let mut body = session_body(user_id, login_at);
+    let mut body = http::session_body(user_id, login_at);
     if let Some(obj) = body.as_object_mut() {
         if let Some(v) = notify_news {
             obj.insert("notifyNews".into(), Value::Bool(v));
@@ -193,7 +192,7 @@ fn post_promo(
     login_at: &str,
     code: &str,
 ) -> Result<PromoResult, ApiError> {
-    let mut body = session_body(user_id, login_at);
+    let mut body = http::session_body(user_id, login_at);
     if let Some(obj) = body.as_object_mut() {
         obj.insert("code".into(), Value::String(normalize_promo_code(code)));
     }

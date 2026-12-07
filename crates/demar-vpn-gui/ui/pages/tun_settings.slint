@@ -257,7 +257,7 @@ export component TunSettingsPage inherits Rectangle {
     VerticalLayout {
         width: 100%;
         OverlayHeader {
-            title: @tr("Routing");
+            title: "Routing";
             back-clicked => { root.back-clicked(); }
         }
 
@@ -286,7 +286,7 @@ export component TunSettingsPage inherits Rectangle {
                     hoverable: false;
                     trailing: 1;
                     leading: DemarTheme.icon-block;
-                    title: @tr("Ad Block");
+                    title: "Ad Block";
                     subtitle: @tr("Block ads via DNS");
                     toggle-enabled: root.paid;
                     checked <=> root.ad-block;
@@ -297,7 +297,7 @@ export component TunSettingsPage inherits Rectangle {
                     hoverable: false;
                     trailing: 1;
                     leading: DemarTheme.icon-vpn-lock;
-                    title: @tr("Routing");
+                    title: "Routing";
                     subtitle: @tr("Exclude selected apps and groups from the VPN");
                     toggle-enabled: root.paid;
                     checked <=> root.rules-enabled;

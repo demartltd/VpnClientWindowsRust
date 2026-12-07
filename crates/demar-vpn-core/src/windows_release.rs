@@ -42,12 +42,12 @@ pub fn set_prefer_beta(prefer: bool) {
 
 fn asset_url(kind: &str) -> String {
     http::try_vpn_base()
-        .map(|b| format!("{}/windows/{kind}", b.trim_end_matches('/')))
+        .map(|b| http::url(b, &format!("/windows/{kind}")))
         .unwrap_or_else(|| format!("https://vpn.invalid/windows/{kind}"))
 }
 
 pub fn fetch(prefer_beta: bool) -> Option<WindowsRelease> {
-    let url = format!("{}/windows/version", http::vpn_base().trim_end_matches('/'));
+    let url = http::url(http::vpn_base(), "/windows/version");
     match http::get_json(&url, None) {
         Ok(json) => parse(&json, prefer_beta),
         Err(e) => {

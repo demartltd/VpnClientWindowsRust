@@ -265,6 +265,7 @@ mod tests {
     use super::*;
     use crate::domain::vpn::plan::SingBoxConnectPlan;
     use crate::domain::vpn::ProxyProfile;
+    use crate::TunInterface;
 
     fn hy2_plan() -> SingBoxConnectPlan {
         SingBoxConnectPlan::from_profile(
@@ -285,7 +286,14 @@ mod tests {
 
     #[test]
     fn tun_strict_and_diag() {
-        let j = build_tun_config_json(&hy2_plan(), &TunBypassOptions::default(), false, "DemarVPN", 1492, "warning");
+        let j = build_tun_config_json(
+            &hy2_plan(),
+            &TunBypassOptions::default(),
+            false,
+            TunInterface::NAME,
+            TunInterface::MTU,
+            "warning",
+        );
         assert!(j.contains("\"strict_route\": true"));
         assert!(j.contains("\"listen_port\": 10808"));
         assert!(j.contains("\"stack\": \"system\""));
@@ -300,7 +308,14 @@ mod tests {
 
     #[test]
     fn process_before_sniff() {
-        let j = build_tun_config_json(&hy2_plan(), &TunBypassOptions::default(), false, "DemarVPN", 1492, "warning");
+        let j = build_tun_config_json(
+            &hy2_plan(),
+            &TunBypassOptions::default(),
+            false,
+            TunInterface::NAME,
+            TunInterface::MTU,
+            "warning",
+        );
         let p = j.find("process_name").unwrap();
         let s = j.find("\"action\": \"sniff\"").unwrap();
         assert!(p < s);
@@ -312,8 +327,8 @@ mod tests {
             &hy2_plan(),
             &TunBypassOptions::default(),
             false,
-            "DemarVPN",
-            1492,
+            TunInterface::NAME,
+            TunInterface::MTU,
             "warning",
         ))
         .unwrap();

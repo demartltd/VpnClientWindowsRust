@@ -64,13 +64,7 @@ fn hy2_salamander(profile: &ProxyProfile) -> Option<String> {
 fn log_summary(host: &str, port: u16, hy2: bool, tcp_ms: i32, hs_ms: i32, ping_ms: i32) {
     #[cfg(not(test))]
     {
-        fn ms(v: i32) -> String {
-            if v >= 0 {
-                format!("{v}ms")
-            } else {
-                "fail".into()
-            }
-        }
+        use crate::network::format_probe_ms as ms;
         crate::app_log::append(&format!(
             "InternetProbe {host}:{port} tcp={} {}={} ping={}",
             ms(tcp_ms),

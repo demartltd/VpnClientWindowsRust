@@ -1,18 +1,20 @@
 //! Remove leftover DemarVPN TUN adapter.
 
-use std::os::windows::process::CommandExt;
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::time::{Duration, Instant};
 
-const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+use demar_vpn_core::win_cmd;
+use demar_vpn_core::TunInterface;
 
 pub fn remove_demar_adapter() {
     let mut cmd = Command::new("netsh");
-    cmd.args(["interface", "delete", "interface", "name=DemarVPN"])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .creation_flags(CREATE_NO_WINDOW);
+    cmd.args([
+        "interface",
+        "delete",
+        "interface",
+        &format!("name={}", TunInterface::NAME),
+    ]);
+    win_cmd::null_stdio(&mut cmd);
     let Ok(mut child) = cmd.spawn() else {
         return;
     };

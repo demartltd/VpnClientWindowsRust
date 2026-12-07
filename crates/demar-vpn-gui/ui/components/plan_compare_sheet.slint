@@ -2,15 +2,7 @@ import { DemarTheme } from "../theme.slint";
 import { BottomSheetChrome } from "./bottom_sheet.slint";
 import { DemarButton } from "./demar_button.slint";
 import { DemarIcon } from "./demar_icon.slint";
-
-/// Same divider pattern as InfoSheet `HRule` — full width of table content.
-component HRule inherits Rectangle {
-    in property <float> line-opacity: 0.45;
-    height: 1px;
-    background: DemarTheme.outline-variant;
-    opacity: root.line-opacity;
-    horizontal-stretch: 1;
-}
+import { HRule } from "./h_rule.slint";
 
 component CompareCell inherits Rectangle {
     in property <string> text;
@@ -168,7 +160,7 @@ export component PlanCompareSheetHost inherits Rectangle {
                     }
                     HRule {}
                     CompareRow {
-                        label: @tr("Routing");
+                        label: "Routing";
                         free-kind: 2;
                         plus-kind: 1;
                         vip-kind: 1;

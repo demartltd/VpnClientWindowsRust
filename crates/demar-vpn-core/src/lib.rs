@@ -14,11 +14,13 @@ pub mod legal;
 pub mod locale;
 pub mod network;
 pub mod paths;
+mod persist;
 pub mod pay;
 pub mod protocol;
 pub mod servers;
 pub mod social;
 pub mod subscription_alert;
+mod sync_util;
 pub mod tun_groups;
 pub mod tun_settings;
 pub mod version;
@@ -34,4 +36,5 @@ pub use auth::session as auth_session;
 pub use domain::vpn::{
     ApiBypassRuleSet, ConnectTimeouts, ProxyProfile, ServerProfile, ServerProtocol,
     ServerReachState, ServerReachStatus, ServerTier, SingBoxConnectPlan, SingBoxDiag, SingBoxTags,
+    TunInterface,
 };

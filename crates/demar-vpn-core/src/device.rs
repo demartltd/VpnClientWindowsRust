@@ -20,16 +20,12 @@ static CACHE: Mutex<Option<Vec<(String, String)>>> = Mutex::new(None);
 /// Labeled rows for Service menu / diagnostics. Cached after first load.
 pub fn load(force_refresh: bool) -> Vec<(String, String)> {
     if !force_refresh {
-        if let Ok(g) = CACHE.lock() {
-            if let Some(rows) = g.as_ref() {
-                return rows.clone();
-            }
+        if let Some(rows) = crate::sync_util::lock_recover(&CACHE).as_ref() {
+            return rows.clone();
         }
     }
     let rows = rows_from(collect());
-    if let Ok(mut g) = CACHE.lock() {
-        *g = Some(rows.clone());
-    }
+    *crate::sync_util::lock_recover(&CACHE) = Some(rows.clone());
     rows
 }
 

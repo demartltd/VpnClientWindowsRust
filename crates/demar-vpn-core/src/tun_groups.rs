@@ -17,7 +17,7 @@ pub struct Payload {
 }
 
 pub fn fetch() -> Option<Payload> {
-    let url = format!("{}/tun", http::vpn_base().trim_end_matches('/'));
+    let url = http::url(http::vpn_base(), "/tun");
     match http::get_text(&url) {
         Ok(raw) if raw.is_empty() => {
             app_log::append("tun_groups: HTTP error");

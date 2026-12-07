@@ -19,5 +19,4 @@ pub fn warm_daemon() {
         Err(e) => crate::app_log::append(&format!("[vpn] warm daemon: {e}")),
     }
 }
-pub use rule_sets::{path_for as rule_set_path, prepare as prepare_rule_sets, RuleSetsDir};
 pub use state::{VpnState, VpnStateKind};

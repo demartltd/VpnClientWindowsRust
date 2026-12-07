@@ -15,3 +15,11 @@ impl SingBoxTags {
     pub const DNS_REMOTE: &'static str = "dns-remote";
     pub const ADS_RULE_SET: &'static str = "geosite-category-ads";
 }
+
+/// Wintun interface name + MTU shared by config builder and daemon teardown.
+pub struct TunInterface;
+
+impl TunInterface {
+    pub const NAME: &'static str = "DemarVPN";
+    pub const MTU: i32 = 1492;
+}

@@ -1,12 +1,8 @@
 //! Slint callbacks for checkout / compare sheets.
 
-use std::cell::RefCell;
-use std::rc::Rc;
-
 use demar_vpn_core::pay::CheckoutIntent;
 use slint::ComponentHandle;
 
-use crate::snackbar::Snackbar;
 use crate::AppWindow;
 
 use super::{
@@ -14,7 +10,7 @@ use super::{
     set_str, show_checkout_promo_alert, CURRENCY, PERIOD, TIER,
 };
 
-pub fn wire(ui: &AppWindow, _snacks: Rc<RefCell<Snackbar>>) {
+pub fn wire(ui: &AppWindow) {
     {
         let ui_weak = ui.as_weak();
         ui.on_account_purchase(move || {

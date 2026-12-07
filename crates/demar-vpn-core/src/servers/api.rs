@@ -1,6 +1,6 @@
 //! POST /vpn/servers — parity C# `ServersApi`.
 
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value};
 
 use crate::app_log;
 use crate::domain::vpn::{
@@ -18,13 +18,14 @@ pub struct ServersListResult {
 }
 
 pub fn fetch(user_id: &str, login_at: &str) -> Result<ServersListResult, ApiError> {
-    let url = format!("{}/vpn/servers", http::vpn_base().trim_end_matches('/'));
-    let body = json!({ "userId": user_id, "loginAt": login_at });
-    let map = http::post_json(&url, &body)?;
+    let map = http::post_json(
+        &http::url(http::vpn_base(), "/vpn/servers"),
+        &http::session_body(user_id, login_at),
+    )?;
     Ok(parse_servers_response(&Value::Object(map)))
 }
 
-pub fn parse_servers_response(json: &Value) -> ServersListResult {
+fn parse_servers_response(json: &Value) -> ServersListResult {
     let obj = json.as_object().cloned().unwrap_or_default();
     let mut profiles = Vec::new();
     if let Some(Value::Array(arr)) = obj.get("servers") {
@@ -97,9 +98,7 @@ fn parse_hysteria2(
     let (server, port) = dial_fields(hy2)?;
     let password = http::opt_str(hy2, "password").unwrap_or_default();
     let tls = hy2.get("tls").and_then(|v| v.as_object());
-    let tls_name = tls
-        .and_then(|t| http::opt_str(t, "server_name"))
-        .unwrap_or_else(|| server.clone());
+    let tls_name = tls_server_name(tls, &server);
     let alpn = tls
         .and_then(|t| t.get("alpn"))
         .and_then(|v| v.as_array())
@@ -145,9 +144,7 @@ fn parse_trojan(
     let (server, port) = dial_fields(trojan)?;
     let password = http::opt_str(trojan, "password").unwrap_or_default();
     let tls = trojan.get("tls").and_then(|v| v.as_object());
-    let tls_name = tls
-        .and_then(|t| http::opt_str(t, "server_name"))
-        .unwrap_or_else(|| server.clone());
+    let tls_name = tls_server_name(tls, &server);
     let city = http::opt_str(trojan, "city").or(city);
     Some(ServerProfile::from_tag(
         ProxyProfile::Trojan {
@@ -180,9 +177,7 @@ fn parse_vless(
     if public_key.trim().is_empty() || short_id.trim().is_empty() {
         return None;
     }
-    let tls_name = tls
-        .and_then(|t| http::opt_str(t, "server_name"))
-        .unwrap_or_else(|| "www.cloudflare.com".into());
+    let tls_name = tls_server_name(tls, "www.cloudflare.com");
     let flow = http::opt_str(vless, "flow")
         .filter(|s| !s.trim().is_empty())
         .unwrap_or_else(|| "xtls-rprx-vision".into());
@@ -218,11 +213,16 @@ fn dial_fields(outbound: &Map<String, Value>) -> Option<(String, u16)> {
     Some((server, port))
 }
 
+fn tls_server_name(tls: Option<&Map<String, Value>>, fallback: &str) -> String {
+    tls.and_then(|t| http::opt_str(t, "server_name"))
+        .unwrap_or_else(|| fallback.to_string())
+}
+
 fn positive_mbps(obj: &Map<String, Value>, key: &str) -> Option<i32> {
     http::opt_i32(obj, key).filter(|&v| v > 0)
 }
 
-pub fn parse_bypass(config: &Map<String, Value>) -> Vec<ApiBypassRuleSet> {
+fn parse_bypass(config: &Map<String, Value>) -> Vec<ApiBypassRuleSet> {
     let Some(route) = config.get("route").and_then(|v| v.as_object()) else {
         return vec![];
     };

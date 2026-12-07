@@ -7,15 +7,7 @@ use crate::domain::vpn::plan::SingBoxConnectPlan;
 use crate::domain::vpn::tags::SingBoxTags;
 use crate::paths;
 
-pub struct RuleSetsDir;
-
-impl RuleSetsDir {
-    pub fn path() -> PathBuf {
-        paths::rule_sets_dir()
-    }
-}
-
-pub fn path_for(tag: &str) -> PathBuf {
+pub(crate) fn path_for(tag: &str) -> PathBuf {
     paths::rule_sets_dir().join(format!("{tag}.srs"))
 }
 
@@ -49,11 +41,4 @@ pub fn prepare(plan: &mut SingBoxConnectPlan, want_ads: bool) -> bool {
 
 pub fn path_string(tag: &str) -> String {
     path_for(tag).to_string_lossy().replace('/', "\\")
-}
-
-#[allow(dead_code)]
-pub fn ensure_dir() -> PathBuf {
-    let d = RuleSetsDir::path();
-    let _ = std::fs::create_dir_all(&d);
-    d
 }

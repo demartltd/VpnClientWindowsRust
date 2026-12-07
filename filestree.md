@@ -18,6 +18,8 @@ demar_vpn_windows_rust/
 │   │   ├── locales/               # *.json string tables (EN keys, parity C# Locales)
 │   │   └── src/
 │   │       ├── paths.rs           # %LOCALAPPDATA%\DemarVpn + grant/rule-sets/sing-box helpers
+│   │       ├── persist.rs         # JSON map read/write for app-data files
+│   │       ├── sync_util.rs       # Mutex poison recovery
 │   │       ├── http.rs            # DemarHttp (ureq) + ApiError
 │   │       ├── country.rs         # ISO2 → English name (Win32 locale)
 │   │       ├── auth/              # api / repo / session
@@ -59,6 +61,8 @@ demar_vpn_windows_rust/
 │       │   ├── journal_bridge.rs  # AppLog journal UI
 │       │   ├── settings_bridge.rs # language / service menu / beta / startup
 │       │   ├── tun_bridge/        # Routing: chips wrap / picker / wire
+│       │   ├── session_ux.rs      # invalidate session + refresh signed-in UI
+│       │   ├── ui_alert.rs        # ConfirmAlert present/clear
 │       │   ├── ui_spawn.rs        # bg → UI helper
 │       │   ├── snackbar.rs        # host + install/show
 │       │   └── win32/             # instance / window / clipboard / exes / icons
@@ -68,7 +72,7 @@ demar_vpn_windows_rust/
 │           ├── translations/
 │           ├── fonts/             # Material Icons
 │           ├── flags/countries/   # ISO2 PNG (languages + servers)
-│           ├── components/        # checkout_sheet, plan_compare_sheet, bottom_sheet, …
+│           ├── components/        # h_rule, checkout_sheet, plan_compare_sheet, bottom_sheet, …
 │           └── pages/             # home, servers, settings, app_settings, tun_settings,
 │                                  # document, service_menu, account
 ├── assets/

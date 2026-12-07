@@ -6,7 +6,9 @@ use std::sync::Mutex;
 use serde_json::{json, Map, Value};
 
 use crate::domain::vpn::{ServerProfile, ServerReachState};
+use crate::http;
 use crate::paths;
+use crate::persist;
 use crate::vpn_account::{self, VpnAccount, VpnTraffic};
 
 static GATE: Mutex<()> = Mutex::new(());
@@ -23,17 +25,17 @@ pub struct Snapshot {
 
 pub fn load(user_id: &str) -> Option<Snapshot> {
     let _g = GATE.lock().unwrap_or_else(|e| e.into_inner());
-    let root = read_root()?;
-    if opt_str(&root, "userId").as_deref() != Some(user_id) {
+    let root = persist::read_json_map(&paths::session_cache_path())?;
+    if http::opt_str(&root, "userId").as_deref() != Some(user_id) {
         return None;
     }
-    let servers_json = opt_str(&root, "serversJson")?;
+    let servers_json = http::opt_str(&root, "serversJson")?;
     if servers_json.trim().is_empty() {
         return None;
     }
     let parsed = super::api::parse_servers_raw(&servers_json)?;
     let ids: std::collections::HashSet<_> = parsed.servers.iter().map(|s| s.id.clone()).collect();
-    let reach_raw = opt_str(&root, "reachabilityJson").unwrap_or_default();
+    let reach_raw = http::opt_str(&root, "reachabilityJson").unwrap_or_default();
     let reachability = ServerReachState::decode_cache(&reach_raw)
         .into_iter()
         .filter(|(id, _)| ids.contains(id))
@@ -41,9 +43,9 @@ pub fn load(user_id: &str) -> Option<Snapshot> {
     Some(Snapshot {
         servers: parsed.servers,
         traffic_exceeded: parsed.traffic_exceeded,
-        account: parse_account_json(opt_str(&root, "accountJson").as_deref()),
-        traffic: parse_traffic_json(opt_str(&root, "trafficJson").as_deref()),
-        tun_raw: opt_str(&root, "tunRaw"),
+        account: parse_account_json(http::opt_str(&root, "accountJson").as_deref()),
+        traffic: parse_traffic_json(http::opt_str(&root, "trafficJson").as_deref()),
+        tun_raw: http::opt_str(&root, "tunRaw"),
         reachability,
     })
 }
@@ -126,26 +128,11 @@ fn mutate(user_id: &str, edit: impl FnOnce(&mut Map<String, Value>)) {
         return;
     }
     let _g = GATE.lock().unwrap_or_else(|e| e.into_inner());
-    let mut root = read_root().unwrap_or_default();
+    let path = paths::session_cache_path();
+    let mut root = persist::read_json_map(&path).unwrap_or_default();
     root.insert("userId".into(), Value::String(user_id.to_string()));
     edit(&mut root);
-    let path = paths::session_cache_path();
-    let _ = paths::write_text(&path, Value::Object(root).to_string());
-}
-
-fn read_root() -> Option<Map<String, Value>> {
-    let raw = paths::read_text(&paths::session_cache_path()).ok()?;
-    match serde_json::from_str(&raw) {
-        Ok(Value::Object(m)) => Some(m),
-        _ => None,
-    }
-}
-
-fn opt_str(root: &Map<String, Value>, key: &str) -> Option<String> {
-    match root.get(key)? {
-        Value::String(s) => Some(s.clone()),
-        _ => None,
-    }
+    persist::write_json_map(&path, &root);
 }
 
 fn parse_account_json(json: Option<&str>) -> Option<VpnAccount> {

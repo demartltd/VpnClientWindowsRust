@@ -5,17 +5,16 @@ mod handoff;
 mod login;
 mod promo;
 
-use std::cell::RefCell;
-use std::rc::Rc;
 use std::sync::atomic::Ordering;
-use std::thread;
 
 use demar_vpn_core::auth_api::EmailConfirmResult;
 use demar_vpn_core::{auth_repo, auth_session, i18n, protocol, vpn_account};
-use slint::{ComponentHandle, SharedString};
+use slint::ComponentHandle;
 
-use crate::snackbar::{self, Kind as SnackKind, Snackbar};
-use crate::traffic_bridge;
+use crate::session_ux;
+use crate::snackbar::{self, Kind as SnackKind};
+use crate::ui_alert::{self, AlertSpec};
+use crate::ui_spawn;
 use crate::win32;
 use crate::AppWindow;
 
@@ -27,28 +26,25 @@ pub use account::{
 pub use handoff::{handle_auth_uri, poll_pending_handoff, start_handoff_poll};
 #[allow(unused_imports)]
 pub use login::{looks_like_email, open_login, reset_login, run_auth_bg, send_otp, AuthBg};
-pub use promo::clear_alert;
+pub use account::suppress_notify;
+pub use crate::ui_alert::clear as clear_alert;
 
-use account::{notify_suppressed, set_notify, suppress_notify};
+use account::{notify_suppressed, set_notify};
 use login::{looks_like_email as email_ok, ALERT_REGISTER, CHALLENGE, REGISTERING};
 use promo::submit_promo;
 
-pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
-    snackbar::install(snacks.clone());
+pub fn wire(ui: &AppWindow) {
     {
-        let snacks = snacks.clone();
         ui.on_account_copy_id(move || {
             let Some(id) = auth_session::current().map(|s| s.user_id) else {
                 return;
             };
             win32::set_clipboard_text(&id);
-            snacks.borrow_mut().show_success(i18n::t("ID copied"));
+            snackbar::show(SnackKind::Success, i18n::t("ID copied"));
         });
     }
-    traffic_bridge::wire(ui, snacks.clone());
     {
-        let snacks = snacks.clone();
-        ui.on_account_family(move || snacks.borrow_mut().show_soon());
+        ui.on_account_family(move || snackbar::show_soon());
     }
     {
         let ui_weak = ui.as_weak();
@@ -64,14 +60,16 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         let ui_weak = ui.as_weak();
         ui.on_account_sign_out(move || {
             let Some(ui) = ui_weak.upgrade() else { return };
-            ui.set_alert_with_input(false);
-            ui.set_alert_input_text(SharedString::default());
-            ui.set_alert_kind(1);
-            ui.set_alert_title(i18n::t("Sign out?").into());
-            ui.set_alert_body(i18n::t("End the session on this device.").into());
-            ui.set_alert_primary(i18n::t("Sign out").into());
-            ui.set_alert_secondary(i18n::t("Cancel").into());
-            ui.set_alert_confirm(true);
+            ui_alert::present(
+                &ui,
+                AlertSpec::confirm(
+                    1,
+                    i18n::t("Sign out?"),
+                    i18n::t("End the session on this device."),
+                    i18n::t("Sign out"),
+                    i18n::t("Cancel"),
+                ),
+            );
         });
     }
     {
@@ -98,20 +96,17 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
             match kind {
                 1 => {
                     demar_vpn_core::app_log::append("account: sign-out confirmed");
-                    let ui_weak = ui_weak.clone();
-                    thread::spawn(move || {
-                        auth_repo::sign_out();
-                        demar_vpn_core::servers::vpn::on_signed_out();
-                        let _ = slint::invoke_from_event_loop(move || {
-                            let Some(ui) = ui_weak.upgrade() else { return };
-                            suppress_notify(true);
-                            apply_account_ui(&ui);
-                            crate::servers_bridge::on_signed_out(&ui);
-                            suppress_notify(false);
+                    ui_spawn::spawn_bg(
+                        ui_weak.clone(),
+                        || {
+                            auth_repo::sign_out();
+                        },
+                        |ui, ()| {
+                            session_ux::invalidate_session(ui);
                             ui.set_tab(0); // parity C# GoToTab(0) after sign-out
                             snackbar::show(SnackKind::Info, i18n::t("Signed out"));
-                        });
-                    });
+                        },
+                    );
                 }
                 2 => {
                     demar_vpn_core::windows_release::set_prefer_beta(false);

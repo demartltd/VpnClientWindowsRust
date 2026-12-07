@@ -2,6 +2,7 @@ import { DemarTheme } from "../theme.slint";
 import { DemarIcon } from "./demar_icon.slint";
 import { DemarButton } from "./demar_button.slint";
 import { BottomSheetChrome } from "./bottom_sheet.slint";
+import { HRule } from "./h_rule.slint";
 
 /// Fills the grid cell and centers the glyph on both axes.
 component StatusIcon inherits VerticalLayout {
@@ -17,13 +18,6 @@ component StatusIcon inherits VerticalLayout {
             fill: root.ok ? DemarTheme.primary : DemarTheme.error;
         }
     }
-}
-
-component HRule inherits Rectangle {
-    in property <float> line-opacity: 0.45;
-    height: 1px;
-    background: DemarTheme.outline-variant;
-    opacity: root.line-opacity;
 }
 
 /// Shared comparison: Without VPN ✗ | With VPN ✓ (expiry + free sheets).
@@ -101,7 +95,7 @@ component VpnCompareGrid inherits GridLayout {
     }
     Row {
         Text {
-            text: @tr("Routing");
+            text: "Routing";
             color: DemarTheme.text;
             font-size: 14px;
             vertical-alignment: center;

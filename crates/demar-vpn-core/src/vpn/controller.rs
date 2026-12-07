@@ -297,8 +297,14 @@ fn connect_core(deadline: Instant) -> Result<(), String> {
         settings.fingerprint(&catalog, is_free)
     ));
 
-    let config =
-        config_builder::build_tun_config_json(&plan, &bypass, ads, "DemarVPN", 1492, "warning");
+    let config = config_builder::build_tun_config_json(
+        &plan,
+        &bypass,
+        ads,
+        crate::TunInterface::NAME,
+        crate::TunInterface::MTU,
+        "warning",
+    );
 
     if Instant::now() > deadline || ctrl().cancel.load(Ordering::SeqCst) {
         return Err("cancel".into());

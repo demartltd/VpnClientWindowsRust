@@ -450,9 +450,6 @@ msgstr "{0} 分鐘"
 msgid "{0} minutes"
 msgstr "{0} 分鐘"
 
-msgid "Ad Block"
-msgstr "廣告封鎖"
-
 msgid "April"
 msgstr "4月"
 
@@ -512,9 +509,6 @@ msgstr "確定"
 
 msgid "Product updates and announcements."
 msgstr "產品更新與公告。"
-
-msgid "Routing"
-msgstr "路由"
 
 msgid "Security alerts and critical account notices."
 msgstr "安全警示與重要帳戶通知。"

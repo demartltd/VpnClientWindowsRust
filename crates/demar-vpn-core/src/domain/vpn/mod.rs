@@ -12,5 +12,5 @@ pub use profile::{
     ApiBypassRuleSet, ProxyProfile, ServerProfile, ServerProtocol, ServerTier,
 };
 pub use reach::{ServerReachState, ServerReachStatus};
-pub use tags::SingBoxTags;
+pub use tags::{SingBoxTags, TunInterface};
 pub use timeouts::{ConnectTimeouts, SingBoxDiag};

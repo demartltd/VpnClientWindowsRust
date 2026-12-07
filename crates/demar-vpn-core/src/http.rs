@@ -98,7 +98,25 @@ pub fn account_base() -> &'static str {
 }
 
 pub fn oauth_return() -> String {
-    format!("{}/auth/app/complete", account_base().trim_end_matches('/'))
+    url(account_base(), "/auth/app/complete")
+}
+
+/// Join API base + path (`/foo` or `foo`) without double slashes.
+pub fn url(base: &str, path: &str) -> String {
+    let base = base.trim_end_matches('/');
+    if path.is_empty() {
+        return base.to_string();
+    }
+    if path.starts_with('/') {
+        format!("{base}{path}")
+    } else {
+        format!("{base}/{path}")
+    }
+}
+
+/// Shared session body for Demar VPN POST endpoints.
+pub fn session_body(user_id: &str, login_at: &str) -> Value {
+    serde_json::json!({ "userId": user_id, "loginAt": login_at })
 }
 
 pub fn user_agent() -> String {
@@ -159,22 +177,7 @@ pub fn get_text(url: &str) -> Result<String, ApiError> {
         .header("Accept", "application/json")
         .header("X-Demar-Client", CLIENT_ID)
         .header("User-Agent", &user_agent());
-    let mut resp = match req.call() {
-        Ok(r) => r,
-        Err(ureq::Error::Timeout(_)) => {
-            app_log::append("auth http: timeout");
-            return Err(ApiError::network());
-        }
-        Err(e) => {
-            app_log::append(&format!("auth http: network — {e}"));
-            return Err(ApiError::network());
-        }
-    };
-    let status = resp.status().as_u16();
-    let raw = resp
-        .body_mut()
-        .read_to_string()
-        .map_err(|_| ApiError::generic())?;
+    let (status, raw) = read_status_body(req.call())?;
     if !(200..300).contains(&status) {
         app_log::append(&format!("auth http: {status} get_text"));
         return Err(ApiError {
@@ -187,7 +190,9 @@ pub fn get_text(url: &str) -> Result<String, ApiError> {
     Ok(raw)
 }
 
-fn finish(result: Result<ureq::http::Response<ureq::Body>, ureq::Error>) -> Result<Map<String, Value>, ApiError> {
+fn read_status_body(
+    result: Result<ureq::http::Response<ureq::Body>, ureq::Error>,
+) -> Result<(u16, String), ApiError> {
     let mut resp = match result {
         Ok(r) => r,
         Err(ureq::Error::Timeout(_)) => {
@@ -199,12 +204,16 @@ fn finish(result: Result<ureq::http::Response<ureq::Body>, ureq::Error>) -> Resu
             return Err(ApiError::network());
         }
     };
-
     let status = resp.status().as_u16();
     let raw = resp
         .body_mut()
         .read_to_string()
         .map_err(|_| ApiError::generic())?;
+    Ok((status, raw))
+}
+
+fn finish(result: Result<ureq::http::Response<ureq::Body>, ureq::Error>) -> Result<Map<String, Value>, ApiError> {
+    let (status, raw) = read_status_body(result)?;
     let json = parse_object(&raw);
     if !(200..300).contains(&status) {
         let message = opt_str(&json, "error").unwrap_or_else(|| format!("HTTP {status}"));

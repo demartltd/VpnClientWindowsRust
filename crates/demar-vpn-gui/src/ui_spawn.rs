@@ -16,3 +16,8 @@ where
         let _ = ui_weak.upgrade_in_event_loop(move |ui| on_ui(&ui, result));
     });
 }
+
+/// Queue `f` on the Slint event loop if the window still lives.
+pub fn on_ui(ui_weak: Weak<AppWindow>, f: impl FnOnce(&AppWindow) + Send + 'static) {
+    let _ = ui_weak.upgrade_in_event_loop(move |ui| f(&ui));
+}

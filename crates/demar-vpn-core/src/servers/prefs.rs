@@ -7,6 +7,8 @@ use serde_json::{json, Value};
 
 use crate::domain::vpn::{ServerProtocol, ServerTier};
 use crate::paths;
+use crate::persist;
+use crate::sync_util;
 
 struct State {
     /// Enabled tiers = ALL − disabled_tiers
@@ -37,7 +39,7 @@ fn all_protocols() -> HashSet<ServerProtocol> {
 }
 
 fn gate() -> std::sync::MutexGuard<'static, State> {
-    state().lock().unwrap_or_else(|e| e.into_inner())
+    sync_util::lock_recover(state())
 }
 
 fn parse_tier_set(arr: &[Value]) -> HashSet<ServerTier> {
@@ -54,20 +56,26 @@ fn parse_proto_set(arr: &[Value]) -> HashSet<ServerProtocol> {
         .collect()
 }
 
-/// Prefer disabled_*; legacy enabled `tiers`/`protocols` → disabled = known − enabled.
-fn load_disabled_tiers(root: &serde_json::Map<String, Value>) -> HashSet<ServerTier> {
-    if let Some(Value::Array(arr)) = root.get("disabled_tiers") {
-        return parse_tier_set(arr);
+/// Prefer disabled_*; legacy enabled → disabled = known − enabled.
+fn load_disabled_set<T: Copy + Eq + std::hash::Hash>(
+    root: &serde_json::Map<String, Value>,
+    disabled_key: &str,
+    legacy_key: &str,
+    known_key: &str,
+    parse: impl Fn(&[Value]) -> HashSet<T>,
+) -> HashSet<T> {
+    if let Some(Value::Array(arr)) = root.get(disabled_key) {
+        return parse(arr);
     }
-    let Some(Value::Array(enabled_arr)) = root.get("tiers") else {
+    let Some(Value::Array(enabled_arr)) = root.get(legacy_key) else {
         return HashSet::new();
     };
-    let enabled = parse_tier_set(enabled_arr);
+    let enabled = parse(enabled_arr);
     if enabled.is_empty() {
         return HashSet::new();
     }
-    let known = if let Some(Value::Array(k)) = root.get("known_tiers") {
-        let ks = parse_tier_set(k);
+    let known = if let Some(Value::Array(k)) = root.get(known_key) {
+        let ks = parse(k);
         if ks.is_empty() {
             enabled.clone()
         } else {
@@ -79,28 +87,18 @@ fn load_disabled_tiers(root: &serde_json::Map<String, Value>) -> HashSet<ServerT
     known.difference(&enabled).copied().collect()
 }
 
+fn load_disabled_tiers(root: &serde_json::Map<String, Value>) -> HashSet<ServerTier> {
+    load_disabled_set(root, "disabled_tiers", "tiers", "known_tiers", parse_tier_set)
+}
+
 fn load_disabled_protocols(root: &serde_json::Map<String, Value>) -> HashSet<ServerProtocol> {
-    if let Some(Value::Array(arr)) = root.get("disabled_protocols") {
-        return parse_proto_set(arr);
-    }
-    let Some(Value::Array(enabled_arr)) = root.get("protocols") else {
-        return HashSet::new();
-    };
-    let enabled = parse_proto_set(enabled_arr);
-    if enabled.is_empty() {
-        return HashSet::new();
-    }
-    let known = if let Some(Value::Array(k)) = root.get("known_protocols") {
-        let ks = parse_proto_set(k);
-        if ks.is_empty() {
-            enabled.clone()
-        } else {
-            ks
-        }
-    } else {
-        enabled.clone()
-    };
-    known.difference(&enabled).copied().collect()
+    load_disabled_set(
+        root,
+        "disabled_protocols",
+        "protocols",
+        "known_protocols",
+        parse_proto_set,
+    )
 }
 
 fn ensure_loaded(g: &mut State) {
@@ -110,18 +108,16 @@ fn ensure_loaded(g: &mut State) {
     g.disabled_tiers.clear();
     g.disabled_protocols.clear();
     g.favorites.clear();
-    if let Ok(raw) = paths::read_text(&paths::servers_prefs_path()) {
-        if let Ok(Value::Object(root)) = serde_json::from_str(&raw) {
-            g.disabled_tiers = load_disabled_tiers(&root);
-            g.disabled_protocols = load_disabled_protocols(&root);
-            if let Some(Value::Array(arr)) = root.get("favorites") {
-                g.favorites = arr
-                    .iter()
-                    .filter_map(|v| v.as_str())
-                    .filter(|s| !s.is_empty())
-                    .map(str::to_string)
-                    .collect();
-            }
+    if let Some(root) = persist::read_json_map(&paths::servers_prefs_path()) {
+        g.disabled_tiers = load_disabled_tiers(&root);
+        g.disabled_protocols = load_disabled_protocols(&root);
+        if let Some(Value::Array(arr)) = root.get("favorites") {
+            g.favorites = arr
+                .iter()
+                .filter_map(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .collect();
         }
     }
     g.ready = true;
@@ -139,7 +135,7 @@ fn save(g: &State) {
         "disabled_protocols": off_p,
         "favorites": favs,
     });
-    let _ = paths::write_text(&paths::servers_prefs_path(), body.to_string());
+    persist::write_json_value(&paths::servers_prefs_path(), &body);
 }
 
 fn enabled_tiers(g: &State) -> HashSet<ServerTier> {

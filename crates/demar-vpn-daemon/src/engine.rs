@@ -51,7 +51,7 @@ fn eng() -> std::sync::MutexGuard<'static, Eng> {
 pub fn start(config_json: &str) -> Result<(), String> {
     stop_local();
 
-    let work = runtime_dir();
+    let work = paths::singbox_workdir();
     let _ = fs::create_dir_all(&work);
     let log_path = work.join("sing-box.log");
     let cache_path = work.join("cache.db");
@@ -65,7 +65,7 @@ pub fn start(config_json: &str) -> Result<(), String> {
     );
     fs::write(&config_path, injected).map_err(|e| e.to_string())?;
 
-    let exe = singbox_path();
+    let exe = paths::singbox_exe();
     if !exe.is_file() {
         return Err(format!("sing-box missing: {}", exe.display()));
     }
@@ -153,30 +153,6 @@ pub fn is_running() -> bool {
 
 fn diag_up() -> bool {
     uplink::diag_port_open(Duration::from_millis(150))
-}
-
-fn runtime_dir() -> PathBuf {
-    // Prefer grant folder when running from there; else LOCALAPPDATA demar.
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            if dir.join("sing-box.exe").is_file() {
-                return dir.join("runtime");
-            }
-        }
-    }
-    paths::journal_dir()
-}
-
-fn singbox_path() -> PathBuf {
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            let p = dir.join("sing-box.exe");
-            if p.is_file() {
-                return p;
-            }
-        }
-    }
-    paths::singbox_exe()
 }
 
 fn create_kill_job(child: &mut Child) -> Option<JobHandle> {

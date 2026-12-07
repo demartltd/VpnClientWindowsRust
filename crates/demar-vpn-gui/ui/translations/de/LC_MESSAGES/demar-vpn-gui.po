@@ -450,9 +450,6 @@ msgstr "{0} Minuten"
 msgid "{0} minutes"
 msgstr "{0} Minuten"
 
-msgid "Ad Block"
-msgstr "Werbeblocker"
-
 msgid "April"
 msgstr "April"
 
@@ -512,9 +509,6 @@ msgstr "OK"
 
 msgid "Product updates and announcements."
 msgstr "Produkt-Updates und Ankündigungen."
-
-msgid "Routing"
-msgstr "Routing"
 
 msgid "Security alerts and critical account notices."
 msgstr "Sicherheitswarnungen und kritische Kontomeldungen."

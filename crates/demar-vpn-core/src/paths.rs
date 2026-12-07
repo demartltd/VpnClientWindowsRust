@@ -117,7 +117,19 @@ pub fn singbox_exe() -> PathBuf {
     PathBuf::from("sing-box.exe")
 }
 
-/// `%LOCALAPPDATA%\DemarVpn\demar\config.json`
+/// Live sing-box workdir: grant folder `…/runtime` when next to `sing-box.exe`, else journal.
+pub fn singbox_workdir() -> PathBuf {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            if dir.join("sing-box.exe").is_file() {
+                return dir.join("runtime");
+            }
+        }
+    }
+    journal_dir()
+}
+
+/// Parity journal layout (diag UI / support). Live daemon writes under [`singbox_workdir`].
 pub fn singbox_config_path() -> PathBuf {
     journal_dir().join("config.json")
 }

@@ -101,8 +101,7 @@ fn load_document_async(ui_weak: Weak<AppWindow>, doc: LegalDocument) {
         loop {
             match demar_vpn_core::legal::load(doc) {
                 Ok(md) => {
-                    let ui_weak = ui_weak.clone();
-                    let _ = ui_weak.upgrade_in_event_loop(move |ui| {
+                    crate::ui_spawn::on_ui(ui_weak.clone(), move |ui| {
                         if !ui.get_document_open() {
                             return;
                         }

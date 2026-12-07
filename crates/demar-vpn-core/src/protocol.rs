@@ -64,18 +64,6 @@ pub fn peek_pending_uri() -> Option<String> {
     }
 }
 
-pub fn consume_pending_uri() -> Option<String> {
-    let path = paths::oauth_handoff_path();
-    let raw = paths::read_text(&path).ok()?;
-    let _ = fs::remove_file(&path);
-    let t = raw.trim();
-    if t.is_empty() {
-        None
-    } else {
-        Some(t.to_string())
-    }
-}
-
 pub fn clear_pending_uri() {
     let _ = fs::remove_file(paths::oauth_handoff_path());
 }

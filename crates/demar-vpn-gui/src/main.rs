@@ -7,10 +7,12 @@ mod docs_bridge;
 mod journal_bridge;
 mod pay_bridge;
 mod servers_bridge;
+mod session_ux;
 mod settings_bridge;
 mod snackbar;
 mod traffic_bridge;
 mod tun_bridge;
+mod ui_alert;
 mod ui_spawn;
 mod win32;
 
@@ -99,12 +101,14 @@ fn main() -> Result<(), slint::PlatformError> {
     servers_bridge::apply_ui(&ui);
 
     let snacks = snackbar::Snackbar::new(ui.as_weak());
-    auth_bridge::wire(&ui, snacks.clone());
-    pay_bridge::wire(&ui, snacks.clone());
+    snackbar::install(snacks.clone());
+    auth_bridge::wire(&ui);
+    traffic_bridge::wire(&ui);
+    pay_bridge::wire(&ui);
     docs_bridge::wire(&ui);
     journal_bridge::wire(&ui, snacks.clone());
     settings_bridge::wire(&ui, snacks.clone());
-    servers_bridge::wire(&ui, snacks.clone());
+    servers_bridge::wire(&ui);
     tun_bridge::wire(&ui, snacks.clone());
     auth_bridge::bootstrap_async(ui.as_weak());
     auth_bridge::start_background_refresh(ui.as_weak());
