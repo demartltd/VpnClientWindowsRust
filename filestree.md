@@ -33,6 +33,7 @@ demar_vpn_windows_rust/
 │   │       ├── tun_groups.rs      # GET /tun → windows[] + sites[]
 │   │       ├── subscription_alert.rs
 │   │       ├── windows_release.rs # GET /windows/version + prefer_beta
+│   │       ├── run_at_startup.rs  # logon Task Scheduler autostart (default ON)
 │   │       ├── protocol.rs        # demarvpn:// auth|pay|account (+ open/)
 │   │       ├── app_log.rs         # 512-line journal
 │   │       ├── device.rs          # DeviceIdentity

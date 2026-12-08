@@ -17,6 +17,7 @@ pub mod paths;
 mod persist;
 pub mod pay;
 pub mod protocol;
+pub mod run_at_startup;
 pub mod servers;
 pub mod social;
 pub mod subscription_alert;

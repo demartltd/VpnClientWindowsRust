@@ -29,6 +29,11 @@ pub fn prefer_beta_path() -> PathBuf {
     data_dir().join("prefer_beta")
 }
 
+/// `%LOCALAPPDATA%\DemarVpn\run_at_startup` — `"1"`/`"0"`, default ON when missing.
+pub fn run_at_startup_path() -> PathBuf {
+    data_dir().join("run_at_startup")
+}
+
 /// `%LOCALAPPDATA%\DemarVpn\oauth_handoff.uri`
 pub fn oauth_handoff_path() -> PathBuf {
     data_dir().join("oauth_handoff.uri")

@@ -31,6 +31,13 @@ static LAST_X: AtomicI32 = AtomicI32::new(0);
 static LAST_Y: AtomicI32 = AtomicI32::new(0);
 static HAS_POS: AtomicBool = AtomicBool::new(false);
 
+/// Settle-detect for `window_size` write (~300ms idle at 50ms size-guard poll).
+const SETTLE_POLLS: u32 = 6;
+static SEEN_W: AtomicU32 = AtomicU32::new(0);
+static SEEN_H: AtomicU32 = AtomicU32::new(0);
+static SIZE_DIRTY: AtomicBool = AtomicBool::new(false);
+static SIZE_IDLE: AtomicU32 = AtomicU32::new(0);
+
 fn remember_bounds(window: &Window, w: u32, h: u32) {
     LAST_W.store(w, Ordering::Relaxed);
     LAST_H.store(h, Ordering::Relaxed);
@@ -161,7 +168,7 @@ pub fn load_window_size() -> (u32, u32) {
     clamp_size(w, h, work)
 }
 
-/// Persist physical size (parity C# Closed→window_size). Never write snapped/fullscreen sizes.
+/// Persist physical size to `%LOCALAPPDATA%\DemarVpn\window_size`. Never write snapped/fullscreen.
 pub fn save_window_size(window: &Window) {
     if window.is_maximized() {
         return;
@@ -181,12 +188,41 @@ pub fn save_window_size(window: &Window) {
     );
 }
 
+fn baseline_size(w: u32, h: u32) {
+    SEEN_W.store(w, Ordering::Relaxed);
+    SEEN_H.store(h, Ordering::Relaxed);
+    SIZE_DIRTY.store(false, Ordering::Relaxed);
+    SIZE_IDLE.store(0, Ordering::Relaxed);
+}
+
+/// Call after `enforce_size_limits` on the size-guard poll. Writes once size stops changing.
+pub fn tick_persist_size(window: &Window) {
+    let s = window.size();
+    let (w, h) = (s.width, s.height);
+    let changed =
+        SEEN_W.swap(w, Ordering::Relaxed) != w || SEEN_H.swap(h, Ordering::Relaxed) != h;
+    if changed {
+        SIZE_DIRTY.store(true, Ordering::Relaxed);
+        SIZE_IDLE.store(0, Ordering::Relaxed);
+        return;
+    }
+    if !SIZE_DIRTY.load(Ordering::Relaxed) {
+        return;
+    }
+    if SIZE_IDLE.fetch_add(1, Ordering::Relaxed) + 1 < SETTLE_POLLS {
+        return;
+    }
+    SIZE_DIRTY.store(false, Ordering::Relaxed);
+    save_window_size(window);
+}
+
 pub fn apply_saved_size_and_center(window: &Window) {
     window.set_maximized(false);
     let (w, h) = load_window_size();
     window.set_size(WindowSize::Physical(PhysicalSize::new(w, h)));
     center_at(window, w, h);
     remember_bounds(window, w, h);
+    baseline_size(w, h);
 }
 
 pub fn enforce_size_limits(window: &Window) {

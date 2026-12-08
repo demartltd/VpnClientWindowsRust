@@ -56,6 +56,8 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     demar_vpn_core::http::init(env);
     demar_vpn_core::windows_release::init_channel();
+    demar_vpn_core::run_at_startup::init();
+    demar_vpn_core::run_at_startup::sync();
     demar_vpn_core::tun_settings::init();
     demar_vpn_core::auth_session::load();
     demar_vpn_core::servers::vpn::hydrate_from_cache();
@@ -94,6 +96,7 @@ fn main() -> Result<(), slint::PlatformError> {
     ui.set_about_core(core.into());
     ui.set_about_version(ver.into());
     ui.set_prefer_beta(demar_vpn_core::windows_release::prefer_beta());
+    ui.set_startup_enabled(demar_vpn_core::run_at_startup::enabled());
     ui.set_account_purchase_label(demar_vpn_core::i18n::t("Buy subscription").into());
     ui.set_journal_count(demar_vpn_core::app_log::snapshot().len() as i32);
     ui.set_journal_text(SharedString::default());
@@ -143,16 +146,11 @@ fn main() -> Result<(), slint::PlatformError> {
     let ui_weak = ui.as_weak();
     ui.on_close_clicked(move || {
         if let Some(ui) = ui_weak.upgrade() {
-            win32::save_window_size(ui.window());
             let _ = ui.window().hide();
             stop_once();
         }
     });
-    let ui_weak = ui.as_weak();
     ui.window().on_close_requested(move || {
-        if let Some(ui) = ui_weak.upgrade() {
-            win32::save_window_size(ui.window());
-        }
         stop_once();
         slint::CloseRequestResponse::HideWindow
     });
@@ -187,6 +185,7 @@ fn main() -> Result<(), slint::PlatformError> {
             move || {
                 if let Some(ui) = ui_weak.upgrade() {
                     win32::enforce_size_limits(ui.window());
+                    win32::tick_persist_size(ui.window());
                     tun_bridge::maybe_repack_on_resize(&ui);
                 }
             },

@@ -413,9 +413,8 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         });
     }
     {
-        let snacks = snacks.clone();
-        ui.on_startup_toggled(move |_| {
-            snacks.borrow_mut().show_soon();
+        ui.on_startup_toggled(move |v| {
+            demar_vpn_core::run_at_startup::set(v);
         });
     }
 }

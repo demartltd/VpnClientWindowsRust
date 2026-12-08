@@ -33,7 +33,7 @@ Rust and C# clients use the **same** directory and file layout under:
 
 Examples: `window_size` (`W,H` physical px), `instance.pid`, logs under `demar\`, `tun_settings.json` (Routing / Ad Block / bypass), auth/cache and other runtime files as in the C# app. The Rust build must **read and write** these paths the same way — do not introduce a separate app-data root.
 
-Window bounds (parity C# `WindowSizing`): min **400×620**, max **1300×900**, default **480×700**; size restored from `window_size` on start, saved on close.
+Window bounds (parity C# `WindowSizing`): min **400×620**, max **1300×900**, default **480×700**; size restored from `window_size` on start, saved after resize settles (~300ms idle).
 
 ---
 
