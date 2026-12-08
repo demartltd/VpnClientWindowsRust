@@ -25,6 +25,10 @@ Cargo.lock.bak
 
 # Build artifacts
 artifacts/
+installer/DemarVpn.Installer/Resources/*
+!installer/DemarVpn.Installer/Resources/.gitkeep
+**/bin/
+**/obj/
 *.pdb
 *.ilk
 *.exp

@@ -107,18 +107,20 @@ pub fn install_grant_elevated() -> Result<(), String> {
 
     let src_daemon = paths::daemon_exe();
     let src_sing = paths::singbox_exe();
-    let src_bin = paths::native_bin_dir();
     if !src_daemon.is_file() {
         return Err(format!("daemon missing: {}", src_daemon.display()));
     }
     if !src_sing.is_file() {
         return Err(format!("sing-box missing: {}", src_sing.display()));
     }
+    let beside = src_daemon.parent().unwrap_or(Path::new("."));
+    let native = paths::native_bin_dir();
 
     copy(&src_daemon, &dest.join("demar-vpn-daemon.exe"))?;
     copy(&src_sing, &dest.join("sing-box.exe"))?;
     for name in ["wintun.dll", "libcronet.dll"] {
-        let s = src_bin.join(name);
+        let s = beside.join(name);
+        let s = if s.is_file() { s } else { native.join(name) };
         if s.is_file() {
             copy(&s, &dest.join(name))?;
         }
@@ -156,11 +158,38 @@ pub fn install_grant_elevated() -> Result<(), String> {
     .map_err(|e| e.to_string())?;
 
     register_task(&key, &daemon, &sid)?;
+    wipe_legacy_grant_root();
     app_log::append(&format!("[vpn] grant installed key={key}"));
     Ok(())
 }
 
+fn wipe_legacy_grant_root() {
+    let legacy = paths::legacy_grant_root();
+    if !legacy.is_dir() {
+        return;
+    }
+    if let Ok(rd) = fs::read_dir(&legacy) {
+        for e in rd.flatten() {
+            if e.path().is_dir() {
+                let name = e.file_name().to_string_lossy().to_string();
+                let mut del = Command::new("schtasks");
+                del.args(["/Delete", "/TN", &format!("{TASK_PREFIX}{name}"), "/F"]);
+                let _ = win_cmd::no_window(&mut del).output();
+            }
+        }
+    }
+    let _ = fs::remove_dir_all(&legacy);
+}
+
 fn copy(src: &Path, dst: &Path) -> Result<(), String> {
+    if src == dst {
+        return Ok(());
+    }
+    if let (Ok(a), Ok(b)) = (fs::canonicalize(src), fs::canonicalize(dst)) {
+        if a == b {
+            return Ok(());
+        }
+    }
     fs::copy(src, dst).map_err(|e| format!("copy {} → {}: {e}", src.display(), dst.display()))?;
     Ok(())
 }

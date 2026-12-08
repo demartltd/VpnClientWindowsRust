@@ -104,7 +104,7 @@ pub mod exe {
 
     pub fn is_self(raw: &str) -> bool {
         let n = normalize(raw);
-        if n.is_empty() || n == SING_BOX || n == "demarvpn.exe" {
+        if n.is_empty() || n == SING_BOX || n == "demarvpn.exe" || n == "demar vpn.exe" {
             return true;
         }
         // Whatever this process was launched as (debug/release rename)

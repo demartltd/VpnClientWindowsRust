@@ -16,12 +16,12 @@
 ## Process model
 
 ```
-DemarVPN.exe (asInvoker; cargo bin DemarVPN)
+Demar VPN.exe / DemarVPN.exe (asInvoker; cargo bin DemarVPN)
   └─ named pipe server  ←  demar-vpn-daemon.exe (elevated via Scheduled Task grant)
                               └─ sing-box.exe (JobObject KILL_ON_JOB_CLOSE)
 ```
 
-- Разовый UAC: `demar-vpn-daemon --elevated-helper grant` → copy to `%ProgramFiles%\Demar VPN Core\<key>\` + task `HighestAvailable`.
+- Разовый UAC: `demar-vpn-daemon --elevated-helper grant` → copy to `<installDir>\core\<key>\` + task `HighestAvailable` (не отдельная папка `Program Files\Demar VPN Core`).
 - Каждый старт: GUI пишет `core_launch.json`, `schtasks /Run` (без UAC), daemon подключается к pipe.
 - IPC методы: `Hello`, `Start{config_json}`, `Stop`, `QueryStats`, `IsPrivileged`, `Shutdown`.
 

@@ -10,7 +10,9 @@ Core: **sing-box latest** (**Hysteria2 + Trojan + VLESS Reality**). Docs: https:
 
 **UI:** Slint, **dark theme only** (DemarTheme tokens; WinUI fallback parity). Shell + Home (centered connect + server card with flag/badges) + Servers (list, filters, details, favorites, reachability) + Account (email OTP / TOTP / Telegram OAuth + notify toggles + **checkout / plan compare** → browser pay → `demarvpn://pay/ok|fail`) + API session (`demar_auth_session.json`) + latest version check (Service menu / beta channel) + SnackBar + ServiceMenu + Settings + **Routing** (Ad Block / master rules / custom apps·sites / API groups; shared `tun_settings.json`) + Documents + **13 languages**.
 
-**VPN:** Throne-style architecture — GUI never hosts sing-box. Separate `demar-vpn-daemon.exe` over named-pipe IPC; one-shot elevation grant (Scheduled Task) then connect without UAC every time. Config built in `demar-vpn-core` (HY2 / Trojan / VLESS Reality), daemon supervises `sing-box.exe` + Wintun. (https://github.com/throneproj/Throne)
+**VPN:** Throne-style architecture — GUI never hosts sing-box. Separate `demar-vpn-daemon.exe` over named-pipe IPC; one-shot elevation grant (Scheduled Task → `<install>\core\<key>\`) then connect without UAC every time. Config built in `demar-vpn-core` (HY2 / Trojan / VLESS Reality), daemon supervises `sing-box.exe` + Wintun. (https://github.com/throneproj/Throne)
+
+**Installer:** C# `Updater.exe` (same UX as `demar_vpn_windows`) embeds Rust payload. CLI: `/silent` `/s` `/verysilent`, `/D=C:\Path`, `/launch` `/open`, `/uninstall`. Path: `%LOCALAPPDATA%\DemarVpn\install_location` → ARP → `%ProgramFiles%\Demar VPN`. Payload ships as `Demar VPN.exe` (+ daemon, sing-box, `.env`, rule-sets).
 
 **Language:** App settings → Language. Persist `%LOCALAPPDATA%\DemarVpn\locale`. Catalogs live in-repo: `crates/demar-vpn-core/locales/*.json` + Slint `.po` under `crates/demar-vpn-gui/ui/translations/`.
 
@@ -37,7 +39,7 @@ Window bounds (parity C# `WindowSizing`): min **400×620**, max **1300×900**, d
 
 ## First build
 
-Requires **Windows** + [Rust](https://rustup.rs/) (`x86_64-pc-windows-msvc`).
+Requires **Windows** + [Rust](https://rustup.rs/) (`x86_64-pc-windows-msvc`). Release installer also needs [.NET SDK](https://dotnet.microsoft.com/download) (net10, WPF, Native AOT).
 
 ```powershell
 # once
@@ -54,16 +56,18 @@ GUI:
 cargo run -p demar-vpn-gui
 ```
 
-Native runtime:
+Native runtime + installer:
 
 ```powershell
 .\scripts\for_builds\singbox-fetch.ps1
-.\scripts\for_builds\build_windows.ps1 -Fast
+.\scripts\for_builds\build_windows.ps1          # → artifacts\Updater.exe
+.\scripts\install_release.ps1                   # silent install + launch
 ```
 
 Version: `version.properties` (`1.0.45` / `49`).
 
-Artifacts (after build script): `target/debug|release/DemarVPN.exe`, `demar-vpn-daemon.exe`, `native/bin/*`, `assets/rule-sets/*.srs`.
+Artifacts: `target/debug|release/DemarVPN.exe`, `demar-vpn-daemon.exe`, `native/bin/*`, `assets/rule-sets/*.srs`.  
+Release: `artifacts/Updater.exe` — install into chosen folder (default `Program Files\Demar VPN\`): `Demar VPN.exe`, `demar-vpn-daemon.exe`, `sing-box.exe`, `Uninstall.exe`, Start Menu `Demar VPN.lnk`.
 
 ---
 

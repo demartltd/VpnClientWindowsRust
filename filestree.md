@@ -17,7 +17,7 @@ demar_vpn_windows_rust/
 │   ├── demar-vpn-core/            # lib: auth, servers, config builder, IPC, elevation, VpnController
 │   │   ├── locales/               # *.json string tables (EN keys, parity C# Locales)
 │   │   └── src/
-│   │       ├── paths.rs           # %LOCALAPPDATA%\DemarVpn + grant/rule-sets/sing-box helpers
+│   │       ├── paths.rs           # %LOCALAPPDATA%\DemarVpn + <install>\core\<key> grant helpers
 │   │       ├── persist.rs         # JSON map read/write for app-data files
 │   │       ├── sync_util.rs       # Mutex poison recovery
 │   │       ├── http.rs            # DemarHttp (ureq) + ApiError
@@ -79,10 +79,19 @@ demar_vpn_windows_rust/
 │   ├── singbox/
 │   └── rule-sets/
 ├── native/bin/                    # gitignore — sing-box.exe, wintun, libcronet
+├── installer/
+│   └── DemarVpn.Installer/        # C# Updater (WPF+payload) + Uninstall AOT
+│       ├── DemarVpn.Installer.csproj
+│       ├── InstallService.cs      # install / uninstall / ARP / shortcut / demarvpn://
+│       ├── InstallerMode.cs       # /silent /uninstall /launch /D=
+│       ├── UninstallProgram.cs    # Native AOT Win32 Demar UI
+│       └── Resources/             # payload.zip + uninstall.exe (generated)
+├── artifacts/                     # gitignore — Updater.exe after release build
 └── scripts/
     ├── journal.ps1
+    ├── install_release.ps1        # silent Updater /silent + launch app
     └── for_builds/
-        ├── build_windows.ps1      # test + build → DemarVPN.exe + daemon/native/rule-sets
+        ├── build_windows.ps1      # cargo + (release) payload → Updater.exe
         ├── singbox-fetch.ps1
         └── sync_rulesets.ps1
 ```

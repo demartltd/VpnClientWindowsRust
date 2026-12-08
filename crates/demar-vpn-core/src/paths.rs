@@ -175,18 +175,46 @@ pub fn daemon_exe() -> PathBuf {
             }
         }
     }
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../target/debug/demar-vpn-daemon.exe")
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    for cfg in ["release", "debug"] {
+        let p = root.join("target").join(cfg).join("demar-vpn-daemon.exe");
+        if p.is_file() {
+            return p;
+        }
+    }
+    root.join("target/debug/demar-vpn-daemon.exe")
 }
 
-/// `%ProgramFiles%\Demar VPN Core\<key>`
+/// Install dir (parent of GUI / staged binaries). If running from `…\core\<key>\`, walks up.
 pub fn grant_root() -> PathBuf {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            if let Some(core) = dir.parent() {
+                if core
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .is_some_and(|s| s.eq_ignore_ascii_case("core"))
+                {
+                    if let Some(install) = core.parent() {
+                        return install.to_path_buf();
+                    }
+                }
+            }
+            return dir.to_path_buf();
+        }
+    }
+    PathBuf::from(".")
+}
+
+/// `<install>\core\<key>` — elevated grant copies live next to the app (not PF\Demar VPN Core).
+pub fn grant_dir(key: &str) -> PathBuf {
+    grant_root().join("core").join(key)
+}
+
+/// Legacy Throne-style root — wipe on grant/uninstall migration.
+pub fn legacy_grant_root() -> PathBuf {
     let pf = std::env::var_os("ProgramFiles").unwrap_or_else(|| r"C:\Program Files".into());
     PathBuf::from(pf).join("Demar VPN Core")
-}
-
-pub fn grant_dir(key: &str) -> PathBuf {
-    grant_root().join(key)
 }
 
 pub fn grant_json(key: &str) -> PathBuf {
