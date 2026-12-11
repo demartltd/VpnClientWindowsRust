@@ -90,13 +90,14 @@ demar_vpn_windows_rust/
 │       ├── UninstallProgram.cs    # Native AOT Win32 Demar UI
 │       └── Resources/             # payload.zip + uninstall.exe (generated)
 ├── artifacts/                     # gitignore — Updater.exe after release build
-└── scripts/
+└── scripts/                       # gitignore — local only (не на GitHub)
     ├── journal.ps1
     ├── install_release.ps1        # silent Updater /silent + launch app
     ├── increment_version.ps1      # manual VERSION_NAME + VERSION_CODE
     ├── increment_version_auto.ps1 # patch +1, CODE +1
     └── for_builds/
         ├── build_windows.ps1      # cargo + (release) payload → Updater.exe
+        ├── release_to_github.ps1  # → demartltd/VpnClientWindowsRust releases
         ├── singbox-fetch.ps1
         └── sync_rulesets.ps1
 ```

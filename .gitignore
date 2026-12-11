@@ -18,6 +18,9 @@ Desktop.ini
 .env.*
 !.env.example
 
+# Local-only tooling (never publish)
+/scripts/
+
 # Rust
 /target/
 **/*.rs.bk
