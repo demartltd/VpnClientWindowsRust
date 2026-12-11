@@ -168,7 +168,13 @@ export component AppWindow inherits Window {
     in-out property <bool> notify-important: true;
     in-out property <bool> notify-loading: false;
     in-out property <bool> notify-busy: false;
-    /// Unified DemarDialog — 0 closed, 1 sign-out, 2 beta-off, 3 promo input, 4 promo result, 5 register confirm
+    /// Update FAB (Home) — parity C# AppUpdateService states.
+    in-out property <bool> update-visible: false;
+    in-out property <bool> update-downloading: false;
+    in-out property <bool> update-ready: false;
+    in-out property <int> update-percent: 0;
+    in-out property <string> update-hint: @tr("Downloading");
+    /// Unified DemarDialog — 0 closed, 1 sign-out, 2 beta-off, 3 promo input, 4 promo result, 5 register confirm, 6 update
     in-out property <int> alert-kind: 0;
     in-out property <string> alert-title;
     in-out property <string> alert-body;
@@ -233,6 +239,7 @@ export component AppWindow inherits Window {
     callback journal-share;
     callback prefer-beta-toggled(bool);
     callback startup-toggled(bool);
+    callback update-fab-clicked;
     callback service-menu-back;
     callback service-refresh-egress;
     callback service-snack-demo(int);
@@ -327,8 +334,14 @@ export component AppWindow inherits Window {
                         server-tier-kind: root.server-tier-kind;
                         server-proto-label: root.server-proto-label;
                         throughput-text: root.throughput-text;
+                        update-visible: root.update-visible;
+                        update-downloading: root.update-downloading;
+                        update-ready: root.update-ready;
+                        update-percent: root.update-percent;
+                        update-hint: root.update-hint;
                         connect-clicked => { root.connect-clicked(); }
                         server-clicked => { root.server-clicked(); }
+                        update-fab-clicked => { root.update-fab-clicked(); }
                     }
                     if root.tab == 1: ServersPage {
                         width: 100%;

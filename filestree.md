@@ -33,6 +33,7 @@ demar_vpn_windows_rust/
 │   │       ├── tun_groups.rs      # GET /tun → windows[] + sites[]
 │   │       ├── subscription_alert.rs
 │   │       ├── windows_release.rs # GET /windows/version + prefer_beta
+│   │       ├── app_update.rs      # download Updater + SHA-256 + pending /silent apply
 │   │       ├── run_at_startup.rs  # logon Task Scheduler autostart (default ON)
 │   │       ├── protocol.rs        # demarvpn:// auth|pay|account (+ open/)
 │   │       ├── app_log.rs         # 512-line journal
@@ -61,6 +62,7 @@ demar_vpn_windows_rust/
 │       │   ├── docs_bridge.rs     # legal documents
 │       │   ├── journal_bridge.rs  # AppLog journal UI
 │       │   ├── settings_bridge.rs # language / service menu / beta / startup
+│       │   ├── update_bridge.rs   # Home FAB + Ready dialog + apply/defer
 │       │   ├── tun_bridge/        # Routing: chips wrap / picker / wire
 │       │   ├── session_ux.rs      # invalidate session + refresh signed-in UI
 │       │   ├── ui_alert.rs        # ConfirmAlert present/clear
@@ -91,6 +93,8 @@ demar_vpn_windows_rust/
 └── scripts/
     ├── journal.ps1
     ├── install_release.ps1        # silent Updater /silent + launch app
+    ├── increment_version.ps1      # manual VERSION_NAME + VERSION_CODE
+    ├── increment_version_auto.ps1 # patch +1, CODE +1
     └── for_builds/
         ├── build_windows.ps1      # cargo + (release) payload → Updater.exe
         ├── singbox-fetch.ps1

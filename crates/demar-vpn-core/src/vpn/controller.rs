@@ -179,8 +179,10 @@ fn drain_switch() {
 }
 
 fn connect_blocking() -> Result<(), String> {
-    // First-connect session refresh outside ops — parity C# ConnectAsync.
-    if crate::auth_session::current().is_some() && servers::last_session_data_refresh_at().is_none()
+    // First-connect refresh only when cache empty — hydrate already filled servers/account/tun.
+    if crate::auth_session::current().is_some()
+        && servers::last_session_data_refresh_at().is_none()
+        && servers::servers().is_empty()
     {
         let _ = servers::refresh_session_data(true);
     }

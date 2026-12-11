@@ -172,5 +172,12 @@
   "September": "सितंबर",
   "Signed out": "साइन आउट",
   "sing-box — not bundled": "sing-box — शामिल नहीं",
-  "tomorrow": "कल"
+  "tomorrow": "कल",
+  "Installed version {0}. Available {1}.": "इंस्टॉल संस्करण {0}. उपलब्ध {1}.",
+  "Could not download the update": "अपडेट डाउनलोड नहीं हो सका",
+  "Update available": "अपडेट उपलब्ध",
+  "On next launch": "अगले लॉन्च पर",
+  "Update now": "अभी अपडेट करें",
+  "Downloading": "डाउनलोड हो रहा है",
+  "Update file is corrupt (SHA-256). Try again.": "अपडेट फ़ाइल खराब है (SHA-256)। फिर कोशिश करें।"
 }

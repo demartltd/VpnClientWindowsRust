@@ -9,16 +9,13 @@ use slint::{ComponentHandle, SharedString, Weak};
 
 use crate::session_ux;
 use crate::snackbar::{self, Kind as SnackKind};
-use crate::ui_alert::{self, AlertSpec};
+use crate::ui_alert::{self, AlertSpec, ALERT_REGISTER};
 use crate::ui_spawn;
 use crate::AppWindow;
 
 pub(super) static REGISTERING: AtomicBool = AtomicBool::new(false);
 pub(super) static CHALLENGE: Mutex<Option<String>> = Mutex::new(None);
 static LOGIN_RETURN: AtomicI32 = AtomicI32::new(3);
-
-/// ConfirmAlert kind — account-not-found / create register.
-pub const ALERT_REGISTER: i32 = 5;
 
 pub fn looks_like_email(email: &str) -> bool {
     email.contains('@') && email.contains('.') && email.len() >= 5

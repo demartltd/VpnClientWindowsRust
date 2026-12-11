@@ -354,6 +354,8 @@ fn apply_server_list(servers: Vec<ServerProfile>) {
     if let Some(sel) = g.selected.clone() {
         drop(g);
         save_last_profile_id(&sel.id);
+        // Parity C# ApplyServerList — prefetch uplink IPs on hydrate/refresh.
+        crate::network::uplink::warmup(sel.profile.server());
     }
 }
 

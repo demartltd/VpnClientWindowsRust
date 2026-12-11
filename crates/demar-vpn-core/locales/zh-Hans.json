@@ -172,5 +172,12 @@
   "September": "9月",
   "Signed out": "已退出登录",
   "sing-box — not bundled": "sing-box — 未打包",
-  "tomorrow": "明天"
+  "tomorrow": "明天",
+  "Installed version {0}. Available {1}.": "已安装版本 {0}。可用版本 {1}。",
+  "Could not download the update": "无法下载更新",
+  "Update available": "有可用更新",
+  "On next launch": "下次启动时",
+  "Update now": "立即更新",
+  "Downloading": "下载中",
+  "Update file is corrupt (SHA-256). Try again.": "更新文件损坏 (SHA-256)。请重试。"
 }

@@ -9,11 +9,14 @@ use std::sync::atomic::Ordering;
 
 use demar_vpn_core::auth_api::EmailConfirmResult;
 use demar_vpn_core::{auth_repo, auth_session, i18n, protocol, vpn_account};
-use slint::ComponentHandle;
+use slint::{ComponentHandle, Weak};
 
 use crate::session_ux;
 use crate::snackbar::{self, Kind as SnackKind};
-use crate::ui_alert::{self, AlertSpec};
+use crate::ui_alert::{
+    self, AlertSpec, ALERT_CHECKOUT_PROMO, ALERT_LEAVE_BETA, ALERT_REGISTER, ALERT_SETTINGS_PROMO,
+    ALERT_SIGN_OUT, ALERT_UPDATE,
+};
 use crate::ui_spawn;
 use crate::win32;
 use crate::AppWindow;
@@ -30,8 +33,22 @@ pub use account::suppress_notify;
 pub use crate::ui_alert::clear as clear_alert;
 
 use account::{notify_suppressed, set_notify};
-use login::{looks_like_email as email_ok, ALERT_REGISTER, CHALLENGE, REGISTERING};
+use login::{looks_like_email as email_ok, CHALLENGE, REGISTERING};
 use promo::submit_promo;
+
+fn submit_promo_for_kind(kind: i32, ui: &AppWindow, weak: Weak<AppWindow>) -> bool {
+    match kind {
+        ALERT_SETTINGS_PROMO => {
+            submit_promo(ui, weak);
+            true
+        }
+        ALERT_CHECKOUT_PROMO => {
+            crate::pay_bridge::submit_checkout_promo(ui, weak);
+            true
+        }
+        _ => false,
+    }
+}
 
 pub fn wire(ui: &AppWindow) {
     {
@@ -63,7 +80,7 @@ pub fn wire(ui: &AppWindow) {
             ui_alert::present(
                 &ui,
                 AlertSpec::confirm(
-                    1,
+                    ALERT_SIGN_OUT,
                     i18n::t("Sign out?"),
                     i18n::t("End the session on this device."),
                     i18n::t("Sign out"),
@@ -77,12 +94,7 @@ pub fn wire(ui: &AppWindow) {
         ui.on_alert_primary_clicked(move || {
             let Some(ui) = ui_weak.upgrade() else { return };
             let kind = ui.get_alert_kind();
-            if kind == 3 {
-                submit_promo(&ui, ui_weak.clone());
-                return;
-            }
-            if crate::pay_bridge::is_checkout_promo_alert(kind) {
-                crate::pay_bridge::submit_checkout_promo(&ui, ui_weak.clone());
+            if submit_promo_for_kind(kind, &ui, ui_weak.clone()) {
                 return;
             }
             if kind == ALERT_REGISTER {
@@ -92,9 +104,13 @@ pub fn wire(ui: &AppWindow) {
                 send_otp(ui_weak.clone(), email, "register".into());
                 return;
             }
+            if kind == ALERT_UPDATE {
+                crate::update_bridge::on_primary(&ui);
+                return;
+            }
             clear_alert(&ui);
             match kind {
-                1 => {
+                ALERT_SIGN_OUT => {
                     demar_vpn_core::app_log::append("account: sign-out confirmed");
                     ui_spawn::spawn_bg(
                         ui_weak.clone(),
@@ -108,10 +124,10 @@ pub fn wire(ui: &AppWindow) {
                         },
                     );
                 }
-                2 => {
+                ALERT_LEAVE_BETA => {
                     demar_vpn_core::windows_release::set_prefer_beta(false);
                     ui.set_prefer_beta(false);
-                    check_version_async(ui_weak.clone());
+                    crate::update_bridge::recheck_async(ui_weak.clone());
                 }
                 _ => {}
             }
@@ -120,9 +136,12 @@ pub fn wire(ui: &AppWindow) {
     {
         let ui_weak = ui.as_weak();
         ui.on_alert_secondary_clicked(move || {
-            if let Some(ui) = ui_weak.upgrade() {
-                clear_alert(&ui);
+            let Some(ui) = ui_weak.upgrade() else { return };
+            if ui.get_alert_kind() == ALERT_UPDATE {
+                crate::update_bridge::on_secondary(&ui);
+                return;
             }
+            clear_alert(&ui);
         });
     }
     {
@@ -139,12 +158,7 @@ pub fn wire(ui: &AppWindow) {
         let ui_weak = ui.as_weak();
         ui.on_alert_input_accepted(move || {
             let Some(ui) = ui_weak.upgrade() else { return };
-            let kind = ui.get_alert_kind();
-            if kind == 3 {
-                submit_promo(&ui, ui_weak.clone());
-            } else if crate::pay_bridge::is_checkout_promo_alert(kind) {
-                crate::pay_bridge::submit_checkout_promo(&ui, ui_weak.clone());
-            }
+            let _ = submit_promo_for_kind(ui.get_alert_kind(), &ui, ui_weak.clone());
         });
     }
 

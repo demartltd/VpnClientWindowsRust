@@ -172,5 +172,12 @@
   "September": "sentabr",
   "Signed out": "Chiqildi",
   "sing-box — not bundled": "sing-box — paketda yo'q",
-  "tomorrow": "ertaga"
+  "tomorrow": "ertaga",
+  "Installed version {0}. Available {1}.": "O‘rnatilgan versiya {0}. Mavjud {1}.",
+  "Could not download the update": "Yangilanishni yuklab bo‘lmadi",
+  "Update available": "Yangilanish mavjud",
+  "On next launch": "Keyingi ishga tushirishda",
+  "Update now": "Hozir yangilash",
+  "Downloading": "Yuklanmoqda",
+  "Update file is corrupt (SHA-256). Try again.": "Yangilanish fayli buzilgan (SHA-256). Qayta urinib ko‘ring."
 }

@@ -1,23 +1,15 @@
 //! Promo-code alert sheet.
 
 use demar_vpn_core::http::ApiError;
-use demar_vpn_core::{auth_session, i18n, vpn_account};
-use slint::{SharedString, Weak};
+use demar_vpn_core::{auth_session, vpn_account};
+use slint::Weak;
 
 use crate::session_ux;
-use crate::ui_alert::{self, AlertSpec};
+use crate::ui_alert;
 use crate::ui_spawn;
 use crate::AppWindow;
 
 use super::login::open_login;
-
-/// Message-only promo result — parity C# `DemarDialog.ShowMessageAsync` (title = Promo code).
-fn show_promo_result(ui: &AppWindow, body: impl Into<SharedString>) {
-    ui_alert::present(
-        ui,
-        AlertSpec::message(4, i18n::t("Promo code"), body),
-    );
-}
 
 pub(super) fn submit_promo(ui: &AppWindow, ui_weak: Weak<AppWindow>) {
     let code = vpn_account::normalize_promo_code(ui.get_alert_input_text().as_str());
@@ -46,13 +38,13 @@ pub(super) fn submit_promo(ui: &AppWindow, ui_weak: Weak<AppWindow>) {
                 if promo.is_activated() {
                     session_ux::refresh_signed_in_ui(ui);
                 }
-                show_promo_result(ui, promo.localized_message());
+                ui_alert::present_promo_result(ui, promo.localized_message());
             }
             Err(e) => {
                 if e.is_session_invalid() {
                     session_ux::invalidate_session(ui);
                 } else {
-                    show_promo_result(ui, e.to_string());
+                    ui_alert::present_promo_result(ui, e.to_string());
                 }
             }
         },

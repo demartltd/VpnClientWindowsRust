@@ -172,5 +172,12 @@
   "September": "9月",
   "Signed out": "サインアウトしました",
   "sing-box — not bundled": "sing-box — 同梱なし",
-  "tomorrow": "明日"
+  "tomorrow": "明日",
+  "Installed version {0}. Available {1}.": "インストール済みバージョン {0}。利用可能 {1}。",
+  "Could not download the update": "アップデートをダウンロードできませんでした",
+  "Update available": "アップデートがあります",
+  "On next launch": "次回起動時",
+  "Update now": "今すぐ更新",
+  "Downloading": "ダウンロード中",
+  "Update file is corrupt (SHA-256). Try again.": "アップデートファイルが破損しています (SHA-256)。もう一度お試しください。"
 }

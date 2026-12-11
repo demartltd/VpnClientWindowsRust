@@ -8,7 +8,7 @@ Platform: **Windows only** (x64). Android/iOS/macOS are out of scope.
 
 Core: **sing-box latest** (**Hysteria2 + Trojan + VLESS Reality**). Docs: https://sing-box.sagernet.org/
 
-**UI:** Slint, **dark theme only** (DemarTheme tokens; WinUI fallback parity). Shell + Home (centered connect + server card with flag/badges) + Servers (list, filters, details, favorites, reachability) + Account (email OTP / TOTP / Telegram OAuth + notify toggles + **checkout / plan compare** → browser pay → `demarvpn://pay/ok|fail`) + API session (`demar_auth_session.json`) + latest version check (Service menu / beta channel) + SnackBar + ServiceMenu + Settings + **Routing** (Ad Block / master rules / custom apps·sites / API groups; shared `tun_settings.json`) + Documents + **13 languages**.
+**UI:** Slint, **dark theme only** (DemarTheme tokens; WinUI fallback parity). Shell + Home (centered connect + server card with flag/badges + **update FAB**) + Servers (list, filters, details, favorites, reachability) + Account (email OTP / TOTP / Telegram OAuth + notify toggles + **checkout / plan compare** → browser pay → `demarvpn://pay/ok|fail`) + API session (`demar_auth_session.json`) + **auto-update** (`GET /windows/version` → SHA-256 download Updater → `/silent /launch`; beta channel; pending next launch) + SnackBar + ServiceMenu + Settings + **Routing** (Ad Block / master rules / custom apps·sites / API groups; shared `tun_settings.json`) + Documents + **13 languages**.
 
 **VPN:** Throne-style architecture — GUI never hosts sing-box. Separate `demar-vpn-daemon.exe` over named-pipe IPC; one-shot elevation grant (Scheduled Task → `<install>\core\<key>\`) then connect without UAC every time. Config built in `demar-vpn-core` (HY2 / Trojan / VLESS Reality), daemon supervises `sing-box.exe` + Wintun. (https://github.com/throneproj/Throne)
 
@@ -23,7 +23,7 @@ Layout: `filestree.md` · core: `readme-core.md`
 - Prefer **≤500 lines** per `.rs` file unless a single cohesive unit truly needs more.
 - Split reusable helpers into their own module/file; call them from the bridge/service that owns the feature. Keep a stable public path via `mod` + `pub use` (e.g. `crate::win32::…`, `crate::auth_bridge::…`).
 - Dedup shared logic (snackbar host, TCP/TLS probe primitives, formatters) instead of copy-paste across bridges.
-- Do **not** delete stubs or unfinished surfaces that still map to the C# client (`demar_vpn_windows`) — support/update hooks, family `Coming soon`, timeouts / diag / release channel stay until ported.
+- Do **not** delete stubs or unfinished surfaces that still map to the C# client (`demar_vpn_windows`) — support hooks, family `Coming soon`, timeouts / diag stay until ported.
 
 ### App data (shared with C# `demar_vpn_windows`)
 
@@ -31,7 +31,7 @@ Rust and C# clients use the **same** directory and file layout under:
 
 `%LOCALAPPDATA%\DemarVpn\`
 
-Examples: `window_size` (`W,H` physical px), `instance.pid`, logs under `demar\`, `tun_settings.json` (Routing / Ad Block / bypass), auth/cache and other runtime files as in the C# app. The Rust build must **read and write** these paths the same way — do not introduce a separate app-data root.
+Examples: `window_size` (`W,H` physical px), `instance.pid`, logs under `demar\`, `tun_settings.json` (Routing / Ad Block / bypass), `prefer_beta`, `update\` + `pending_update`, auth/cache and other runtime files as in the C# app. The Rust build must **read and write** these paths the same way — do not introduce a separate app-data root.
 
 Window bounds (parity C# `WindowSizing`): min **400×620**, max **1300×900**, default **480×700**; size restored from `window_size` on start, saved after resize settles (~300ms idle).
 
@@ -64,7 +64,7 @@ Native runtime + installer:
 .\scripts\install_release.ps1                   # silent install + launch
 ```
 
-Version: `version.properties` (`1.0.45` / `49`).
+Version: `version.properties` (`1.0.45` / `49`). Bump: `scripts\increment_version.ps1` (manual) / `scripts\increment_version_auto.ps1` (patch+1).
 
 Artifacts: `target/debug|release/DemarVPN.exe`, `demar-vpn-daemon.exe`, `native/bin/*`, `assets/rule-sets/*.srs`.  
 Release: `artifacts/Updater.exe` — install into chosen folder (default `Program Files\Demar VPN\`): `Demar VPN.exe`, `demar-vpn-daemon.exe`, `sing-box.exe`, `Uninstall.exe`, Start Menu `Demar VPN.lnk`.

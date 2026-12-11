@@ -10,26 +10,29 @@ export component DemarButton inherits Rectangle {
     callback clicked;
 
     min-width: root.compact ? 64px : 88px;
-    height: root.compact ? 36px : 48px;
+    height: max(root.compact ? 36px : 48px, content.preferred-height);
     border-radius: 6px;
     background: ta.pressed ? root.fill.darker(12%)
         : ta.has-hover ? root.fill.brighter(10%)
         : root.fill;
     horizontal-stretch: root.stretch ? 1 : 0;
 
-    HorizontalLayout {
+    content := HorizontalLayout {
         padding-left: root.compact ? 12px : 16px;
         padding-right: root.compact ? 12px : 16px;
+        padding-top: root.compact ? 8px : 12px;
+        padding-bottom: root.compact ? 8px : 12px;
         alignment: center;
 
         Text {
+            width: 100%;
             text: root.text;
             color: root.label;
             font-size: root.compact ? 13px : 14px;
             font-weight: 600;
             horizontal-alignment: center;
             vertical-alignment: center;
-            overflow: elide;
+            wrap: word-wrap;
         }
     }
 

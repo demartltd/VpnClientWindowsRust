@@ -172,5 +172,12 @@
   "September": "Eylül",
   "Signed out": "Oturum kapatıldı",
   "sing-box — not bundled": "sing-box — pakette yok",
-  "tomorrow": "yarın"
+  "tomorrow": "yarın",
+  "Installed version {0}. Available {1}.": "Yüklü sürüm {0}. Mevcut {1}.",
+  "Could not download the update": "Güncelleme indirilemedi",
+  "Update available": "Güncelleme mevcut",
+  "On next launch": "Sonraki açılışta",
+  "Update now": "Şimdi güncelle",
+  "Downloading": "İndiriliyor",
+  "Update file is corrupt (SHA-256). Try again.": "Güncelleme dosyası bozuk (SHA-256). Tekrar deneyin."
 }

@@ -1,9 +1,19 @@
 //! ConfirmAlert property wiring — one present/clear path for all bridges.
 
+use demar_vpn_core::i18n;
 use slint::SharedString;
 
 use crate::win32;
 use crate::AppWindow;
+
+/// ConfirmAlert `alert_kind` registry — keep unique across bridges.
+pub const ALERT_SIGN_OUT: i32 = 1;
+pub const ALERT_LEAVE_BETA: i32 = 2;
+pub const ALERT_SETTINGS_PROMO: i32 = 3;
+pub const ALERT_PROMO_RESULT: i32 = 4;
+pub const ALERT_REGISTER: i32 = 5;
+pub const ALERT_CHECKOUT_PROMO: i32 = 6;
+pub const ALERT_UPDATE: i32 = 7;
 
 #[derive(Clone)]
 pub struct AlertSpec {
@@ -103,4 +113,9 @@ pub fn present(ui: &AppWindow, spec: AlertSpec) {
     ui.set_alert_primary(spec.primary);
     ui.set_alert_secondary(spec.secondary);
     ui.set_alert_confirm(spec.confirm);
+}
+
+/// Message-only promo result — parity C# `DemarDialog.ShowMessageAsync`.
+pub fn present_promo_result(ui: &AppWindow, body: impl Into<SharedString>) {
+    present(ui, AlertSpec::message(ALERT_PROMO_RESULT, i18n::t("Promo code"), body));
 }

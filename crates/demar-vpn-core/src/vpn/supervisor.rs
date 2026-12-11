@@ -24,6 +24,8 @@ struct Live {
 }
 
 static LIVE: Mutex<Option<Live>> = Mutex::new(None);
+/// Serializes warm_start ↔ ensure_connected so only one pipe/schtasks attempt runs.
+static CONNECT_DAEMON: Mutex<()> = Mutex::new(());
 static NEXT_ID: AtomicU32 = AtomicU32::new(1);
 static GEN: AtomicU32 = AtomicU32::new(0);
 static EXPECTED_EXIT: AtomicBool = AtomicBool::new(false);
@@ -100,6 +102,10 @@ pub fn restart_daemon(timeout: Duration) -> Result<(), String> {
 }
 
 fn connect_daemon(timeout: Duration) -> Result<(), String> {
+    let _gate = CONNECT_DAEMON.lock().unwrap_or_else(|e| e.into_inner());
+    if live().is_some() {
+        return Ok(());
+    }
     let pipe_name = proto::new_pipe_name();
     let path = proto::pipe_path(&pipe_name);
     let gui_pid = std::process::id();

@@ -1,6 +1,7 @@
 //! Demar VPN Windows core — version, env, paths, AppLog, device, auth, account, servers.
 
 pub mod app_log;
+pub mod app_update;
 pub mod auth;
 pub mod country;
 pub mod device;

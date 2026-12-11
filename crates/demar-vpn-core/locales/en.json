@@ -172,5 +172,12 @@
   "September": "September",
   "Signed out": "Signed out",
   "sing-box — not bundled": "sing-box — not bundled",
-  "tomorrow": "tomorrow"
+  "tomorrow": "tomorrow",
+  "Installed version {0}. Available {1}.": "Installed version {0}. Available {1}.",
+  "Could not download the update": "Could not download the update",
+  "Update available": "Update available",
+  "On next launch": "On next launch",
+  "Update now": "Update now",
+  "Downloading": "Downloading",
+  "Update file is corrupt (SHA-256). Try again.": "Update file is corrupt (SHA-256). Try again."
 }

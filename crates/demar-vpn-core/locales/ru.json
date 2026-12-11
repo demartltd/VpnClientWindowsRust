@@ -172,5 +172,12 @@
   "September": "сентября",
   "Signed out": "Вы вышли",
   "sing-box — not bundled": "sing-box — не в комплекте",
-  "tomorrow": "завтра"
+  "tomorrow": "завтра",
+  "Installed version {0}. Available {1}.": "Установлена версия {0}. Доступна {1}.",
+  "Could not download the update": "Не удалось скачать обновление",
+  "Update available": "Доступно обновление",
+  "On next launch": "При следующем запуске",
+  "Update now": "Обновить сейчас",
+  "Downloading": "Загрузка",
+  "Update file is corrupt (SHA-256). Try again.": "Файл обновления повреждён (SHA-256). Попробуйте снова."
 }

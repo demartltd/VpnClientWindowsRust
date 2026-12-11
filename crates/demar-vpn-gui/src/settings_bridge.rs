@@ -172,7 +172,7 @@ fn open_promo_prompt(ui: &AppWindow) {
     ui_alert::present(
         ui,
         AlertSpec::input(
-            3,
+            crate::ui_alert::ALERT_SETTINGS_PROMO,
             demar_vpn_core::i18n::t("Enter promo code"),
             demar_vpn_core::i18n::t("Activate"),
             demar_vpn_core::i18n::t("Cancel"),
@@ -394,7 +394,8 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
             let Some(ui) = ui_weak.upgrade() else { return };
             if v {
                 demar_vpn_core::windows_release::set_prefer_beta(true);
-                auth_bridge::check_version_async(ui_weak.clone());
+                // Clear pending + re-check/download — parity C# ApplyChannel.
+                crate::update_bridge::recheck_async(ui_weak.clone());
                 return;
             }
             // Revert switch until Got it — parity Android/C# beta-off dialog.
@@ -402,7 +403,7 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
             ui_alert::present(
                 &ui,
                 AlertSpec::message(
-                    2,
+                    crate::ui_alert::ALERT_LEAVE_BETA,
                     demar_vpn_core::i18n::t("Leaving the beta channel"),
                     demar_vpn_core::i18n::t(
                         "If a beta newer than stable is installed, the app stays on the current version until a newer stable release is available — it will install automatically.",

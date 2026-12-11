@@ -16,14 +16,13 @@ use crate::auth_bridge;
 use crate::session_ux;
 use crate::snackbar::{self, Kind as SnackKind};
 use crate::traffic_bridge;
-use crate::ui_alert::{self, AlertSpec};
+use crate::ui_alert::{self, AlertSpec, ALERT_CHECKOUT_PROMO};
 use crate::ui_spawn;
 use crate::{AppWindow, CheckoutPeriodRow, CheckoutPlanCard};
 
 pub use wire::wire;
 
 const PERIODS: &[&str] = &["week", "month", "quarter", "year"];
-const ALERT_CHECKOUT_PROMO: i32 = 6;
 
 static PENDING_INTENT: Mutex<Option<CheckoutIntent>> = Mutex::new(None);
 static PENDING_SHEET: Mutex<Option<AccountSheet>> = Mutex::new(None);
@@ -379,10 +378,6 @@ fn show_checkout_promo_alert(ui: &AppWindow) {
     );
 }
 
-fn show_promo_message(ui: &AppWindow, body: impl Into<SharedString>) {
-    ui_alert::present(ui, AlertSpec::message(4, i18n::t("Promo code"), body));
-}
-
 pub fn submit_checkout_promo(ui: &AppWindow, ui_weak: Weak<AppWindow>) {
     let code = vpn_account::normalize_promo_code(ui.get_alert_input_text().as_str());
     if code.is_empty() {
@@ -413,23 +408,19 @@ pub fn submit_checkout_promo(ui: &AppWindow, ui_weak: Weak<AppWindow>) {
                         refresh_checkout_ui(ui);
                     }
                 }
-                show_promo_message(ui, promo.localized_message());
+                ui_alert::present_promo_result(ui, promo.localized_message());
             }
             Err(e) if e.status == 429 => {
-                show_promo_message(ui, i18n::t("Please try again in 3 seconds"));
+                ui_alert::present_promo_result(ui, i18n::t("Please try again in 3 seconds"));
             }
             Err(e) => {
                 if e.is_session_invalid() {
                     session_ux::invalidate_session(ui);
                 }
-                show_promo_message(ui, e.to_string());
+                ui_alert::present_promo_result(ui, e.to_string());
             }
         },
     );
-}
-
-pub fn is_checkout_promo_alert(kind: i32) -> bool {
-    kind == ALERT_CHECKOUT_PROMO
 }
 
 fn do_pay(ui: &AppWindow, ui_weak: Weak<AppWindow>) {

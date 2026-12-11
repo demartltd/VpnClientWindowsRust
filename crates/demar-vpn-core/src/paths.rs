@@ -29,6 +29,16 @@ pub fn prefer_beta_path() -> PathBuf {
     data_dir().join("prefer_beta")
 }
 
+/// `%LOCALAPPDATA%\DemarVpn\update` — downloaded Updater.exe cache.
+pub fn update_dir() -> PathBuf {
+    data_dir().join("update")
+}
+
+/// `%LOCALAPPDATA%\DemarVpn\pending_update` — apply on next launch.
+pub fn pending_update_path() -> PathBuf {
+    data_dir().join("pending_update")
+}
+
 /// `%LOCALAPPDATA%\DemarVpn\run_at_startup` — `"1"`/`"0"`, default ON when missing.
 pub fn run_at_startup_path() -> PathBuf {
     data_dir().join("run_at_startup")

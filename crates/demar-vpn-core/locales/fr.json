@@ -172,5 +172,12 @@
   "September": "septembre",
   "Signed out": "Déconnecté",
   "sing-box — not bundled": "sing-box — non inclus",
-  "tomorrow": "demain"
+  "tomorrow": "demain",
+  "Installed version {0}. Available {1}.": "Version installée {0}. Disponible {1}.",
+  "Could not download the update": "Impossible de télécharger la mise à jour",
+  "Update available": "Mise à jour disponible",
+  "On next launch": "Au prochain lancement",
+  "Update now": "Mettre à jour maintenant",
+  "Downloading": "Téléchargement",
+  "Update file is corrupt (SHA-256). Try again.": "Le fichier de mise à jour est corrompu (SHA-256). Réessayez."
 }

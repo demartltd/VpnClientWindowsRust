@@ -1,4 +1,5 @@
 import { DemarTheme } from "../theme.slint";
+import { DemarIcon } from "../components/demar_icon.slint";
 import { ConnectButton } from "../components/connect_button.slint";
 import { ServerCard } from "../components/server_card.slint";
 
@@ -16,8 +17,15 @@ export component HomePage inherits Rectangle {
     in property <int> server-tier-kind: 0;
     in property <string> server-proto-label;
     in property <string> throughput-text: "↓ 0 KB/s   ↑ 0 KB/s";
+    /// Update FAB — parity C# HomePage UpdateFab.
+    in property <bool> update-visible: false;
+    in property <bool> update-downloading: false;
+    in property <bool> update-ready: false;
+    in property <int> update-percent: 0;
+    in property <string> update-hint: @tr("Downloading");
     callback connect-clicked;
     callback server-clicked;
+    callback update-fab-clicked;
 
     background: transparent;
 
@@ -106,5 +114,59 @@ export component HomePage inherits Rectangle {
         }
 
         Rectangle { vertical-stretch: 1; }
+    }
+
+    // C#: UpdateFab 64 bottom-right; progress while downloading; click when Ready.
+    if root.update-visible: VerticalLayout {
+        width: 100%;
+        height: 100%;
+        alignment: end;
+        cross-axis-alignment: end;
+        padding-right: 16px;
+        padding-bottom: 8px;
+
+        Rectangle {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            background: DemarTheme.on-tertiary;
+            horizontal-stretch: 0;
+
+            if !root.update-downloading: DemarIcon {
+                width: 100%;
+                height: 100%;
+                name: DemarTheme.icon-refresh;
+                size: 20px;
+                fill: DemarTheme.tertiary;
+                active: false;
+            }
+
+            if root.update-downloading: VerticalLayout {
+                padding: 8px;
+                spacing: 0;
+                alignment: center;
+                Text {
+                    text: root.update-percent + "%";
+                    color: DemarTheme.tertiary;
+                    font-size: 13px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                }
+                Text {
+                    text: root.update-hint;
+                    color: DemarTheme.tertiary;
+                    font-size: 9px;
+                    opacity: 0.85;
+                    horizontal-alignment: center;
+                    overflow: elide;
+                }
+            }
+
+            TouchArea {
+                mouse-cursor: root.update-ready ? pointer : default;
+                enabled: root.update-ready;
+                clicked => { root.update-fab-clicked(); }
+            }
+        }
     }
 }

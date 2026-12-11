@@ -172,5 +172,12 @@
   "September": "September",
   "Signed out": "Abgemeldet",
   "sing-box — not bundled": "sing-box — nicht enthalten",
-  "tomorrow": "morgen"
+  "tomorrow": "morgen",
+  "Installed version {0}. Available {1}.": "Installierte Version {0}. Verfügbar {1}.",
+  "Could not download the update": "Update konnte nicht heruntergeladen werden",
+  "Update available": "Update verfügbar",
+  "On next launch": "Beim nächsten Start",
+  "Update now": "Jetzt aktualisieren",
+  "Downloading": "Wird heruntergeladen",
+  "Update file is corrupt (SHA-256). Try again.": "Update-Datei ist beschädigt (SHA-256). Erneut versuchen."
 }

@@ -14,6 +14,7 @@ mod traffic_bridge;
 mod tun_bridge;
 mod ui_alert;
 mod ui_spawn;
+mod update_bridge;
 mod win32;
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -56,11 +57,16 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     demar_vpn_core::http::init(env);
     demar_vpn_core::windows_release::init_channel();
+    if demar_vpn_core::app_update::try_apply_pending() {
+        return Ok(());
+    }
     demar_vpn_core::run_at_startup::init();
     demar_vpn_core::run_at_startup::sync();
     demar_vpn_core::tun_settings::init();
     demar_vpn_core::auth_session::load();
     demar_vpn_core::servers::vpn::hydrate_from_cache();
+    // Throne-style: elevate daemon early so first Connect skips schtasks/pipe cold start.
+    std::thread::spawn(|| demar_vpn_core::vpn::warm_daemon());
     demar_vpn_core::protocol::ensure_registered(
         std::env::current_exe()
             .ok()
@@ -113,6 +119,7 @@ fn main() -> Result<(), slint::PlatformError> {
     settings_bridge::wire(&ui, snacks.clone());
     servers_bridge::wire(&ui);
     tun_bridge::wire(&ui, snacks.clone());
+    update_bridge::wire(&ui);
     auth_bridge::bootstrap_async(ui.as_weak());
     auth_bridge::start_background_refresh(ui.as_weak());
 
@@ -156,7 +163,6 @@ fn main() -> Result<(), slint::PlatformError> {
     });
 
     ui.show()?;
-    std::thread::spawn(|| demar_vpn_core::vpn::warm_daemon());
     win32::clear_maximize_box(ui.window());
     win32::apply_saved_size_and_center(ui.window());
     win32::apply_dwm_shadow(ui.window());

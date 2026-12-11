@@ -3,12 +3,13 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 
-use demar_vpn_core::{auth_repo, auth_session, i18n, subscription_alert, vpn_account, windows_release};
+use demar_vpn_core::{auth_repo, auth_session, i18n, subscription_alert, vpn_account};
 use slint::{SharedString, Weak};
 
 use crate::session_ux;
 use crate::snackbar::{self, Kind as SnackKind};
 use crate::ui_spawn;
+use crate::update_bridge;
 use crate::AppWindow;
 
 use super::login::open_login;
@@ -167,28 +168,28 @@ pub fn bootstrap_async(ui_weak: Weak<AppWindow>) {
                 vpn_account::clear();
                 demar_vpn_core::servers::vpn::clear_session_local();
             }
-            windows_release::fetch_latest_label()
+            update_bridge::check_tick()
         },
         |ui, latest| {
             session_ux::refresh_signed_in_ui(ui);
             if ui.get_tun_settings_open() {
                 crate::tun_bridge::apply_ui(ui);
             }
-            ui.set_latest_version(latest.into());
+            update_bridge::after_tick(ui, latest);
         },
     );
 }
 
-/// 10‑min loop: version label + silent session refresh — parity C# `StartBackgroundRefresh`.
+/// 10‑min loop: update check/download + silent session refresh — parity C# `StartBackgroundRefresh`.
 pub fn start_background_refresh(ui_weak: Weak<AppWindow>) {
     thread::spawn(move || {
         loop {
-            let latest = windows_release::fetch_latest_label();
+            let latest = update_bridge::check_tick();
             let did = demar_vpn_core::servers::vpn::refresh_session_data_if_stale();
             let ui_weak = ui_weak.clone();
             let _ = slint::invoke_from_event_loop(move || {
                 let Some(ui) = ui_weak.upgrade() else { return };
-                ui.set_latest_version(latest.into());
+                update_bridge::after_tick(&ui, latest);
                 if did {
                     session_ux::refresh_signed_in_ui(&ui);
                 } else {
@@ -200,12 +201,9 @@ pub fn start_background_refresh(ui_weak: Weak<AppWindow>) {
     });
 }
 
+/// Service menu / label refresh only — no pending clear, no prompt reset.
 pub fn check_version_async(ui_weak: Weak<AppWindow>) {
-    ui_spawn::spawn_bg(
-        ui_weak,
-        windows_release::fetch_latest_label,
-        |ui, latest| ui.set_latest_version(latest.into()),
-    );
+    update_bridge::refresh_label_async(ui_weak);
 }
 
 pub(super) fn set_notify(ui_weak: Weak<AppWindow>, news: Option<bool>, important: Option<bool>) {

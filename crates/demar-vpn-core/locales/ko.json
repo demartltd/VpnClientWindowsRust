@@ -172,5 +172,12 @@
   "September": "9월",
   "Signed out": "로그아웃됨",
   "sing-box — not bundled": "sing-box — 미포함",
-  "tomorrow": "내일"
+  "tomorrow": "내일",
+  "Installed version {0}. Available {1}.": "설치된 버전 {0}. 사용 가능 {1}.",
+  "Could not download the update": "업데이트를 다운로드할 수 없습니다",
+  "Update available": "업데이트 가능",
+  "On next launch": "다음 실행 시",
+  "Update now": "지금 업데이트",
+  "Downloading": "다운로드 중",
+  "Update file is corrupt (SHA-256). Try again.": "업데이트 파일이 손상되었습니다 (SHA-256). 다시 시도하세요."
 }
