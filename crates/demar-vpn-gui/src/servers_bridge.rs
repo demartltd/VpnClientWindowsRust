@@ -502,7 +502,12 @@ pub fn wire(ui: &AppWindow) {
                 return;
             }
             if controller::traffic_exceeded() {
-                crate::traffic_bridge::open_traffic_sheet(&ui);
+                // Parity C# OpenTrafficOrFreeAlert: free → FreeTraffic sheet; paid → pie.
+                if demar_vpn_core::tun_settings::is_free() {
+                    auth_bridge::open_subscription_alert(&ui, 1);
+                } else {
+                    crate::traffic_bridge::open_traffic_sheet(&ui);
+                }
                 return;
             }
             if controller::selected().is_none_or(|s| s.is_locked()) {

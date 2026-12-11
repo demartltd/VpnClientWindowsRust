@@ -364,7 +364,8 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
         ui.on_service_restart_core(move || {
             demar_vpn_core::app_log::append("[ui] restart sing-box");
             demar_vpn_core::vpn::hard_restart();
-            snacks.borrow_mut().show_soon();
+            // Service menu EN-only — parity C# ServiceRestartOk.
+            snacks.borrow_mut().show_success("Sing-box restarted");
         });
     }
     ui.on_service_crash(move || {
