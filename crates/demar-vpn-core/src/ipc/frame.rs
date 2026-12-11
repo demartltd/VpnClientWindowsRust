@@ -100,16 +100,6 @@ pub fn read_rsp(r: &mut impl Read) -> Result<(u32, bool, Vec<u8>), FrameError> {
     Ok((id, ok, body))
 }
 
-/// Push (daemon→GUI): same as rsp with id=0, status=0, body = `{"event":…}`.
-pub fn write_push(w: &mut impl Write, body: &[u8]) -> Result<(), FrameError> {
-    write_rsp(w, 0, true, body)
-}
-
-pub fn read_push(r: &mut impl Read) -> Result<Vec<u8>, FrameError> {
-    let (_id, _ok, body) = read_rsp(r)?;
-    Ok(body)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

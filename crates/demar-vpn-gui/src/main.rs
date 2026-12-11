@@ -61,7 +61,7 @@ fn main() -> Result<(), slint::PlatformError> {
         return Ok(());
     }
     demar_vpn_core::run_at_startup::init();
-    demar_vpn_core::run_at_startup::sync();
+    std::thread::spawn(|| demar_vpn_core::run_at_startup::sync());
     demar_vpn_core::tun_settings::init();
     demar_vpn_core::auth_session::load();
     demar_vpn_core::servers::vpn::hydrate_from_cache();

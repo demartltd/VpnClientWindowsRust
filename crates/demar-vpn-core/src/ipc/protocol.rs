@@ -2,10 +2,6 @@
 
 use serde::{Deserialize, Serialize};
 
-pub const ENV_PIPE: &str = "DEMAR_CORE_PIPE";
-pub const ENV_GUI_PID: &str = "DEMAR_GUI_PID";
-pub const ENV_GRANT_DIR: &str = "DEMAR_GRANT_DIR";
-
 pub mod method {
     pub const HELLO: &str = "Hello";
     pub const START: &str = "Start";
@@ -41,20 +37,6 @@ pub struct Empty {}
 pub struct StatsRsp {
     pub up: i64,
     pub down: i64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PrivilegedRsp {
-    pub elevated: bool,
-    pub pid: u32,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "event", rename_all = "snake_case")]
-pub enum PushEvent {
-    StateChanged { state: String, #[serde(default)] detail: String },
-    Traffic { up: i64, down: i64 },
-    Log { line: String },
 }
 
 pub fn pipe_path(name: &str) -> String {

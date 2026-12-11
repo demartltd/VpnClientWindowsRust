@@ -2,7 +2,7 @@
 
 use std::io::{self, Write};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use std::sync::{Mutex, OnceLock};
+use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -16,6 +16,7 @@ use crate::app_log;
 use crate::domain::vpn::ConnectTimeouts;
 use crate::elevation::{self, GrantStatus};
 use crate::ipc::{self, protocol as proto, FrameError};
+use crate::sync_util::lock_recover;
 
 struct Live {
     stream: DuplexPipeStream<pipe_mode::Bytes>,
@@ -32,10 +33,13 @@ static EXPECTED_EXIT: AtomicBool = AtomicBool::new(false);
 static FAILS: AtomicU32 = AtomicU32::new(0);
 static CLEAR_LIVE: AtomicBool = AtomicBool::new(false);
 static DIRTY: AtomicBool = AtomicBool::new(false);
-static LAST_ERR: OnceLock<Mutex<String>> = OnceLock::new();
+
+const RPC_START_MS: u64 = 20_000;
+const RPC_SHORT_MS: u64 = 5_000;
+const ACCEPT_POLL_MS: u64 = 50;
 
 fn live() -> std::sync::MutexGuard<'static, Option<Live>> {
-    LIVE.lock().unwrap_or_else(|e| e.into_inner())
+    lock_recover(&LIVE)
 }
 
 pub fn is_up() -> bool {
@@ -67,9 +71,7 @@ pub fn ensure_connected(timeout: Duration) -> Result<(), String> {
     if live().is_some() {
         return Ok(());
     }
-    if elevation::evaluate() != GrantStatus::Granted {
-        elevation::ensure_grant()?;
-    }
+    elevation::ensure_grant()?;
     connect_daemon(timeout)
 }
 
@@ -86,23 +88,50 @@ pub fn warm_start(timeout: Duration) -> Result<(), String> {
 
 /// Intentional core restart (Throne `resetCore`): kill daemon, spawn fresh IPC.
 pub fn restart_daemon(timeout: Duration) -> Result<(), String> {
-    EXPECTED_EXIT.store(true, Ordering::SeqCst);
-    GEN.fetch_add(1, Ordering::SeqCst);
-    if let Some(mut l) = live().take() {
-        let _ = call::<_, proto::Empty>(&mut l.stream, proto::method::SHUTDOWN, &proto::Empty {});
-    }
-    elevation::stop_elevated_task();
+    teardown_daemon();
     thread::sleep(Duration::from_millis(ConnectTimeouts::CORE_INTENT_DELAY_MS as u64));
-    EXPECTED_EXIT.store(false, Ordering::SeqCst);
-    CLEAR_LIVE.store(false, Ordering::SeqCst);
-    if elevation::evaluate() != GrantStatus::Granted {
-        elevation::ensure_grant()?;
-    }
+    elevation::ensure_grant()?;
     connect_daemon(timeout)
 }
 
+pub fn shutdown_daemon() {
+    teardown_daemon();
+}
+
+/// Drop LIVE + schtasks /End without waiting forever on a hung pipe.
+pub fn force_kill_daemon() {
+    teardown_daemon();
+}
+
+fn teardown_daemon() {
+    EXPECTED_EXIT.store(true, Ordering::SeqCst);
+    GEN.fetch_add(1, Ordering::SeqCst);
+    if let Some(l) = live().take() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        thread::spawn(move || {
+            let mut l = l;
+            let _ = call_sync::<_, proto::Empty>(
+                &mut l.stream,
+                proto::method::SHUTDOWN,
+                &proto::Empty {},
+            );
+            let _ = tx.send(());
+        });
+        if rx.recv_timeout(Duration::from_millis(RPC_SHORT_MS)).is_err() {
+            // Worker still holds the stream; kill daemon so read unblocks and drops.
+            elevation::stop_elevated_task();
+            thread::spawn(move || {
+                let _ = rx.recv_timeout(Duration::from_secs(30));
+            });
+        }
+    }
+    elevation::stop_elevated_task();
+    CLEAR_LIVE.store(false, Ordering::SeqCst);
+    EXPECTED_EXIT.store(false, Ordering::SeqCst);
+}
+
 fn connect_daemon(timeout: Duration) -> Result<(), String> {
-    let _gate = CONNECT_DAEMON.lock().unwrap_or_else(|e| e.into_inner());
+    let _gate = lock_recover(&CONNECT_DAEMON);
     if live().is_some() {
         return Ok(());
     }
@@ -111,8 +140,12 @@ fn connect_daemon(timeout: Duration) -> Result<(), String> {
     let gui_pid = std::process::id();
     elevation::grant::write_launch(&pipe_name, gui_pid)?;
 
+    // Avoid Parallel task stacking from a previous half-dead run.
+    elevation::stop_elevated_task();
+
     let listener = PipeListenerOptions::new()
         .path(std::ffi::OsStr::new(&path))
+        .nonblocking(true)
         .create_duplex::<pipe_mode::Bytes>()
         .map_err(|e| format!("pipe listen: {e}"))?;
 
@@ -120,8 +153,16 @@ fn connect_daemon(timeout: Duration) -> Result<(), String> {
 
     let deadline = Instant::now() + timeout;
     let stream = accept_with_deadline(&listener, deadline)?;
-    let mut stream = stream;
-    let hello: proto::HelloRsp = call(&mut stream, proto::method::HELLO, &proto::Empty {})?;
+    stream
+        .set_nonblocking(false)
+        .map_err(|e| format!("pipe blocking: {e}"))?;
+
+    let (hello, stream) = rpc_owned::<_, proto::HelloRsp>(
+        stream,
+        proto::method::HELLO,
+        proto::Empty {},
+        Duration::from_millis(RPC_SHORT_MS),
+    )?;
     let gen = GEN.fetch_add(1, Ordering::SeqCst) + 1;
     app_log::append(&format!(
         "[vpn] daemon hello elevated={} pid={} gen={gen}",
@@ -178,22 +219,22 @@ fn accept_with_deadline(
     >,
     deadline: Instant,
 ) -> Result<DuplexPipeStream<pipe_mode::Bytes>, String> {
-    let left = deadline.saturating_duration_since(Instant::now());
-    if left.is_zero() {
-        return Err("daemon connect timeout".into());
-    }
-    let (tx, rx) = std::sync::mpsc::channel();
-    thread::scope(|scope| {
-        scope.spawn(|| {
-            let r = listener.accept().map_err(|e| e.to_string());
-            let _ = tx.send(r);
-        });
-        match rx.recv_timeout(left) {
-            Ok(Ok(s)) => Ok(s),
-            Ok(Err(e)) => Err(e),
-            Err(_) => Err("daemon connect timeout".into()),
+    loop {
+        if Instant::now() >= deadline {
+            elevation::stop_elevated_task();
+            return Err("daemon connect timeout".into());
         }
-    })
+        match listener.accept() {
+            Ok(s) => return Ok(s),
+            Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
+                thread::sleep(Duration::from_millis(ACCEPT_POLL_MS));
+            }
+            Err(e) => {
+                elevation::stop_elevated_task();
+                return Err(e.to_string());
+            }
+        }
+    }
 }
 
 fn frame_broken(e: &FrameError) -> bool {
@@ -219,7 +260,7 @@ fn note_frame(e: &FrameError) {
     }
 }
 
-fn call<T: serde::Serialize, R: serde::de::DeserializeOwned>(
+fn call_sync<T: serde::Serialize, R: serde::de::DeserializeOwned>(
     stream: &mut DuplexPipeStream<pipe_mode::Bytes>,
     method: &str,
     body: &T,
@@ -248,50 +289,92 @@ fn call<T: serde::Serialize, R: serde::de::DeserializeOwned>(
     serde_json::from_slice(&rsp).map_err(|e| e.to_string())
 }
 
-fn with_live<R>(f: impl FnOnce(&mut Live) -> Result<R, String>) -> Result<R, String> {
-    let mut g = live();
-    let live = g.as_mut().ok_or_else(|| "daemon not connected".to_string())?;
-    let result = f(live);
-    if CLEAR_LIVE.swap(false, Ordering::SeqCst) {
-        g.take();
-        mark_dirty();
+fn rpc_owned<T, R>(
+    mut stream: DuplexPipeStream<pipe_mode::Bytes>,
+    method: &'static str,
+    body: T,
+    timeout: Duration,
+) -> Result<(R, DuplexPipeStream<pipe_mode::Bytes>), String>
+where
+    T: serde::Serialize + Send + 'static,
+    R: serde::de::DeserializeOwned + Send + 'static,
+{
+    let (tx, rx) = std::sync::mpsc::channel();
+    thread::spawn(move || {
+        let result = call_sync::<T, R>(&mut stream, method, &body);
+        let _ = tx.send((result, stream));
+    });
+    match rx.recv_timeout(timeout) {
+        Ok((Ok(r), stream)) => Ok((r, stream)),
+        Ok((Err(e), _)) => {
+            elevation::stop_elevated_task();
+            Err(e)
+        }
+        Err(_) => {
+            elevation::stop_elevated_task();
+            thread::spawn(move || {
+                let _ = rx.recv_timeout(Duration::from_secs(30));
+            });
+            Err("daemon rpc timeout".into())
+        }
     }
-    result
+}
+
+fn with_live_timeout<R, F>(timeout: Duration, f: F) -> Result<R, String>
+where
+    R: Send + 'static,
+    F: FnOnce(&mut Live) -> Result<R, String> + Send + 'static,
+{
+    let mut taken = live().take().ok_or_else(|| "daemon not connected".to_string())?;
+    let (tx, rx) = std::sync::mpsc::channel();
+    thread::spawn(move || {
+        let result = f(&mut taken);
+        let _ = tx.send((result, taken));
+    });
+    match rx.recv_timeout(timeout) {
+        Ok((result, taken)) => {
+            if CLEAR_LIVE.swap(false, Ordering::SeqCst) {
+                drop(taken);
+                mark_dirty();
+            } else {
+                *live() = Some(taken);
+            }
+            result
+        }
+        Err(_) => {
+            elevation::stop_elevated_task();
+            CLEAR_LIVE.store(false, Ordering::SeqCst);
+            mark_dirty();
+            thread::spawn(move || {
+                let _ = rx.recv_timeout(Duration::from_secs(30));
+            });
+            Err("daemon rpc timeout".into())
+        }
+    }
 }
 
 pub fn start_config(config_json: &str) -> Result<proto::StartRsp, String> {
-    with_live(|l| {
-        call(
+    let config_json = config_json.to_string();
+    with_live_timeout(Duration::from_millis(RPC_START_MS), move |l| {
+        call_sync(
             &mut l.stream,
             proto::method::START,
-            &proto::StartReq {
-                config_json: config_json.to_string(),
-            },
+            &proto::StartReq { config_json },
         )
     })
 }
 
 pub fn stop_core() -> Result<(), String> {
-    with_live(|l| {
-        let _: proto::Empty = call(&mut l.stream, proto::method::STOP, &proto::Empty {})?;
+    with_live_timeout(Duration::from_millis(RPC_SHORT_MS), |l| {
+        let _: proto::Empty = call_sync(&mut l.stream, proto::method::STOP, &proto::Empty {})?;
         Ok(())
     })
 }
 
 pub fn query_stats() -> Result<proto::StatsRsp, String> {
-    with_live(|l| call(&mut l.stream, proto::method::QUERY_STATS, &proto::Empty {}))
-}
-
-pub fn shutdown_daemon() {
-    EXPECTED_EXIT.store(true, Ordering::SeqCst);
-    GEN.fetch_add(1, Ordering::SeqCst);
-    if let Some(mut l) = live().take() {
-        let _ = call::<_, proto::Empty>(&mut l.stream, proto::method::SHUTDOWN, &proto::Empty {});
-    }
-    elevation::stop_elevated_task();
-    CLEAR_LIVE.store(false, Ordering::SeqCst);
-    // Watch may early-return on gen mismatch without clearing the flag.
-    EXPECTED_EXIT.store(false, Ordering::SeqCst);
+    with_live_timeout(Duration::from_millis(RPC_SHORT_MS), |l| {
+        call_sync(&mut l.stream, proto::method::QUERY_STATS, &proto::Empty {})
+    })
 }
 
 pub fn mark_dirty() {
@@ -300,13 +383,6 @@ pub fn mark_dirty() {
 
 pub fn take_dirty() -> bool {
     DIRTY.swap(false, Ordering::SeqCst)
-}
-
-pub fn set_last_error(msg: &str) {
-    *LAST_ERR
-        .get_or_init(|| Mutex::new(String::new()))
-        .lock()
-        .unwrap_or_else(|e| e.into_inner()) = msg.to_string();
 }
 
 #[cfg(test)]

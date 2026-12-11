@@ -27,7 +27,6 @@ fn main() {
     }
 
     app_log::init();
-    let _ = args.iter().any(|a| a.eq_ignore_ascii_case("--elevated"));
     let launch = match grant::read_launch() {
         Ok(l) => l,
         Err(e) => {

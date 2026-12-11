@@ -21,10 +21,9 @@ use crate::ui_spawn;
 use crate::win32;
 use crate::AppWindow;
 
-#[allow(unused_imports)] // public bridge surface for other modules / future callers
 pub use account::{
     apply_account_ui, bootstrap_async, check_version_async, evaluate_subscription_alerts,
-    open_subscription_alert, refresh_account_async, start_background_refresh,
+    open_subscription_alert, start_background_refresh,
 };
 pub use handoff::{handle_auth_uri, poll_pending_handoff, start_handoff_poll};
 #[allow(unused_imports)]

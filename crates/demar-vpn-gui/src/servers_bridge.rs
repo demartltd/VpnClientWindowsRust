@@ -242,7 +242,8 @@ fn refresh_details_if_open(ui: &AppWindow) {
 }
 
 pub fn on_signed_out(ui: &AppWindow) {
-    demar_vpn_core::vpn::ensure_stopped();
+    // Never block the Slint event loop on daemon SHUTDOWN (up to 8s).
+    std::thread::spawn(|| demar_vpn_core::vpn::ensure_stopped());
     controller::on_signed_out();
     ui.set_details_open(false);
     ui.set_filters_open(false);
@@ -487,11 +488,16 @@ pub fn wire(ui: &AppWindow) {
         let ui_weak = ui.as_weak();
         ui.on_connect_clicked(move || {
             let Some(ui) = ui_weak.upgrade() else { return };
-            if ui.get_vpn_busy() {
-                return;
-            }
             use demar_vpn_core::vpn::{self as vpn, VpnStateKind};
             let st = vpn::state();
+            // Cancel a stuck Connecting; otherwise ignore Disconnecting.
+            if ui.get_vpn_busy() {
+                if st.kind == VpnStateKind::Connecting {
+                    vpn::disconnect();
+                    apply_vpn_ui(&ui);
+                }
+                return;
+            }
             if matches!(st.kind, VpnStateKind::Connected) {
                 vpn::disconnect();
                 apply_vpn_ui(&ui);

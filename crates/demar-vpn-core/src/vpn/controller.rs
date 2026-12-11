@@ -11,6 +11,7 @@ use crate::domain::vpn::ConnectTimeouts;
 use crate::i18n;
 use crate::network::uplink;
 use crate::servers::controller as servers;
+use crate::sync_util::lock_recover;
 use crate::tun_settings;
 use crate::vpn::state::{VpnState, VpnStateKind};
 use crate::vpn::{config_builder, rule_sets, supervisor};
@@ -27,22 +28,18 @@ static OPS: OnceLock<Mutex<()>> = OnceLock::new();
 static UI_DIRTY: AtomicBool = AtomicBool::new(false);
 
 fn ctrl() -> std::sync::MutexGuard<'static, Ctrl> {
-    CTRL.get_or_init(|| {
+    lock_recover(CTRL.get_or_init(|| {
         Mutex::new(Ctrl {
             state: VpnState::disconnected(),
             throughput: (0, 0),
             cancel: AtomicBool::new(false),
             switch_pending: AtomicU8::new(0),
         })
-    })
-    .lock()
-    .unwrap_or_else(|e| e.into_inner())
+    }))
 }
 
 fn ops() -> std::sync::MutexGuard<'static, ()> {
-    OPS.get_or_init(|| Mutex::new(()))
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
+    lock_recover(OPS.get_or_init(|| Mutex::new(())))
 }
 
 pub struct VpnBusy;
@@ -179,33 +176,44 @@ fn drain_switch() {
 }
 
 fn connect_blocking() -> Result<(), String> {
+    // Show Connecting immediately so UI is busy before any HTTP / ops wait.
+    ctrl().cancel.store(false, Ordering::SeqCst);
+    if state().kind != VpnStateKind::Connected {
+        set_state(VpnState::connecting());
+    }
+    app_log::append("[ui] windows home: connect");
+
     // First-connect refresh only when cache empty — hydrate already filled servers/account/tun.
     if crate::auth_session::current().is_some()
         && servers::last_session_data_refresh_at().is_none()
         && servers::servers().is_empty()
     {
         let _ = servers::refresh_session_data(true);
+        if ctrl().cancel.load(Ordering::SeqCst) {
+            set_state(VpnState::disconnected());
+            return Err("cancel".into());
+        }
     }
 
     let _gate = ops();
     if state().kind == VpnStateKind::Connected {
         return Ok(());
     }
-    if state().is_busy() {
-        drop(_gate);
-        let _ = stop_to_disconnected();
-        return connect_blocking();
+    if ctrl().cancel.load(Ordering::SeqCst) {
+        set_state(VpnState::disconnected());
+        return Err("cancel".into());
     }
 
     if servers::traffic_exceeded() {
         app_log::append("[vpn] connect blocked: traffic limit");
+        set_state(VpnState::disconnected());
         UI_DIRTY.store(true, Ordering::SeqCst);
         return Err("traffic".into());
     }
 
-    ctrl().cancel.store(false, Ordering::SeqCst);
+    // Ensure Connecting under ops (may have been cleared by parallel disconnect).
     set_state(VpnState::connecting());
-    app_log::append("[ui] windows home: connect");
+    ctrl().cancel.store(false, Ordering::SeqCst);
 
     let cancel = Arc::new(AtomicBool::new(false));
     let cancel_w = Arc::clone(&cancel);
@@ -216,7 +224,9 @@ fn connect_blocking() -> Result<(), String> {
         }
         if state().kind == VpnStateKind::Connecting {
             ctrl().cancel.store(true, Ordering::SeqCst);
-            let _ = supervisor::stop_core();
+            if supervisor::stop_core().is_err() {
+                supervisor::force_kill_daemon();
+            }
             set_state(VpnState::error(i18n::t("Could not connect")));
         }
     });
@@ -244,14 +254,13 @@ fn connect_blocking() -> Result<(), String> {
         Err(e) => {
             let _ = supervisor::stop_core();
             set_state(VpnState::error(e.clone()));
-            supervisor::set_last_error(&e);
             Err(e)
         }
     }
 }
 
 fn connect_core(deadline: Instant) -> Result<(), String> {
-    if ctrl().cancel.load(Ordering::SeqCst) {
+    if cancelled(deadline) {
         return Err("cancel".into());
     }
     let selected = servers::selected().ok_or_else(|| i18n::t("Not selected"))?;
@@ -284,7 +293,14 @@ fn connect_core(deadline: Instant) -> Result<(), String> {
         ));
     }
 
+    if cancelled(deadline) {
+        return Err("cancel".into());
+    }
     ensure_prereqs();
+    if cancelled(deadline) {
+        return Err("cancel".into());
+    }
+
     let is_free = tun_settings::is_free();
     let settings = tun_settings::settings();
     let catalog = tun_settings::catalog();
@@ -308,11 +324,14 @@ fn connect_core(deadline: Instant) -> Result<(), String> {
         "warning",
     );
 
-    if Instant::now() > deadline || ctrl().cancel.load(Ordering::SeqCst) {
+    if cancelled(deadline) {
         return Err("cancel".into());
     }
 
     supervisor::ensure_connected(Duration::from_secs(20))?;
+    if cancelled(deadline) {
+        return Err("cancel".into());
+    }
     if !supervisor::elevated() {
         return Err(i18n::t(
             "No permission for TUN. Confirm the UAC prompt when connecting.",
@@ -336,6 +355,10 @@ fn connect_core(deadline: Instant) -> Result<(), String> {
     Ok(())
 }
 
+fn cancelled(deadline: Instant) -> bool {
+    Instant::now() > deadline || ctrl().cancel.load(Ordering::SeqCst)
+}
+
 fn ensure_prereqs() {
     if crate::auth_session::current().is_some() && crate::vpn_account::account().is_none() {
         let _ = crate::vpn_account::refresh();
@@ -347,6 +370,9 @@ fn ensure_prereqs() {
 }
 
 fn disconnect_blocking() -> Result<(), String> {
+    // Signal cancel before waiting on ops so a stuck Connecting can abort.
+    ctrl().cancel.store(true, Ordering::SeqCst);
+    ctrl().switch_pending.store(0, Ordering::SeqCst);
     let st = state();
     if matches!(
         st.kind,
@@ -354,7 +380,6 @@ fn disconnect_blocking() -> Result<(), String> {
     ) {
         return Ok(());
     }
-    ctrl().switch_pending.store(0, Ordering::SeqCst);
     stop_to_disconnected()
 }
 
@@ -366,7 +391,9 @@ fn stop_to_disconnected() -> Result<(), String> {
 fn stop_to_disconnected_unlocked() -> Result<(), String> {
     ctrl().cancel.store(true, Ordering::SeqCst);
     set_state(VpnState::disconnecting());
-    let _ = supervisor::stop_core();
+    if supervisor::stop_core().is_err() {
+        supervisor::force_kill_daemon();
+    }
     set_state(VpnState::disconnected());
     Ok(())
 }

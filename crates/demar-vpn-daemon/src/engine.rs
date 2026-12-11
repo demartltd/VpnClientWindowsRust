@@ -8,7 +8,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use demar_vpn_core::app_log;
-use demar_vpn_core::domain::vpn::{ConnectTimeouts, SingBoxDiag};
+use demar_vpn_core::domain::vpn::ConnectTimeouts;
 use demar_vpn_core::network::uplink;
 use demar_vpn_core::paths;
 use demar_vpn_core::vpn::inject_runtime_paths;
@@ -105,7 +105,16 @@ pub fn stop_local() {
     let mut g = eng();
     if let Some(mut c) = g.child.take() {
         let _ = c.kill();
-        let _ = c.wait();
+        let deadline = Instant::now() + Duration::from_secs(3);
+        loop {
+            match c.try_wait() {
+                Ok(Some(_)) => break,
+                Ok(None) if Instant::now() < deadline => {
+                    std::thread::sleep(Duration::from_millis(50));
+                }
+                _ => break,
+            }
+        }
     }
     if let Some(JobHandle(h)) = g.job.take() {
         unsafe {
@@ -207,12 +216,17 @@ fn wait_diag(log_path: &PathBuf) -> Result<(), String> {
 }
 
 fn scan_log_fatal(path: &PathBuf) -> Option<String> {
-    let text = fs::read_to_string(path).ok()?;
-    let tail = if text.len() > 4096 {
-        &text[text.len() - 4096..]
+    let bytes = fs::read(path).ok()?;
+    let start = if bytes.len() > 4096 {
+        let mut i = bytes.len() - 4096;
+        while i < bytes.len() && (bytes[i] & 0xC0) == 0x80 {
+            i += 1;
+        }
+        i
     } else {
-        &text
+        0
     };
+    let tail = String::from_utf8_lossy(&bytes[start..]);
     let low = tail.to_ascii_lowercase();
     if low.contains("wintun") {
         return Some("wintun.dll not found — run scripts/for_builds/singbox-fetch.ps1".into());
@@ -229,7 +243,6 @@ fn scan_log_fatal(path: &PathBuf) -> Option<String> {
         let snip: String = tail.chars().rev().take(200).collect::<String>().chars().rev().collect();
         return Some(snip);
     }
-    let _ = SingBoxDiag::LISTEN_PORT;
     None
 }
 

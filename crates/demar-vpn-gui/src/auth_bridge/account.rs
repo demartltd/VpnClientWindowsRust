@@ -135,23 +135,6 @@ pub fn apply_account_ui(ui: &AppWindow) {
     evaluate_subscription_alerts(ui);
 }
 
-#[allow(dead_code)] // bridge surface — silent account+session refresh without probe snack
-pub fn refresh_account_async(ui_weak: Weak<AppWindow>) {
-    ui_spawn::spawn_bg(
-        ui_weak,
-        || {
-            let _ = demar_vpn_core::servers::vpn::refresh_session_data(false);
-            !auth_repo::is_signed_in()
-        },
-        |ui, signed_out| {
-            session_ux::refresh_signed_in_ui(ui);
-            if signed_out {
-                snackbar::show(SnackKind::Info, i18n::t("Signed out"));
-            }
-        },
-    );
-}
-
 pub fn bootstrap_async(ui_weak: Weak<AppWindow>) {
     ui_spawn::spawn_bg(
         ui_weak,

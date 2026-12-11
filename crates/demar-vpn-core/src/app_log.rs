@@ -11,6 +11,7 @@ use std::time::Duration;
 use chrono::Utc;
 
 use crate::paths;
+use crate::sync_util::lock_recover;
 
 pub const MAX_LINES: usize = 512;
 const TRIM_EVERY: usize = 64;
@@ -63,11 +64,11 @@ pub fn init() {
 }
 
 pub fn subscribe(cb: Arc<dyn Fn() + Send + Sync>) {
-    state().lock().unwrap().listeners.push(cb);
+    lock_recover(state()).listeners.push(cb);
 }
 
 pub fn snapshot() -> Vec<String> {
-    state().lock().unwrap().lines.iter().cloned().collect()
+    lock_recover(state()).lines.iter().cloned().collect()
 }
 
 pub fn append(line: &str) {
@@ -88,7 +89,7 @@ pub fn append_crash(line: &str) {
 
 pub fn clear() {
     flush_sync();
-    let mut g = state().lock().unwrap();
+    let mut g = lock_recover(state());
     g.lines.clear();
     g.pending.clear();
     if let Some(p) = g.path.clone() {
@@ -103,7 +104,7 @@ pub fn clear() {
 
 pub fn read_persisted_utf8() -> String {
     flush_sync();
-    let path = state().lock().unwrap().path.clone();
+    let path = lock_recover(state()).path.clone();
     path.and_then(|p| fs::read_to_string(p).ok())
         .unwrap_or_default()
 }
@@ -113,7 +114,7 @@ fn bind(path: PathBuf) {
     let loaded = read_file_lines(&path);
     let capped = capped(loaded);
     {
-        let mut g = state().lock().unwrap();
+        let mut g = lock_recover(state());
         g.path = Some(path.clone());
         g.lines.clear();
         g.pending.clear();
@@ -128,7 +129,7 @@ fn bind(path: PathBuf) {
 
 fn push_rows(rows: Vec<String>, notify: bool) {
     {
-        let mut g = state().lock().unwrap();
+        let mut g = lock_recover(state());
         for row in rows {
             g.lines.push_back(row.clone());
             g.pending.push(row);
@@ -150,7 +151,7 @@ fn push_rows(rows: Vec<String>, notify: bool) {
 fn flush_loop() {
     loop {
         let (batch, trim, path) = {
-            let mut g = state().lock().unwrap();
+            let mut g = lock_recover(state());
             if g.pending.is_empty() {
                 g.flush_scheduled = false;
                 if g.pending.is_empty() {
@@ -199,7 +200,7 @@ fn trim_disk(path: &Path) {
     let capped = capped(all);
     let body = format!("{}\n", capped.join("\n"));
     let _ = fs::write(path, body);
-    let mut g = state().lock().unwrap();
+    let mut g = lock_recover(state());
     g.lines.clear();
     for line in capped {
         g.lines.push_back(line);
@@ -228,14 +229,14 @@ fn capped(all: Vec<String>) -> Vec<String> {
 
 fn schedule_notify() {
     let gen = {
-        let mut g = state().lock().unwrap();
+        let mut g = lock_recover(state());
         g.notify_gen += 1;
         g.notify_gen
     };
     thread::spawn(move || {
         thread::sleep(Duration::from_millis(NOTIFY_MS));
         let listeners = {
-            let g = state().lock().unwrap();
+            let g = lock_recover(state());
             if g.notify_gen != gen {
                 return;
             }
@@ -248,7 +249,7 @@ fn schedule_notify() {
 }
 
 fn notify_now() {
-    let listeners = state().lock().unwrap().listeners.clone();
+    let listeners = lock_recover(state()).listeners.clone();
     for cb in listeners {
         cb();
     }
@@ -257,7 +258,7 @@ fn notify_now() {
 fn flush_sync() {
     for _ in 0..100 {
         let (batch, trim, path) = {
-            let mut g = state().lock().unwrap();
+            let mut g = lock_recover(state());
             if !g.pending.is_empty() {
                 let batch = std::mem::take(&mut g.pending);
                 let trim = g.lines.len() >= MAX_LINES || {
@@ -298,7 +299,7 @@ pub fn flush_for_test() {
 #[cfg(test)]
 pub fn reset_for_test() {
     flush_sync();
-    let mut g = state().lock().unwrap();
+    let mut g = lock_recover(state());
     g.path = None;
     g.lines.clear();
     g.pending.clear();

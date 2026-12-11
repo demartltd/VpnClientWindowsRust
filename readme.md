@@ -64,7 +64,7 @@ Native runtime + installer:
 .\scripts\install_release.ps1                   # silent install + launch
 ```
 
-Version: `version.properties` (`1.0.45` / `49`). Bump: `scripts\increment_version.ps1` (manual) / `scripts\increment_version_auto.ps1` (patch+1).
+Version: `version.properties`. Bump: `scripts\increment_version.ps1` (manual) / `scripts\increment_version_auto.ps1` (patch+1).
 
 Artifacts: `target/debug|release/DemarVPN.exe`, `demar-vpn-daemon.exe`, `native/bin/*`, `assets/rule-sets/*.srs`.  
 Release: `artifacts/Updater.exe` — install into chosen folder (default `Program Files\Demar VPN\`): `Demar VPN.exe`, `demar-vpn-daemon.exe`, `sing-box.exe`, `Uninstall.exe`, Start Menu `Demar VPN.lnk`.

@@ -233,10 +233,6 @@ pub fn refresh_session_data_if_stale() -> bool {
     true
 }
 
-pub fn refresh_servers(probe: bool) -> Result<(), ApiError> {
-    refresh_session_data(probe)
-}
-
 fn refresh_servers_inner(probe: bool) -> Result<(), ApiError> {
     let Some(session) = auth_session::current() else {
         clear_session_local();
@@ -273,12 +269,6 @@ fn refresh_servers_inner(probe: bool) -> Result<(), ApiError> {
         spawn_reachability();
     }
     Ok(())
-}
-
-pub fn refresh_servers_bg(probe: bool) {
-    thread::spawn(move || {
-        let _ = refresh_session_data(probe);
-    });
 }
 
 pub fn spawn_reachability() {
