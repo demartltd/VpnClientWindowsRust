@@ -10,11 +10,17 @@ use super::rule_sets;
 
 const TUN_EXCLUDE: &[&str] = &[
     "127.0.0.0/8",
+    "::1/128",
     "10.0.0.0/8",
     "172.16.0.0/12",
     "192.168.0.0/16",
     "169.254.0.0/16",
 ];
+
+/// ULA on TUN so Windows `strict_route` does not install a blanket WFP "block ipv6"
+/// filter (that also kills IPv6 loopback `::1` used by Unreal Zen, Node, Vite, etc.).
+/// Traffic still stays IPv4-first: no IPv6 `route_address`, and route rejects ip_version 6.
+const TUN_ADDRESS: &[&str] = &["172.19.0.1/30", "fdfe:dcba:9876::1/126"];
 
 pub fn build_tun_config_json(
     plan: &SingBoxConnectPlan,
@@ -137,6 +143,7 @@ fn make_route(
         rules.push(out_route("process_name", bypass_exes, SingBoxTags::DIRECT));
     }
     rules.push(out_route("ip_cidr", &["127.0.0.0/8".into()], SingBoxTags::DIRECT));
+    rules.push(out_route("ip_cidr", &["::1/128".into()], SingBoxTags::DIRECT));
     rules.push(json!({"ip_is_private": true, "action": "route", "outbound": SingBoxTags::DIRECT}));
     for rs in rule_sets.iter().filter(|r| !r.is_geosite()) {
         rules.push(out_route("rule_set", &[rs.tag.clone()], SingBoxTags::DIRECT));
@@ -195,7 +202,7 @@ fn make_tun(tun_name: &str, mtu: i32, direct_ips: &[String]) -> Value {
         "mtu": mtu.min(1400),
         "auto_route": true,
         "strict_route": true,
-        "address": ["172.19.0.1/30"],
+        "address": TUN_ADDRESS,
         "stack": "system",
         "udp_timeout": "5m",
         "endpoint_independent_nat": false,
@@ -304,6 +311,10 @@ mod tests {
         assert!(j.contains("hijack-dns"));
         assert!(j.contains("300ms"));
         assert!(!j.contains("override_android_vpn"));
+        // IPv6 ULA + ::1 exclude: avoid WFP blanket IPv6 block under strict_route.
+        assert!(j.contains("fdfe:dcba:9876::1/126"));
+        assert!(j.contains("::1/128"));
+        assert!(j.contains("172.19.0.1/30"));
     }
 
     #[test]
