@@ -123,7 +123,7 @@ fn activate_peer(hwnd: HWND) {
     if pid != 0 {
         let _ = unsafe { AllowSetForegroundWindow(pid) };
     }
-    bring_to_front(hwnd);
+    bring_hwnd_to_front(hwnd);
 }
 
 fn handoff_uri() {
@@ -203,7 +203,7 @@ fn find_peer_hwnd() -> Option<HWND> {
     (v != 0).then_some(HWND(v as *mut _))
 }
 
-fn bring_to_front(hwnd: HWND) {
+pub(super) fn bring_hwnd_to_front(hwnd: HWND) {
     unsafe {
         if IsIconic(hwnd).as_bool() {
             let _ = ShowWindow(hwnd, SW_RESTORE);

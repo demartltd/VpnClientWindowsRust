@@ -163,6 +163,7 @@ fn main() -> Result<(), slint::PlatformError> {
     win32::clear_maximize_box(ui.window());
     win32::apply_saved_size_and_center(ui.window());
     win32::apply_dwm_shadow(ui.window());
+    win32::focus_window(ui.window());
     {
         let ui_weak = ui.as_weak();
         let t = Timer::default();

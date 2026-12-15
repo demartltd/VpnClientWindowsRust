@@ -1,6 +1,6 @@
 //! Discord Rich Presence — background IPC worker.
 
-use std::sync::atomic::{AtomicU8, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Sender};
 use std::sync::OnceLock;
 use std::thread;
@@ -16,8 +16,6 @@ use crate::AppWindow;
 
 static TX: OnceLock<Sender<()>> = OnceLock::new();
 static DETAIL_IDX: AtomicUsize = AtomicUsize::new(0);
-/// 0/1 = last want; 255 = unset (first [`apply_ui`]).
-static LAST_WANT: AtomicU8 = AtomicU8::new(255);
 
 const SITE: &str = "https://demarfast.space/";
 const RETRY: Duration = Duration::from_secs(20);
@@ -57,15 +55,9 @@ pub fn refresh() {
 }
 
 pub fn apply_ui(ui: &AppWindow) {
-    let free = demar_vpn_core::tun_settings::is_free();
-    let on = demar_vpn_core::discord_rpc::effectively_enabled();
-    ui.set_discord_rpc_locked(free);
-    ui.set_discord_rpc_enabled(on);
-    let bit = u8::from(on);
-    let prev = LAST_WANT.swap(bit, Ordering::SeqCst);
-    if prev == 255 || prev != bit {
-        refresh();
-    }
+    ui.set_discord_rpc_locked(demar_vpn_core::tun_settings::is_free());
+    ui.set_discord_rpc_enabled(demar_vpn_core::discord_rpc::effectively_enabled());
+    refresh();
 }
 
 pub fn wire(ui: &AppWindow) {
@@ -79,7 +71,6 @@ pub fn wire(ui: &AppWindow) {
             return;
         }
         demar_vpn_core::discord_rpc::set(v);
-        LAST_WANT.store(u8::from(v), Ordering::SeqCst);
         if v {
             roll_detail();
         }

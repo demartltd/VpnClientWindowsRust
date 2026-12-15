@@ -64,6 +64,12 @@ pub fn is_foreground(window: &Window) -> bool {
     unsafe { GetForegroundWindow() == ours }
 }
 
+pub fn focus_window(window: &Window) {
+    if let Some(h) = hwnd(window) {
+        super::instance::bring_hwnd_to_front(h);
+    }
+}
+
 /// Taskbar / Alt+Tab via ExtractIconExW → WM_SETICON (ICON_BIG + ICON_SMALL).
 pub fn apply_app_icon(window: &Window) {
     let Some(hwnd) = hwnd(window) else { return };
