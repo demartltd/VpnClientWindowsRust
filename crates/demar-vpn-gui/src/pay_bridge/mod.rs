@@ -6,7 +6,6 @@ use std::sync::atomic::{AtomicI64, AtomicU8, Ordering};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use demar_vpn_core::domain::vpn::tun::is_free_subscription;
 use demar_vpn_core::pay::{self, CheckoutIntent, PayCatalog};
 use demar_vpn_core::protocol::{AccountSheet, DemarLink};
 use demar_vpn_core::{auth_session, i18n, locale, vpn_account};
@@ -41,15 +40,11 @@ fn now_ms() -> i64 {
 }
 
 fn current_plan() -> Option<String> {
-    vpn_account::account()
-        .and_then(|a| a.vpn_subscription)
-        .or_else(|| auth_session::current().and_then(|s| s.vpn_subscription))
+    vpn_account::profile_snapshot().subscription
 }
 
 fn is_free() -> bool {
-    let account = vpn_account::account().and_then(|a| a.vpn_subscription);
-    let session = auth_session::current().and_then(|s| s.vpn_subscription);
-    is_free_subscription(account.as_deref(), session.as_deref())
+    vpn_account::profile_snapshot().is_free()
 }
 
 fn lock_str(m: &Mutex<String>) -> String {
@@ -298,19 +293,10 @@ pub fn handle_pay_return(ui: &AppWindow, success: bool) {
         return;
     }
     LAST_PAY_REFRESH_MS.store(now, Ordering::SeqCst);
-    let ui_weak = ui.as_weak();
-    ui_spawn::spawn_bg(
-        ui_weak,
-        || demar_vpn_core::servers::vpn::refresh_session_data(true),
-        |ui, result| {
-            session_ux::refresh_signed_in_ui(ui);
-            if let Err(e) = result {
-                if e.is_session_invalid() {
-                    session_ux::invalidate_session(ui);
-                }
-            }
-        },
-    );
+    let before = vpn_account::profile_snapshot();
+    session_ux::spawn_session_refresh(ui.as_weak(), move || {
+        demar_vpn_core::servers::vpn::refresh_until_profile_changes(&before)
+    });
 }
 
 pub fn present_pay_result(ui: &AppWindow, success: bool) {

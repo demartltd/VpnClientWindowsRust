@@ -5,6 +5,7 @@
 mod auth_bridge;
 mod discord_bridge;
 mod docs_bridge;
+mod flags;
 mod journal_bridge;
 mod pay_bridge;
 mod servers_bridge;

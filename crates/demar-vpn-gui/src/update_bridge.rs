@@ -162,8 +162,7 @@ pub fn recheck_async(ui_weak: Weak<AppWindow>) {
 }
 
 pub fn check_tick() -> String {
-    app_update::check_and_download();
-    windows_release::fetch_latest_label()
+    app_update::check_and_download()
 }
 
 pub fn after_tick(ui: &AppWindow, latest: String) {

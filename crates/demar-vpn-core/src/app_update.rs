@@ -163,33 +163,45 @@ pub fn clear_pending_update() {
     clear_pending_file();
 }
 
-pub fn check_and_download() {
+/// Check `/windows/version` once; download if newer. Returns Service-menu label.
+pub fn check_and_download() -> String {
     if matches!(state(), State::Downloading | State::Applying) {
-        return;
+        return snapshot()
+            .2
+            .map(|v| {
+                if windows_release::is_newer(&v, version::name()) {
+                    format!("{v} (newer)")
+                } else {
+                    v
+                }
+            })
+            .unwrap_or_else(|| "—".into());
     }
     let Some(release) = windows_release::fetch(windows_release::prefer_beta()) else {
-        return;
+        return "—".into();
     };
+    let label = windows_release::label_for(&release);
     if !windows_release::is_newer(&release.version, version::name()) {
         clear_cache(None);
         set_state(State::Idle);
         set_release(None);
-        return;
+        return label;
     }
     set_release(Some(release.clone()));
     set_latest(Some(release.version.clone()));
 
     if cached_file(&release).is_some() {
         set_state(State::Ready);
-        return;
+        return label;
     }
 
     set_state(State::Available);
     if IN_FLIGHT.swap(true, Ordering::SeqCst) {
-        return;
+        return label;
     }
     let _guard = DownloadGuard;
     download(&release);
+    label
 }
 
 struct DownloadGuard;

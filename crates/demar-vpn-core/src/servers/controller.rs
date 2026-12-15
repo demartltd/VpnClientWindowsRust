@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::thread;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use crate::app_log;
 use crate::auth_session;
@@ -179,14 +179,15 @@ pub fn select(profile: &ServerProfile) {
     app_log::append(&format!("[ui] server selected: {}", profile.display_name));
 }
 
-/// Account + tun + servers — parity C# `RefreshServersCoreAsync`.
-pub fn refresh_session_data(probe: bool) -> Result<(), ApiError> {
+/// Updates + account + tun + servers — shared manual / background entry.
+pub fn refresh_session_data(probe: bool) -> (Result<(), ApiError>, String) {
+    let latest = crate::app_update::check_and_download();
     let _gate = SESSION_REFRESH_GATE
         .lock()
         .unwrap_or_else(|e| e.into_inner());
     if auth_session::current().is_none() {
         clear_session_local();
-        return Ok(());
+        return (Ok(()), latest);
     }
     if probe {
         let mut g = gate();
@@ -218,7 +219,7 @@ pub fn refresh_session_data(probe: bool) -> Result<(), ApiError> {
     } else {
         app_log::append("session: refresh end");
     }
-    result
+    (result, latest)
 }
 
 /// Silent refresh when TTL elapsed — parity C# `RefreshSessionDataIfStaleAsync`.
@@ -231,6 +232,28 @@ pub fn refresh_session_data_if_stale() -> bool {
     }
     let _ = refresh_session_data(false);
     true
+}
+
+/// Retry session refresh until plan/expiry changes (pay/promo billing lag) or attempts end.
+pub fn refresh_until_profile_changes(
+    before: &vpn_account::VpnProfile,
+) -> Result<(), ApiError> {
+    const ATTEMPTS: u32 = 5;
+    let mut last_err = None;
+    for i in 0..ATTEMPTS {
+        match refresh_session_data(i == 0).0 {
+            Ok(()) => {}
+            Err(e) if e.is_session_invalid() => return Err(e),
+            Err(e) => last_err = Some(e),
+        }
+        if vpn_account::profile_changed(before) {
+            return Ok(());
+        }
+        if i + 1 < ATTEMPTS {
+            thread::sleep(Duration::from_millis(700));
+        }
+    }
+    last_err.map_or(Ok(()), Err)
 }
 
 fn refresh_servers_inner(probe: bool) -> Result<(), ApiError> {
@@ -259,6 +282,10 @@ fn refresh_servers_inner(probe: bool) -> Result<(), ApiError> {
             g.error = None;
         }
     }
+    let _ = vpn_account::merge_vpn_profile(
+        result.vpn_subscription.clone(),
+        result.vpn_expires_at.clone(),
+    );
     session_cache::save_servers(&result.raw_json, &session.user_id);
     app_log::append(&format!(
         "servers: loaded {} (sub={})",

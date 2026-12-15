@@ -18,6 +18,19 @@ pub struct VpnAccount {
     pub vpn_expires_at: Option<String>,
 }
 
+/// Subscription + expiry: AccountStore wins, else auth session.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VpnProfile {
+    pub subscription: Option<String>,
+    pub expires_at: Option<String>,
+}
+
+impl VpnProfile {
+    pub fn is_free(&self) -> bool {
+        crate::domain::vpn::tun::is_free_subscription(self.subscription.as_deref(), None)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct VpnTrafficServer {
     pub name: String,
@@ -77,6 +90,59 @@ pub fn apply_account(account: VpnAccount) {
 
 pub fn apply_traffic(traffic: VpnTraffic) {
     gate().traffic = Some(traffic);
+}
+
+/// Account fields win over session — same rule as C# AccountPage / `is_free_subscription`.
+pub fn profile_snapshot() -> VpnProfile {
+    let account = account();
+    let session = auth_session::current();
+    VpnProfile {
+        subscription: account
+            .as_ref()
+            .and_then(|a| a.vpn_subscription.clone())
+            .or_else(|| session.as_ref().and_then(|s| s.vpn_subscription.clone())),
+        expires_at: account
+            .as_ref()
+            .and_then(|a| a.vpn_expires_at.clone())
+            .or_else(|| session.as_ref().and_then(|s| s.vpn_expires_at.clone())),
+    }
+}
+
+pub fn profile_changed(before: &VpnProfile) -> bool {
+    &profile_snapshot() != before
+}
+
+/// Merge non-empty API fields into store + session (never clears with None).
+pub fn merge_vpn_profile(subscription: Option<String>, expires_at: Option<String>) -> bool {
+    let sub = subscription.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+    let exp = expires_at.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+    if sub.is_none() && exp.is_none() {
+        return false;
+    }
+    let mut g = gate();
+    let mut acc = g.account.clone().unwrap_or(VpnAccount {
+        notify_news: true,
+        notify_important: true,
+        vpn_subscription: None,
+        vpn_expires_at: None,
+    });
+    let mut changed = false;
+    if let Some(s) = sub.filter(|s| acc.vpn_subscription.as_ref() != Some(s)) {
+        acc.vpn_subscription = Some(s);
+        changed = true;
+    }
+    if let Some(e) = exp.filter(|e| acc.vpn_expires_at.as_ref() != Some(e)) {
+        acc.vpn_expires_at = Some(e);
+        changed = true;
+    }
+    if !changed {
+        return false;
+    }
+    g.account = Some(acc.clone());
+    drop(g);
+    auth_repo::update_vpn_profile(acc.vpn_subscription.clone(), acc.vpn_expires_at.clone());
+    persist_snapshot(Some(&acc), None);
+    true
 }
 
 fn persist_snapshot(account: Option<&VpnAccount>, traffic: Option<&VpnTraffic>) {
@@ -488,5 +554,27 @@ mod tests {
         let miss = parse_promo(&parse_object(r#"{}"#));
         assert_eq!(miss.result, "not_found");
         assert_eq!(normalize_promo_code(" demar-10 "), "DEMAR10");
+    }
+
+    #[test]
+    fn merge_vpn_profile_updates_and_skips_blank() {
+        clear();
+        assert!(!merge_vpn_profile(None, None));
+        assert!(!merge_vpn_profile(Some("  ".into()), Some("".into())));
+        assert!(merge_vpn_profile(
+            Some("plus".into()),
+            Some("2027-01-01T00:00:00Z".into())
+        ));
+        let a = account().expect("merged");
+        assert_eq!(a.vpn_subscription.as_deref(), Some("plus"));
+        assert_eq!(a.vpn_expires_at.as_deref(), Some("2027-01-01T00:00:00Z"));
+        assert!(!merge_vpn_profile(
+            Some("plus".into()),
+            Some("2027-01-01T00:00:00Z".into())
+        ));
+        let before = profile_snapshot();
+        assert!(merge_vpn_profile(None, Some("2028-06-01T00:00:00Z".into())));
+        assert!(profile_changed(&before));
+        clear();
     }
 }

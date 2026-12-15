@@ -69,20 +69,11 @@ pub(super) fn finish_signed_in(ui: &AppWindow) {
     session_ux::refresh_signed_in_ui(ui);
     snackbar::show(SnackKind::Success, i18n::t("Signed in"));
     crate::pay_bridge::maybe_open_pending(ui);
-    let ui_weak = ui.as_weak();
-    ui_spawn::spawn_bg(
-        ui_weak,
-        || demar_vpn_core::servers::vpn::refresh_session_data(true),
-        |ui, result| {
-            session_ux::refresh_signed_in_ui(ui);
-            if let Err(e) = result {
-                if e.is_session_invalid() {
-                    session_ux::invalidate_session(ui);
-                }
-            }
-            crate::pay_bridge::warm_plans_bg();
-        },
-    );
+    session_ux::spawn_session_refresh(ui.as_weak(), || {
+        let (result, _) = demar_vpn_core::servers::vpn::refresh_session_data(true);
+        crate::pay_bridge::warm_plans_bg();
+        result
+    });
 }
 
 pub enum AuthBg {

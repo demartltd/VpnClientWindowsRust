@@ -33,6 +33,6 @@ pub const ALL: &[SocialLink] = &[
     },
     SocialLink {
         icon: SocialIcon::GitHub,
-        url: "https://github.com/demartltd/VpnClientWindows",
+        url: "https://github.com/demartltd/VpnClientWindowsRust/",
     },
 ];

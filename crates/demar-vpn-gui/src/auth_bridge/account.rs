@@ -59,22 +59,12 @@ pub fn apply_account_ui(ui: &AppWindow) {
     ui.set_signed_in(session.is_some());
     if let Some(s) = session {
         let account = vpn_account::account();
-        let sub = account
-            .as_ref()
-            .and_then(|a| a.vpn_subscription.clone())
-            .or(s.vpn_subscription.clone());
-        let exp = account
-            .as_ref()
-            .and_then(|a| a.vpn_expires_at.clone())
-            .or(s.vpn_expires_at.clone());
-        let is_free = sub
-            .as_deref()
-            .map(|v| v.eq_ignore_ascii_case("free"))
-            .unwrap_or(true);
+        let profile = vpn_account::profile_snapshot();
+        let is_free = profile.is_free();
         ui.set_account_username(s.username.clone().into());
         ui.set_account_user_id(format!("ID: {}", s.user_id).into());
-        ui.set_account_plan(vpn_account::capitalize_plan(sub.as_deref()).into());
-        match vpn_account::format_expires(exp.as_deref(), is_free) {
+        ui.set_account_plan(vpn_account::capitalize_plan(profile.subscription.as_deref()).into());
+        match vpn_account::format_expires(profile.expires_at.as_deref(), is_free) {
             Some(label) => {
                 ui.set_account_show_expires(true);
                 ui.set_account_expires(label.into());
@@ -93,7 +83,7 @@ pub fn apply_account_ui(ui: &AppWindow) {
             .into(),
         );
         let loading = vpn_account::loading();
-        ui.set_account_busy(loading && account.is_none() && sub.is_none());
+        ui.set_account_busy(loading && account.is_none() && profile.subscription.is_none());
 
         let traffic = vpn_account::traffic();
         let (traffic_sub, progress, danger) = match (&traffic, loading) {
@@ -145,14 +135,19 @@ pub fn bootstrap_async(ui_weak: Weak<AppWindow>) {
             } else {
                 false
             };
-            if ok {
-                let _ = demar_vpn_core::servers::vpn::refresh_session_data(true);
+            let latest = if ok {
+                let (_, latest) = demar_vpn_core::servers::vpn::refresh_session_data(true);
                 demar_vpn_core::pay::warm_plans();
-            } else if auth_session::current().is_none() {
-                vpn_account::clear();
-                demar_vpn_core::servers::vpn::clear_session_local();
-            }
-            update_bridge::check_tick()
+                latest
+            } else {
+                if auth_session::current().is_none() {
+                    vpn_account::clear();
+                    demar_vpn_core::servers::vpn::clear_session_local();
+                }
+                // Still check updates when signed out.
+                demar_vpn_core::servers::vpn::refresh_session_data(false).1
+            };
+            latest
         },
         |ui, latest| {
             session_ux::refresh_signed_in_ui(ui);
@@ -164,20 +159,19 @@ pub fn bootstrap_async(ui_weak: Weak<AppWindow>) {
     );
 }
 
-/// 10‑min loop: update check/download + silent session refresh — parity C# `StartBackgroundRefresh`.
+/// 10‑min loop: full `refresh_session_data` (updates + session) — parity C# `StartBackgroundRefresh`.
 pub fn start_background_refresh(ui_weak: Weak<AppWindow>) {
     thread::spawn(move || {
         loop {
-            let latest = update_bridge::check_tick();
-            let did = demar_vpn_core::servers::vpn::refresh_session_data_if_stale();
+            let (result, latest) = demar_vpn_core::servers::vpn::refresh_session_data(false);
             let ui_weak = ui_weak.clone();
             let _ = slint::invoke_from_event_loop(move || {
                 let Some(ui) = ui_weak.upgrade() else { return };
                 update_bridge::after_tick(&ui, latest);
-                if did {
-                    session_ux::refresh_signed_in_ui(&ui);
+                if matches!(&result, Err(e) if e.is_session_invalid()) {
+                    session_ux::invalidate_session(&ui);
                 } else {
-                    evaluate_subscription_alerts(&ui);
+                    session_ux::refresh_signed_in_ui(&ui);
                 }
             });
             thread::sleep(demar_vpn_core::servers::SESSION_DATA_TTL);

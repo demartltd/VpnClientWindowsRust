@@ -66,9 +66,7 @@ pub fn catalog() -> TunCatalog {
 }
 
 pub fn is_free() -> bool {
-    let account = vpn_account::account().and_then(|a| a.vpn_subscription);
-    let session = auth_session::current().and_then(|s| s.vpn_subscription);
-    crate::domain::vpn::tun::is_free_subscription(account.as_deref(), session.as_deref())
+    vpn_account::profile_snapshot().is_free()
 }
 
 pub fn cache_groups(catalog: TunCatalog, raw_json: Option<&str>) {

@@ -59,6 +59,7 @@ demar_vpn_windows_rust/
 │       ├── src/
 │       │   ├── main.rs            # init + thin shell wire + ensure_stopped on close
 │       │   ├── auth_bridge/       # account / login / handoff / promo
+│       │   ├── flags.rs           # embedded ISO2 PNG (Home / Servers / Language)
 │       │   ├── servers_bridge.rs  # servers list / home card / VPN connect UI
 │       │   ├── traffic_bridge.rs  # traffic sheet + donut
 │       │   ├── pay_bridge/        # checkout / compare / pay return / deep links

@@ -1,7 +1,6 @@
 //! Servers list / Home card / filters / details — Slint ↔ demar-vpn-core.
 
 use std::cell::{Cell, RefCell};
-use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
@@ -22,24 +21,10 @@ use crate::session_ux;
 use crate::snackbar::{self, Kind as SnackKind};
 use crate::{AppWindow, FilterChip, FilterRow, ServerRowData};
 
+pub use crate::flags::country_flag;
+
 static DETAILS_ID: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 static UI_DIRTY: AtomicBool = AtomicBool::new(false);
-
-fn flags_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("ui/flags/countries")
-}
-
-pub fn country_flag(code: Option<&str>) -> Image {
-    let file = code
-        .map(str::trim)
-        .filter(|c| c.len() == 2 && c.chars().all(|ch| ch.is_ascii_alphabetic()))
-        .map(|c| format!("{}.png", c.to_ascii_lowercase()))
-        .unwrap_or_else(|| "unknown.png".into());
-    let path = flags_dir().join(file);
-    Image::load_from_path(&path).unwrap_or_else(|_| {
-        Image::load_from_path(&flags_dir().join("unknown.png")).unwrap_or_default()
-    })
-}
 
 fn tier_kind(tier: ServerTier) -> i32 {
     match tier {
@@ -293,22 +278,21 @@ pub fn refresh_async(ui_weak: Weak<AppWindow>, probe: bool) {
     crate::ui_spawn::spawn_bg(
         ui_weak,
         move || controller::refresh_session_data(probe),
-        move |ui, result| match result {
-            Ok(()) => {
-                apply_ui(ui);
-                if probe {
-                    snackbar::show(SnackKind::Success, i18n::t("Servers updated"));
-                }
-            }
-            Err(e) if e.is_session_invalid() => {
+        move |ui, (result, latest)| {
+            crate::update_bridge::after_tick(ui, latest);
+            if matches!(&result, Err(e) if e.is_session_invalid()) {
                 session_ux::invalidate_session(ui);
                 snackbar::show(SnackKind::Error, i18n::t("Could not refresh servers"));
+                return;
             }
-            Err(_) => {
-                apply_ui(ui);
-                if probe {
-                    snackbar::show(SnackKind::Error, i18n::t("Could not refresh servers"));
-                }
+            session_ux::refresh_signed_in_ui(ui);
+            if probe {
+                let (kind, msg) = if result.is_ok() {
+                    (SnackKind::Success, "Servers updated")
+                } else {
+                    (SnackKind::Error, "Could not refresh servers")
+                };
+                snackbar::show(kind, i18n::t(msg));
             }
         },
     );

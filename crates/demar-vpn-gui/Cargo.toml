@@ -17,6 +17,7 @@ demar-vpn-core = { path = "../demar-vpn-core" }
 discord-rich-presence = "1.1"
 getrandom = "0.3"
 raw-window-handle = "0.6"
+rust-embed = "8"
 slint = { version = "1.19", default-features = true, features = ["raw-window-handle-06"] }
 windows = { workspace = true, features = [
     "Win32_Foundation",

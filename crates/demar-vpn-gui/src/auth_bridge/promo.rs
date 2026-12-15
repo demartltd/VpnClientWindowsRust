@@ -29,7 +29,8 @@ pub(super) fn submit_promo(ui: &AppWindow, ui_weak: Weak<AppWindow>) {
         move || {
             let promo = vpn_account::activate_promo(&user_id, &login_at, &code)?;
             if promo.is_activated() {
-                let _ = demar_vpn_core::servers::vpn::refresh_session_data(false);
+                let before = vpn_account::profile_snapshot();
+                let _ = demar_vpn_core::servers::vpn::refresh_until_profile_changes(&before);
             }
             Ok::<_, ApiError>(promo)
         },

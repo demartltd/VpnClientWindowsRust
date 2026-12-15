@@ -3,7 +3,6 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::auth_session;
-use crate::domain::vpn::tun::is_free_subscription;
 use crate::i18n;
 use crate::locale;
 use crate::paths;
@@ -102,22 +101,10 @@ pub fn format_remaining(ms: i64) -> String {
     i18n::t(key).replace("{0}", &amount.to_string())
 }
 
-fn expires_iso() -> Option<String> {
-    vpn_account::account()
-        .and_then(|a| a.vpn_expires_at)
-        .or_else(|| auth_session::current().and_then(|s| s.vpn_expires_at))
-}
-
-fn plan_is_free() -> bool {
-    let account = vpn_account::account().and_then(|a| a.vpn_subscription);
-    let session = auth_session::current().and_then(|s| s.vpn_subscription);
-    is_free_subscription(account.as_deref(), session.as_deref())
-}
-
 /// `0` = expiry, `1` = free traffic — parity C# `SubscriptionAlertHighlight`.
 pub fn highlight(kind: u8) -> String {
     if kind == 0 {
-        if let Some(iso) = expires_iso() {
+        if let Some(iso) = vpn_account::profile_snapshot().expires_at {
             if let Some(ms) = millis_until_expiry(&iso, None) {
                 if ms > 0 {
                     return format_remaining(ms);
@@ -137,8 +124,9 @@ pub fn evaluate() -> Option<u8> {
     if auth_session::current().is_none() {
         return None;
     }
-    if !plan_is_free() {
-        let exp = expires_iso()?;
+    let profile = vpn_account::profile_snapshot();
+    if !profile.is_free() {
+        let exp = profile.expires_at?;
         if !should_show_expiry(&exp, None) || !can_show_expiry() {
             return None;
         }
@@ -189,6 +177,7 @@ mod tests {
 
     #[test]
     fn empty_plan_is_free() {
+        use crate::domain::vpn::tun::is_free_subscription;
         assert!(is_free_subscription(Some(""), None));
         assert!(is_free_subscription(Some("  "), Some("plus")));
         assert!(is_free_subscription(None, None));

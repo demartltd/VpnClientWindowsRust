@@ -117,15 +117,17 @@ pub fn parse_version(raw: &str) -> Option<(u32, u32, u32, u32)> {
     Some((nums[0], nums[1], nums[2], nums[3]))
 }
 
+pub fn label_for(release: &WindowsRelease) -> String {
+    if is_newer(&release.version, version::name()) {
+        format!("{} (newer)", release.version)
+    } else {
+        release.version.clone()
+    }
+}
+
 pub fn fetch_latest_label() -> String {
     match fetch(prefer_beta()) {
-        Some(r) => {
-            if is_newer(&r.version, version::name()) {
-                format!("{} (newer)", r.version)
-            } else {
-                r.version
-            }
-        }
+        Some(r) => label_for(&r),
         None => "—".into(),
     }
 }

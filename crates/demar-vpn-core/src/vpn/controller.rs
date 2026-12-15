@@ -188,7 +188,7 @@ fn connect_blocking() -> Result<(), String> {
         && servers::last_session_data_refresh_at().is_none()
         && servers::servers().is_empty()
     {
-        let _ = servers::refresh_session_data(true);
+        let _ = servers::refresh_session_data(true).0;
         if ctrl().cancel.load(Ordering::SeqCst) {
             set_state(VpnState::disconnected());
             return Err("cancel".into());
