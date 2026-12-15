@@ -102,18 +102,26 @@ pub fn last_profile_id_path() -> PathBuf {
 /// Workspace / install `native/bin` (sing-box.exe, wintun, libcronet).
 pub fn native_bin_dir() -> PathBuf {
     if let Ok(exe) = std::env::current_exe() {
-        let beside = exe
-            .parent()
-            .map(|p| p.join("native").join("bin"))
-            .filter(|p| p.is_dir());
-        if let Some(p) = beside {
-            return p;
+        if let Some(dir) = exe.parent() {
+            let beside = dir.join("native").join("bin");
+            if beside.is_dir() {
+                return beside;
+            }
+            // Packaged layout: DLLs beside exe.
+            return dir.to_path_buf();
         }
     }
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../..")
-        .join("native")
-        .join("bin")
+    #[cfg(debug_assertions)]
+    {
+        return PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .join("native")
+            .join("bin");
+    }
+    #[cfg(not(debug_assertions))]
+    {
+        PathBuf::from("native").join("bin")
+    }
 }
 
 pub fn singbox_exe() -> PathBuf {
@@ -137,15 +145,8 @@ pub fn singbox_exe() -> PathBuf {
     PathBuf::from("sing-box.exe")
 }
 
-/// Live sing-box workdir: grant folder `…/runtime` when next to `sing-box.exe`, else journal.
+/// Live sing-box workdir — parity C# `%LOCALAPPDATA%\DemarVpn\demar`.
 pub fn singbox_workdir() -> PathBuf {
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            if dir.join("sing-box.exe").is_file() {
-                return dir.join("runtime");
-            }
-        }
-    }
     journal_dir()
 }
 
@@ -178,12 +179,21 @@ pub fn rule_sets_dir() -> PathBuf {
                     return cand;
                 }
             }
+            // Prefer install layout even when folder is missing (prepare logs tags).
+            return dir.join("assets").join("rule-sets");
         }
     }
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../..")
-        .join("assets")
-        .join("rule-sets")
+    #[cfg(debug_assertions)]
+    {
+        return PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .join("assets")
+            .join("rule-sets");
+    }
+    #[cfg(not(debug_assertions))]
+    {
+        PathBuf::from("assets").join("rule-sets")
+    }
 }
 
 pub fn daemon_exe() -> PathBuf {
@@ -195,14 +205,21 @@ pub fn daemon_exe() -> PathBuf {
             }
         }
     }
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    for cfg in ["release", "debug"] {
-        let p = root.join("target").join(cfg).join("demar-vpn-daemon.exe");
-        if p.is_file() {
-            return p;
+    #[cfg(debug_assertions)]
+    {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        for cfg in ["release", "debug"] {
+            let p = root.join("target").join(cfg).join("demar-vpn-daemon.exe");
+            if p.is_file() {
+                return p;
+            }
         }
+        return root.join("target/debug/demar-vpn-daemon.exe");
     }
-    root.join("target/debug/demar-vpn-daemon.exe")
+    #[cfg(not(debug_assertions))]
+    {
+        PathBuf::from("demar-vpn-daemon.exe")
+    }
 }
 
 /// Install dir (parent of GUI / staged binaries). If running from `…\core\<key>\`, walks up.
@@ -241,21 +258,25 @@ pub fn grant_json(key: &str) -> PathBuf {
     grant_dir(key).join("grant.json")
 }
 
-/// Prefer `assets/singbox/bundled_version.txt` near exe, else workspace.
+/// Prefer `assets/singbox/bundled_version.txt` near exe, else workspace (debug).
 pub fn bundled_singbox_version() -> Option<String> {
-    let candidates = [
-        std::env::current_exe()
-            .ok()
-            .and_then(|e| e.parent().map(|p| p.join("assets").join("singbox").join("bundled_version.txt"))),
-        Some(
+    let mut candidates = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            candidates.push(dir.join("assets").join("singbox").join("bundled_version.txt"));
+        }
+    }
+    #[cfg(debug_assertions)]
+    {
+        candidates.push(
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
                 .join("../..")
                 .join("assets")
                 .join("singbox")
                 .join("bundled_version.txt"),
-        ),
-    ];
-    for path in candidates.into_iter().flatten() {
+        );
+    }
+    for path in candidates {
         if let Ok(s) = read_text(&path) {
             let t = s.trim();
             if !t.is_empty() {

@@ -67,10 +67,12 @@ fn start_inner(config_json: &str) -> Result<(), String> {
 
     let work = paths::singbox_workdir();
     let _ = fs::create_dir_all(&work);
-    let log_path = work.join("sing-box.log");
-    let cache_path = work.join("cache.db");
-    let config_path = work.join("config.json");
+    let log_path = paths::singbox_log_path();
+    let cache_path = paths::singbox_cache_path();
+    let config_path = paths::singbox_config_path();
+    let startup_path = paths::singbox_startup_log_path();
     let _ = fs::remove_file(&log_path);
+    let _ = fs::write(&startup_path, b"");
 
     let injected = inject_runtime_paths(
         config_json,
@@ -84,13 +86,22 @@ fn start_inner(config_json: &str) -> Result<(), String> {
         return Err(format!("sing-box missing: {}", exe.display()));
     }
 
+    let stderr_file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&startup_path)
+        .map_err(|e| e.to_string())?;
+
     let mut cmd = Command::new(&exe);
     cmd.args(["run", "-c"])
         .arg(&config_path)
         .current_dir(exe.parent().unwrap_or(work.as_path()));
-    win_cmd::null_stdio(&mut cmd);
+    win_cmd::no_window(&mut cmd)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::from(stderr_file));
 
-    // Prepend workdir to PATH for wintun.dll
+    // Prepend sing-box dir to PATH for wintun.dll
     if let Some(dir) = exe.parent() {
         let path = std::env::var_os("PATH").unwrap_or_default();
         let mut new_path = dir.as_os_str().to_os_string();
@@ -103,7 +114,7 @@ fn start_inner(config_json: &str) -> Result<(), String> {
     let job = create_kill_job(&mut child);
     STOPPED.store(false, Ordering::SeqCst);
 
-    wait_diag(&log_path)?;
+    wait_diag(&log_path, &startup_path)?;
 
     let mut g = eng();
     g.child = Some(child);
@@ -265,11 +276,11 @@ fn fail_start() {
     uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
 }
 
-fn wait_diag(log_path: &PathBuf) -> Result<(), String> {
+fn wait_diag(log_path: &PathBuf, startup_path: &PathBuf) -> Result<(), String> {
     let deadline =
         Instant::now() + Duration::from_millis(ConnectTimeouts::STARTUP_MS as u64);
     while Instant::now() < deadline {
-        if let Some(err) = scan_log_fatal(log_path) {
+        if let Some(err) = startup_fatal(log_path, startup_path) {
             fail_start();
             return Err(err);
         }
@@ -280,18 +291,22 @@ fn wait_diag(log_path: &PathBuf) -> Result<(), String> {
             ConnectTimeouts::STARTUP_POLL_MS as u64,
         ));
     }
-    let detail = scan_log_fatal(log_path).unwrap_or_else(|| {
-        format!(
-            "{}: diag port unreachable",
-            demar_vpn_core::i18n::t("Could not connect")
-        )
-    });
+    let detail = format_startup_error(collect_startup_tail(log_path, startup_path)).unwrap_or_else(
+        || {
+            format!(
+                "{}: diag port unreachable",
+                demar_vpn_core::i18n::t("Could not connect")
+            )
+        },
+    );
     fail_start();
     Err(detail)
 }
 
-fn scan_log_fatal(path: &PathBuf) -> Option<String> {
-    let bytes = fs::read(path).ok()?;
+fn read_tail(path: &PathBuf) -> String {
+    let Ok(bytes) = fs::read(path) else {
+        return String::new();
+    };
     let start = if bytes.len() > 4096 {
         let mut i = bytes.len() - 4096;
         while i < bytes.len() && (bytes[i] & 0xC0) == 0x80 {
@@ -301,7 +316,29 @@ fn scan_log_fatal(path: &PathBuf) -> Option<String> {
     } else {
         0
     };
-    let tail = String::from_utf8_lossy(&bytes[start..]);
+    String::from_utf8_lossy(&bytes[start..]).into_owned()
+}
+
+fn collect_startup_tail(log_path: &PathBuf, startup_path: &PathBuf) -> String {
+    let mut s = read_tail(log_path);
+    s.push_str(&read_tail(startup_path));
+    s
+}
+
+/// During poll: only hard fatals (parity C# `ContainsFatal`).
+fn startup_fatal(log_path: &PathBuf, startup_path: &PathBuf) -> Option<String> {
+    let tail = collect_startup_tail(log_path, startup_path);
+    let low = tail.to_ascii_lowercase();
+    if !(low.contains("fatal") || low.contains("panic:") || low.contains("access is denied")) {
+        return None;
+    }
+    format_startup_error(tail)
+}
+
+fn format_startup_error(tail: String) -> Option<String> {
+    if tail.trim().is_empty() {
+        return None;
+    }
     let low = tail.to_ascii_lowercase();
     if low.contains("wintun") {
         return Some("wintun.dll not found — run scripts/for_builds/singbox-fetch.ps1".into());
@@ -314,11 +351,8 @@ fn scan_log_fatal(path: &PathBuf) -> Option<String> {
             "No permission for TUN. Confirm the UAC prompt when connecting.",
         ));
     }
-    if low.contains("fatal") || low.contains("panic:") {
-        let snip: String = tail.chars().rev().take(200).collect::<String>().chars().rev().collect();
-        return Some(snip);
-    }
-    None
+    let snip: String = tail.chars().rev().take(200).collect::<String>().chars().rev().collect();
+    Some(snip)
 }
 
 fn any_singbox() -> bool {

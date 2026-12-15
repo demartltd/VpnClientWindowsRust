@@ -139,11 +139,14 @@ fn make_route(
         &[SingBoxTags::DIAG_INBOUND.into()],
         SingBoxTags::PROXY,
     ));
+    // ::1 before global IPv6 reject — keep localhost; reject other v6 before any
+    // direct/bypass so Happy Eyeballs cannot dial unreachable AAAA via direct.
+    rules.push(out_route("ip_cidr", &["::1/128".into()], SingBoxTags::DIRECT));
+    rules.push(json!({"ip_version": 6, "action": "reject", "method": "default"}));
     if !bypass_exes.is_empty() {
         rules.push(out_route("process_name", bypass_exes, SingBoxTags::DIRECT));
     }
     rules.push(out_route("ip_cidr", &["127.0.0.0/8".into()], SingBoxTags::DIRECT));
-    rules.push(out_route("ip_cidr", &["::1/128".into()], SingBoxTags::DIRECT));
     rules.push(json!({"ip_is_private": true, "action": "route", "outbound": SingBoxTags::DIRECT}));
     for rs in rule_sets.iter().filter(|r| !r.is_geosite()) {
         rules.push(out_route("rule_set", &[rs.tag.clone()], SingBoxTags::DIRECT));
@@ -166,7 +169,6 @@ fn make_route(
     if !bootstrap.is_empty() {
         rules.push(out_route("domain", bootstrap, SingBoxTags::DIRECT));
     }
-    rules.push(json!({"ip_version": 6, "action": "reject", "method": "default"}));
     rules.push(out_route("inbound", &[SingBoxTags::TUN_INBOUND.into()], SingBoxTags::PROXY));
 
     let mut route = Map::new();
@@ -351,6 +353,39 @@ mod tests {
             "first route rule must be diag-in → proxy"
         );
         assert_eq!(first.get("outbound").and_then(|v| v.as_str()), Some(SingBoxTags::PROXY));
+    }
+
+    #[test]
+    fn ipv6_reject_right_after_localhost() {
+        let j: Value = serde_json::from_str(&build_tun_config_json(
+            &hy2_plan(),
+            &TunBypassOptions::default(),
+            false,
+            TunInterface::NAME,
+            TunInterface::MTU,
+            "warning",
+        ))
+        .unwrap();
+        let rules = j["route"]["rules"].as_array().expect("route.rules");
+        let localhost = rules[1].as_object().unwrap();
+        assert_eq!(
+            localhost.get("ip_cidr").and_then(|v| v[0].as_str()),
+            Some("::1/128")
+        );
+        assert_eq!(
+            localhost.get("outbound").and_then(|v| v.as_str()),
+            Some(SingBoxTags::DIRECT)
+        );
+        let v6 = rules[2].as_object().unwrap();
+        assert_eq!(v6.get("ip_version").and_then(|v| v.as_i64()), Some(6));
+        assert_eq!(v6.get("action").and_then(|v| v.as_str()), Some("reject"));
+        // ULA kept for ::1 under strict_route WFP.
+        let tun = &j["inbounds"][0];
+        assert!(tun["address"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a.as_str() == Some("fdfe:dcba:9876::1/126")));
     }
 
     #[test]

@@ -63,7 +63,7 @@ ServerProfile → SingBoxConnectPlan → [resolveUplinkIpv4s] → SingBoxConfigB
 
 ## DNS / Route / TUN
 
-- TUN: **Wintun**, `strict_route: true`, `172.19.0.1/30` + ULA `fdfe:dcba:9876::1/126` (keeps `::1` reachable under Windows WFP; IPv6 still rejected in route)
+- TUN: **Wintun**, `strict_route: true`, `172.19.0.1/30` + ULA `fdfe:dcba:9876::1/126` (keeps `::1` reachable under Windows WFP; global IPv6 rejected in route **before** direct/bypass)
 - Diag mixed `127.0.0.1:10808`; Clash API `127.0.0.1:19090` (daemon only)
 - Bundled `.srs` local (ads + geosite/geoip RU/IR/CN) — `assets/rule-sets/` via `sync_rulesets.ps1`
 - User Routing prefs: `%LOCALAPPDATA%\DemarVpn\tun_settings.json` + `GET /tun` — applied on Connect

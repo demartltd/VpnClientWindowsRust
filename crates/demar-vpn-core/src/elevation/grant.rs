@@ -199,6 +199,11 @@ fn register_task(key: &str, daemon: &Path, sid: &str) -> Result<(), String> {
     let xml_path = paths::journal_dir().join(format!("task-{key}.xml"));
     let _ = paths::ensure_parent(&xml_path);
     let daemon_esc = daemon.to_string_lossy().replace('\'', "&apos;");
+    let work_esc = daemon
+        .parent()
+        .unwrap_or(Path::new("."))
+        .to_string_lossy()
+        .replace('\'', "&apos;");
     let xml = format!(
         r#"<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
@@ -216,12 +221,14 @@ fn register_task(key: &str, daemon: &Path, sid: &str) -> Result<(), String> {
     <AllowHardTerminate>true</AllowHardTerminate>
     <StartWhenAvailable>true</StartWhenAvailable>
     <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <Priority>4</Priority>
     <Hidden>true</Hidden>
   </Settings>
   <Actions Context="Author">
     <Exec>
       <Command>{daemon_esc}</Command>
       <Arguments>--elevated</Arguments>
+      <WorkingDirectory>{work_esc}</WorkingDirectory>
     </Exec>
   </Actions>
 </Task>"#

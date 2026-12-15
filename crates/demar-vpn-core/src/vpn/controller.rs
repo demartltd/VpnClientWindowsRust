@@ -307,11 +307,14 @@ fn connect_core(deadline: Instant) -> Result<(), String> {
     let bypass = settings.effective_bypass(&catalog, is_free);
     let want_ads = settings.is_ad_block_enabled(is_free);
     let ads = rule_sets::prepare(&mut plan, want_ads);
+    let rs_dir = crate::paths::rule_sets_dir();
     app_log::append(&format!(
-        "[vpn] connect uplinkHost={} target={} adblock={} {}",
+        "[vpn] connect uplinkHost={} target={} adblock={} rule_sets={} sets={} {}",
         plan.uplink_host,
         connect_target.as_deref().unwrap_or(""),
         ads,
+        rs_dir.display(),
+        plan.bypass_rule_sets.len(),
         settings.fingerprint(&catalog, is_free)
     ));
 
