@@ -25,7 +25,7 @@ pub use account::{
     apply_account_ui, bootstrap_async, check_version_async, evaluate_subscription_alerts,
     open_subscription_alert, start_background_refresh,
 };
-pub use handoff::{handle_auth_uri, poll_pending_handoff, start_handoff_poll};
+pub use handoff::{apply_uri, handle_auth_uri, poll_pending_handoff, start_handoff_poll};
 #[allow(unused_imports)]
 pub use login::{looks_like_email, open_login, reset_login, run_auth_bg, send_otp, AuthBg};
 pub use account::suppress_notify;

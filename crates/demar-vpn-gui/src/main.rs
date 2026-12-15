@@ -121,18 +121,6 @@ fn main() -> Result<(), slint::PlatformError> {
     auth_bridge::start_background_refresh(ui.as_weak());
 
     {
-        let args: Vec<String> = std::env::args().skip(1).collect();
-        if let Some(uri) =
-            demar_vpn_core::protocol::find_demar_uri(args.iter().map(String::as_str))
-        {
-            let _ = pay_bridge::dispatch_uri(&ui, &uri);
-        } else {
-            auth_bridge::poll_pending_handoff(ui.as_weak());
-        }
-    }
-    std::mem::forget(auth_bridge::start_handoff_poll(ui.as_weak()));
-
-    {
         let snacks = snacks.clone();
         ui.on_snack_dismissed(move || snacks.borrow_mut().dismiss());
     }
@@ -163,7 +151,18 @@ fn main() -> Result<(), slint::PlatformError> {
     win32::clear_maximize_box(ui.window());
     win32::apply_saved_size_and_center(ui.window());
     win32::apply_dwm_shadow(ui.window());
-    win32::focus_window(ui.window());
+    win32::activate_window(ui.window());
+    {
+        let args: Vec<String> = std::env::args().skip(1).collect();
+        if let Some(uri) =
+            demar_vpn_core::protocol::find_demar_uri(args.iter().map(String::as_str))
+        {
+            let _ = auth_bridge::apply_uri(&ui, &uri);
+        } else {
+            auth_bridge::poll_pending_handoff(ui.as_weak());
+        }
+    }
+    std::mem::forget(auth_bridge::start_handoff_poll(ui.as_weak()));
     {
         let ui_weak = ui.as_weak();
         let t = Timer::default();

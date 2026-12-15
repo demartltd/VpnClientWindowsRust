@@ -70,6 +70,12 @@ pub fn focus_window(window: &Window) {
     }
 }
 
+/// Unminimize + foreground — cold start and every deeplink apply.
+pub fn activate_window(window: &Window) {
+    window.set_minimized(false);
+    focus_window(window);
+}
+
 /// Taskbar / Alt+Tab via ExtractIconExW → WM_SETICON (ICON_BIG + ICON_SMALL).
 pub fn apply_app_icon(window: &Window) {
     let Some(hwnd) = hwnd(window) else { return };

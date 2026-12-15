@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use demar_vpn_core::protocol::AuthHandoff;
 use demar_vpn_core::{auth_repo, protocol};
-use slint::{Timer, TimerMode, Weak};
+use slint::{ComponentHandle, Timer, TimerMode, Weak};
 
 use crate::AppWindow;
 
@@ -24,6 +24,16 @@ pub fn handle_auth_uri(ui_weak: Weak<AppWindow>, uri: &str) {
     });
 }
 
+/// Apply deep link UI and bring the app window to the foreground.
+pub fn apply_uri(ui: &AppWindow, uri: &str) -> bool {
+    if !crate::pay_bridge::dispatch_uri(ui, uri) {
+        return false;
+    }
+    let _ = ui.show();
+    crate::win32::activate_window(ui.window());
+    true
+}
+
 pub fn poll_pending_handoff(ui_weak: Weak<AppWindow>) {
     let Some(uri) = protocol::peek_pending_uri() else {
         return;
@@ -31,7 +41,7 @@ pub fn poll_pending_handoff(ui_weak: Weak<AppWindow>) {
     let Some(ui) = ui_weak.upgrade() else {
         return;
     };
-    if crate::pay_bridge::dispatch_uri(&ui, &uri) {
+    if apply_uri(&ui, &uri) {
         protocol::clear_pending_uri();
     }
 }
