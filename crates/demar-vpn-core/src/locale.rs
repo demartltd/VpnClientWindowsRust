@@ -195,17 +195,38 @@ pub fn languages() -> Vec<(String, String, String)> {
 
 fn apply(next: &'static str, persist: bool) {
     *TAG.lock().unwrap() = next.to_string();
-    if persist {
+    // Never touch real LocalAppData from `cargo test` (install_release runs workspace tests).
+    if persist && !cfg!(test) {
         let _ = paths::write_text(&paths::locale_path(), next);
+    }
+}
+
+fn read_saved() -> Result<Option<String>, std::io::Error> {
+    match paths::read_text(&paths::locale_path()) {
+        Ok(raw) => {
+            let s = raw
+                .trim()
+                .trim_start_matches('\u{feff}')
+                .trim()
+                .to_string();
+            Ok((!s.is_empty()).then_some(s))
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e),
     }
 }
 
 /// First launch: OS UI culture if supported; else en. Writes file when nothing saved matched.
 pub fn init(ui_culture: &str) {
-    let saved = paths::read_text(&paths::locale_path())
-        .ok()
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty());
+    let saved = match read_saved() {
+        Ok(v) => v,
+        Err(e) => {
+            // IO error (locked/AV): keep session language from OS, do not overwrite disk.
+            crate::app_log::append(&format!("locale: read failed ({e}) — not overwriting"));
+            apply(resolve_initial(None, ui_culture), false);
+            return;
+        }
+    };
     let had_match = saved.as_deref().and_then(match_tag).is_some();
     let next = resolve_initial(saved.as_deref(), ui_culture);
     apply(next, !had_match);
@@ -254,17 +275,11 @@ mod tests {
     }
 
     #[test]
-    fn persist_roundtrip() {
-        let dir = std::env::temp_dir().join(format!("demar_locale_test_{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        // SAFETY: test-only override via env for path would need hooks; write via apply after init.
-        // Exercise Match/apply through set after priming TAG.
+    fn set_updates_tag_in_memory() {
         apply(EN, false);
         assert!(set("ru"));
         assert_eq!(tag(), RU);
         assert_eq!(display_name(), "Русский");
         assert!(!set("ru"));
-        let _ = std::fs::remove_dir_all(&dir);
     }
 }

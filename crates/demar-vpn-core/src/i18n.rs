@@ -85,10 +85,9 @@ mod tests {
 
     #[test]
     fn follows_locale_tag() {
-        locale::set("en");
-        let _ = locale::set("ru");
-        if locale::tag() == RU {
-            assert_eq!(t("Journal"), "Журнал");
-        }
+        // In-memory only — must not write %LOCALAPPDATA%\DemarVpn\locale (see locale::apply).
+        assert!(locale::set("en") || locale::tag() == EN);
+        assert!(locale::set("ru") || locale::tag() == RU);
+        assert_eq!(t("Journal"), "Журнал");
     }
 }
