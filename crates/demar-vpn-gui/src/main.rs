@@ -43,14 +43,7 @@ fn main() -> Result<(), slint::PlatformError> {
     }));
     demar_vpn_core::locale::init(&demar_vpn_core::device::windows_locale_for_init());
 
-    let env = demar_vpn_core::env::DemarEnv::load(
-        std::env::current_exe()
-            .ok()
-            .and_then(|p| p.parent().map(|d| d.to_path_buf()))
-            .unwrap_or_else(|| std::env::current_dir().unwrap_or_default()),
-    )
-    .or_else(|_| demar_vpn_core::env::DemarEnv::load(std::env::current_dir().unwrap_or_default()))
-    .unwrap_or_else(|e| {
+    let env = demar_vpn_core::env::DemarEnv::load().unwrap_or_else(|e| {
         demar_vpn_core::app_log::append(&format!("DemarEnv: {e}"));
         eprintln!("{e}");
         std::process::exit(1);

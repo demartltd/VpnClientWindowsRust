@@ -12,7 +12,7 @@ Core: **sing-box latest** (**Hysteria2 + Trojan + VLESS Reality**). Docs: https:
 
 **VPN:** Throne-style architecture — GUI never hosts sing-box. Separate `demar-vpn-daemon.exe` over named-pipe IPC; one-shot elevation grant (Scheduled Task → `<install>\core\<key>\`) then connect without UAC every time. Config built in `demar-vpn-core` (HY2 / Trojan / VLESS Reality), daemon supervises `sing-box.exe` + Wintun. (https://github.com/throneproj/Throne)
 
-**Installer:** C# `Updater.exe` (same UX as `demar_vpn_windows`) embeds Rust payload. CLI: `/silent` `/s` `/verysilent`, `/D=C:\Path`, `/launch` `/open`, `/uninstall`. Path: `%LOCALAPPDATA%\DemarVpn\install_location` → ARP → `%ProgramFiles%\Demar VPN`. Payload ships as `Demar VPN.exe` (+ daemon, sing-box, `.env`, rule-sets).
+**Installer:** C# `Updater.exe` (same UX as `demar_vpn_windows`) embeds Rust payload. CLI: `/silent` `/s` `/verysilent`, `/D=C:\Path`, `/launch` `/open`, `/uninstall`. Path: `%LOCALAPPDATA%\DemarVpn\install_location` → ARP → `%ProgramFiles%\Demar VPN`. Payload ships as `Demar VPN.exe` (+ daemon, sing-box, rule-sets). API bases from repo `.env` are **compiled into** the binary (not installed as a plaintext file).
 
 **Language:** App settings → Language. Persist `%LOCALAPPDATA%\DemarVpn\locale`. Catalogs live in-repo: `crates/demar-vpn-core/locales/*.json` + Slint `.po` under `crates/demar-vpn-gui/ui/translations/`.
 
@@ -44,7 +44,7 @@ Requires **Windows** + [Rust](https://rustup.rs/) (`x86_64-pc-windows-msvc`). Re
 ```powershell
 # once
 winget install Rustlang.Rustup
-# copy .env.example → .env (API bases)
+# copy .env.example → .env (API bases; embedded at cargo build — not shipped next to install)
 cargo build
 cargo test
 .\scripts\for_builds\build_windows.ps1 -Fast

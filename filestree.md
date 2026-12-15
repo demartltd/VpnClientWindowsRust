@@ -10,16 +10,18 @@ Windows-only. Rust (Cargo workspace) + Slint GUI + отдельный daemon + s
 demar_vpn_windows_rust/
 ├── Cargo.toml                     # workspace members + package.*
 ├── version.properties             # VERSION_NAME, VERSION_CODE
-├── .env.example                   # API bases
+├── .env.example                   # API bases (copy → .env; build embeds, not shipped)
 ├── LICENSE                        # GPLv3 + Demar trademark rider
 ├── readme.md / readme-core.md / filestree.md
 ├── crates/
 │   ├── demar-vpn-core/            # lib: auth, servers, config builder, IPC, elevation, VpnController
+│   │   ├── build.rs               # embed DEMAR_*_API_BASE from repo .env (cargo::rustc-env)
 │   │   ├── locales/               # *.json string tables (EN keys, parity C# Locales)
 │   │   └── src/
 │   │       ├── paths.rs           # %LOCALAPPDATA%\DemarVpn + <install>\core\<key> grant helpers
 │   │       ├── persist.rs         # JSON map read/write for app-data files
 │   │       ├── sync_util.rs       # Mutex poison recovery
+│   │       ├── env.rs             # DemarEnv: process → baked → optional .env (dev)
 │   │       ├── http.rs            # DemarHttp (ureq) + ApiError
 │   │       ├── country.rs         # ISO2 → English name (Win32 locale)
 │   │       ├── auth/              # api / repo / session
