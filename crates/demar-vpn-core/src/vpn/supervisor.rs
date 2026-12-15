@@ -138,10 +138,6 @@ fn connect_daemon(timeout: Duration) -> Result<(), String> {
     let pipe_name = proto::new_pipe_name();
     let path = proto::pipe_path(&pipe_name);
     let gui_pid = std::process::id();
-    elevation::grant::write_launch(&pipe_name, gui_pid)?;
-
-    // Avoid Parallel task stacking from a previous half-dead run.
-    elevation::stop_elevated_task();
 
     let listener = PipeListenerOptions::new()
         .path(std::ffi::OsStr::new(&path))
@@ -149,10 +145,22 @@ fn connect_daemon(timeout: Duration) -> Result<(), String> {
         .create_duplex::<pipe_mode::Bytes>()
         .map_err(|e| format!("pipe listen: {e}"))?;
 
-    elevation::run_elevated_daemon()?;
+    // Publish launch only after listen — parked daemon must not race an absent pipe.
+    elevation::grant::write_launch(&pipe_name, gui_pid)?;
 
-    let deadline = Instant::now() + timeout;
-    let stream = accept_with_deadline(&listener, deadline)?;
+    // Prefer parked daemon rebind before killing the elevated task.
+    let park = Duration::from_millis(ConnectTimeouts::ACCEPT_PARK_MS as u64);
+    let stream = match accept_quiet(&listener, Instant::now() + park) {
+        Ok(s) => {
+            app_log::append("[vpn] accepted parked daemon");
+            s
+        }
+        Err(_) => {
+            elevation::stop_elevated_task();
+            elevation::run_elevated_daemon()?;
+            accept_with_deadline(&listener, Instant::now() + timeout)?
+        }
+    };
     stream
         .set_nonblocking(false)
         .map_err(|e| format!("pipe blocking: {e}"))?;
@@ -212,7 +220,7 @@ fn wait_process(pid: u32) {
     }
 }
 
-fn accept_with_deadline(
+fn accept_quiet(
     listener: &interprocess::os::windows::named_pipe::PipeListener<
         pipe_mode::Bytes,
         pipe_mode::Bytes,
@@ -221,18 +229,34 @@ fn accept_with_deadline(
 ) -> Result<DuplexPipeStream<pipe_mode::Bytes>, String> {
     loop {
         if Instant::now() >= deadline {
-            elevation::stop_elevated_task();
-            return Err("daemon connect timeout".into());
+            return Err("daemon park accept timeout".into());
         }
         match listener.accept() {
             Ok(s) => return Ok(s),
             Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
                 thread::sleep(Duration::from_millis(ACCEPT_POLL_MS));
             }
-            Err(e) => {
-                elevation::stop_elevated_task();
-                return Err(e.to_string());
-            }
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+}
+
+fn accept_with_deadline(
+    listener: &interprocess::os::windows::named_pipe::PipeListener<
+        pipe_mode::Bytes,
+        pipe_mode::Bytes,
+    >,
+    deadline: Instant,
+) -> Result<DuplexPipeStream<pipe_mode::Bytes>, String> {
+    match accept_quiet(listener, deadline) {
+        Ok(s) => Ok(s),
+        Err(e) => {
+            elevation::stop_elevated_task();
+            Err(if e.contains("park accept") {
+                "daemon connect timeout".into()
+            } else {
+                e
+            })
         }
     }
 }
@@ -258,6 +282,22 @@ fn note_frame(e: &FrameError) {
     if frame_broken(e) {
         CLEAR_LIVE.store(true, Ordering::SeqCst);
     }
+}
+
+/// After soft IPC loss, re-open pipe so a parked daemon can rebind (no schtasks /End).
+fn schedule_rebind() {
+    thread::spawn(|| {
+        thread::sleep(Duration::from_millis(
+            ConnectTimeouts::CORE_INTENT_DELAY_MS as u64,
+        ));
+        if live().is_some() || EXPECTED_EXIT.load(Ordering::SeqCst) {
+            return;
+        }
+        app_log::append("[vpn] soft rebind after ipc loss");
+        if let Err(e) = ensure_connected(Duration::from_secs(20)) {
+            app_log::append(&format!("[vpn] soft rebind failed: {e}"));
+        }
+    });
 }
 
 fn call_sync<T: serde::Serialize, R: serde::de::DeserializeOwned>(
@@ -306,12 +346,11 @@ where
     });
     match rx.recv_timeout(timeout) {
         Ok((Ok(r), stream)) => Ok((r, stream)),
-        Ok((Err(e), _)) => {
-            elevation::stop_elevated_task();
-            Err(e)
-        }
+        Ok((Err(e), _)) => Err(e),
         Err(_) => {
-            elevation::stop_elevated_task();
+            // Soft: drop hung stream; parked daemon rebinds — do not schtasks /End.
+            mark_dirty();
+            schedule_rebind();
             thread::spawn(move || {
                 let _ = rx.recv_timeout(Duration::from_secs(30));
             });
@@ -336,15 +375,17 @@ where
             if CLEAR_LIVE.swap(false, Ordering::SeqCst) {
                 drop(taken);
                 mark_dirty();
+                schedule_rebind();
             } else {
                 *live() = Some(taken);
             }
             result
         }
         Err(_) => {
-            elevation::stop_elevated_task();
+            // Soft: abandon LIVE; daemon sees pipe EOF and parks if session armed.
             CLEAR_LIVE.store(false, Ordering::SeqCst);
             mark_dirty();
+            schedule_rebind();
             thread::spawn(move || {
                 let _ = rx.recv_timeout(Duration::from_secs(30));
             });

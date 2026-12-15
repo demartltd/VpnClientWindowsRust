@@ -22,8 +22,9 @@ Demar VPN.exe / DemarVPN.exe (asInvoker; cargo bin DemarVPN)
 ```
 
 - Разовый UAC: `demar-vpn-daemon --elevated-helper grant` → copy to `<installDir>\core\<key>\` + task `HighestAvailable` (не отдельная папка `Program Files\Demar VPN Core`).
-- Каждый старт: GUI пишет `core_launch.json`, `schtasks /Run` (без UAC), daemon подключается к pipe.
+- Каждый старт: GUI пишет `core_launch.json`, короткое accept для parked-демона, иначе `schtasks /Run` (без UAC), daemon подключается к pipe.
 - IPC методы: `Hello`, `Start{config_json}`, `Stop`, `QueryStats`, `IsPrivileged`, `Shutdown`.
+- Keep-alive: RPC timeout **не** делает `schtasks /End`; неожиданный обрыв pipe/GUI → daemon **park** (`REBIND_MS`) и rebind на новый launch; sing-box babysit при unexpected exit. Явный `Shutdown` / `ensure_stopped` — полный stop.
 
 Стек lib: `SingBoxConnectPlan` → `SingBoxConfigBuilder` → supervisor IPC → daemon engine. Auth / servers / TUN prefs — в GUI-процессе.
 
@@ -43,6 +44,8 @@ Connect pipeline: `UplinkIpv4` (attempts=2) → DNS resolve → config → daemo
 | `HEALTH_FAIL_LIMIT` | 2 | подряд fail → auto Error |
 | `SWITCH_SETTLE_MS` | 100 | пауза stop→connect при смене сервера |
 | `DIAG_PORT_CLOSE_MS` | 1 200 | ожидание закрытия diag при stop |
+| `REBIND_MS` | 120 000 | park демона после потери IPC в ожидании нового launch |
+| `ACCEPT_PARK_MS` | 3 000 | GUI ждёт rebind parked-демона до `/End`+`/Run` |
 
 Реализация: `crates/demar-vpn-core/src/domain/vpn/timeouts.rs`.
 

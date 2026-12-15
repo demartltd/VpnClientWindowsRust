@@ -35,12 +35,16 @@ fn main() {
         }
     };
 
+    // Cold start only — rebind keeps the existing TUN/session inside serve().
     wintun::remove_demar_adapter();
-    if let Err(e) = rpc::serve(&launch.pipe, launch.gui_pid) {
-        app_log::append(&format!("[daemon] serve: {e}"));
-        if !engine::already_stopped() {
-            engine::stop();
+    match rpc::serve(&launch.pipe, launch.gui_pid) {
+        Ok(()) => {}
+        Err(e) => {
+            app_log::append(&format!("[daemon] serve: {e}"));
+            if !engine::already_stopped() {
+                engine::stop();
+            }
+            std::process::exit(1);
         }
-        std::process::exit(1);
     }
 }

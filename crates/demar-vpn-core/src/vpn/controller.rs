@@ -420,8 +420,8 @@ fn spawn_health() {
                 fails = 0;
             } else {
                 fails += 1;
+                // No stop_core — daemon babysit may recover sing-box without tearing TUN.
                 if fails >= ConnectTimeouts::HEALTH_FAIL_LIMIT {
-                    let _ = supervisor::stop_core();
                     set_state(VpnState::error(i18n::t("Connection lost")));
                     return;
                 }

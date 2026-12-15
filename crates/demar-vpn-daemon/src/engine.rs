@@ -3,8 +3,9 @@
 use std::fs;
 use std::path::PathBuf;
 use std::process::{Child, Command};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::Mutex;
+use std::thread;
 use std::time::{Duration, Instant};
 
 use demar_vpn_core::app_log;
@@ -43,12 +44,25 @@ static ENG: Mutex<Eng> = Mutex::new(Eng {
     down: 0,
 });
 static STOPPED: AtomicBool = AtomicBool::new(true);
+static LAST_CONFIG: Mutex<Option<String>> = Mutex::new(None);
+static BABYSIT_GEN: AtomicU32 = AtomicU32::new(0);
 
 fn eng() -> std::sync::MutexGuard<'static, Eng> {
     ENG.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 pub fn start(config_json: &str) -> Result<(), String> {
+    // Invalidate prior babysit before stop_local so it cannot race a restart.
+    let gen = BABYSIT_GEN.fetch_add(1, Ordering::SeqCst) + 1;
+    if let Ok(mut g) = LAST_CONFIG.lock() {
+        *g = Some(config_json.to_string());
+    }
+    start_inner(config_json)?;
+    spawn_babysit(gen);
+    Ok(())
+}
+
+fn start_inner(config_json: &str) -> Result<(), String> {
     stop_local();
 
     let work = paths::singbox_workdir();
@@ -100,6 +114,57 @@ pub fn start(config_json: &str) -> Result<(), String> {
     Ok(())
 }
 
+fn spawn_babysit(gen: u32) {
+    thread::spawn(move || {
+        loop {
+            thread::sleep(Duration::from_millis(500));
+            if STOPPED.load(Ordering::SeqCst) || BABYSIT_GEN.load(Ordering::SeqCst) != gen {
+                return;
+            }
+            let exited = {
+                let mut g = eng();
+                match g.child.as_mut() {
+                    Some(c) => matches!(c.try_wait(), Ok(Some(_))),
+                    None => false,
+                }
+            };
+            if !exited {
+                continue;
+            }
+            app_log::append("[daemon] sing-box exited unexpectedly");
+            for n in 0..ConnectTimeouts::CORE_GIVE_UP {
+                if STOPPED.load(Ordering::SeqCst) || BABYSIT_GEN.load(Ordering::SeqCst) != gen {
+                    return;
+                }
+                let shift = n.min(6);
+                let ms = (u64::from(ConnectTimeouts::CORE_BACKOFF_BASE_MS) << shift)
+                    .min(u64::from(ConnectTimeouts::CORE_BACKOFF_CAP_MS));
+                thread::sleep(Duration::from_millis(ms));
+                let cfg = LAST_CONFIG
+                    .lock()
+                    .ok()
+                    .and_then(|g| g.clone())
+                    .unwrap_or_default();
+                if cfg.is_empty() {
+                    return;
+                }
+                app_log::append(&format!(
+                    "[daemon] sing-box restart {}",
+                    n + 1
+                ));
+                match start_inner(&cfg) {
+                    Ok(()) => break,
+                    Err(e) => app_log::append(&format!("[daemon] sing-box restart failed: {e}")),
+                }
+            }
+            if !is_running() {
+                app_log::append("[daemon] sing-box babysit gave up");
+                return;
+            }
+        }
+    });
+}
+
 /// Kill owned child + orphans by name. No netsh / diag wait.
 pub fn stop_local() {
     let mut g = eng();
@@ -129,6 +194,10 @@ pub fn stop_local() {
 
 /// Full stop: kill, always tear down DemarVPN TUN, then wait for diag close.
 pub fn stop() {
+    BABYSIT_GEN.fetch_add(1, Ordering::SeqCst);
+    if let Ok(mut g) = LAST_CONFIG.lock() {
+        *g = None;
+    }
     if STOPPED.swap(true, Ordering::SeqCst) && !any_singbox() && !diag_up() {
         return;
     }
@@ -190,12 +259,18 @@ fn create_kill_job(child: &mut Child) -> Option<JobHandle> {
     }
 }
 
+fn fail_start() {
+    stop_local();
+    wintun::remove_demar_adapter();
+    uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
+}
+
 fn wait_diag(log_path: &PathBuf) -> Result<(), String> {
     let deadline =
         Instant::now() + Duration::from_millis(ConnectTimeouts::STARTUP_MS as u64);
     while Instant::now() < deadline {
         if let Some(err) = scan_log_fatal(log_path) {
-            stop();
+            fail_start();
             return Err(err);
         }
         if uplink::diag_port_open(Duration::from_millis(500)) {
@@ -211,7 +286,7 @@ fn wait_diag(log_path: &PathBuf) -> Result<(), String> {
             demar_vpn_core::i18n::t("Could not connect")
         )
     });
-    stop();
+    fail_start();
     Err(detail)
 }
 

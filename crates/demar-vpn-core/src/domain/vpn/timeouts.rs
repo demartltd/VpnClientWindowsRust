@@ -17,6 +17,10 @@ impl ConnectTimeouts {
     pub const CORE_BACKOFF_BASE_MS: u32 = 500;
     pub const CORE_BACKOFF_CAP_MS: u32 = 30_000;
     pub const CORE_INTENT_DELAY_MS: u32 = 200;
+    /// Parked daemon waits for a new `core_launch.json` pipe after unexpected IPC loss.
+    pub const REBIND_MS: u32 = 120_000;
+    /// GUI accept window for parked daemon before `schtasks /End` + fresh `/Run`.
+    pub const ACCEPT_PARK_MS: u32 = 3_000;
 }
 
 /// sing-box diag inbound (parity C# `SingBoxTags`).
@@ -38,5 +42,7 @@ mod tests {
         assert_eq!(ConnectTimeouts::HEALTH_INTERVAL_MS, 25_000);
         assert_eq!(ConnectTimeouts::CORE_GIVE_UP, 5);
         assert_eq!(ConnectTimeouts::CORE_BACKOFF_CAP_MS, 30_000);
+        assert_eq!(ConnectTimeouts::REBIND_MS, 120_000);
+        assert_eq!(ConnectTimeouts::ACCEPT_PARK_MS, 3_000);
     }
 }
