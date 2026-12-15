@@ -288,6 +288,13 @@ msgstr "Windowsサインイン時に起動"
 msgid "Open Demar VPN automatically after you sign in to Windows"
 msgstr "Windowsにサインインした後、Demar VPNを自動で開く"
 
+msgid "Discord Rich Presence"
+msgstr "Discord Rich Presence"
+
+msgid "Show Demar VPN status in Discord"
+msgstr "DiscordにDemar VPNのステータスを表示"
+
+
 msgid "Install beta versions"
 msgstr "ベータ版をインストール"
 

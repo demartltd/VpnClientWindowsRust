@@ -68,6 +68,7 @@ pub fn apply_locale_ui(ui: &AppWindow) {
     auth_bridge::apply_account_ui(ui);
     crate::servers_bridge::apply_vpn_ui(ui);
     crate::servers_bridge::apply_ui(ui);
+    crate::discord_bridge::refresh();
 }
 
 fn load_device_async(ui_weak: slint::Weak<AppWindow>) {

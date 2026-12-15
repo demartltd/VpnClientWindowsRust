@@ -44,6 +44,11 @@ pub fn run_at_startup_path() -> PathBuf {
     data_dir().join("run_at_startup")
 }
 
+/// `%LOCALAPPDATA%\DemarVpn\discord_rpc` — `"1"`/`"0"`, default ON when missing.
+pub fn discord_rpc_path() -> PathBuf {
+    data_dir().join("discord_rpc")
+}
+
 /// `%LOCALAPPDATA%\DemarVpn\oauth_handoff.uri`
 pub fn oauth_handoff_path() -> PathBuf {
     data_dir().join("oauth_handoff.uri")

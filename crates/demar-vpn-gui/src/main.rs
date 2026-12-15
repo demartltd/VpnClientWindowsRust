@@ -3,6 +3,7 @@
 #![windows_subsystem = "windows"]
 
 mod auth_bridge;
+mod discord_bridge;
 mod docs_bridge;
 mod journal_bridge;
 mod pay_bridge;
@@ -55,6 +56,7 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     demar_vpn_core::run_at_startup::init();
     std::thread::spawn(|| demar_vpn_core::run_at_startup::sync());
+    demar_vpn_core::discord_rpc::init();
     demar_vpn_core::tun_settings::init();
     demar_vpn_core::auth_session::load();
     demar_vpn_core::servers::vpn::hydrate_from_cache();
@@ -113,6 +115,8 @@ fn main() -> Result<(), slint::PlatformError> {
     servers_bridge::wire(&ui);
     tun_bridge::wire(&ui, snacks.clone());
     update_bridge::wire(&ui);
+    discord_bridge::start();
+    discord_bridge::wire(&ui);
     auth_bridge::bootstrap_async(ui.as_weak());
     auth_bridge::start_background_refresh(ui.as_weak());
 

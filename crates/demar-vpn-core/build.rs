@@ -4,12 +4,14 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 
-const KEYS: &[&str] = &[
+const REQUIRED: &[&str] = &[
     "DEMAR_AUTH_API_BASE",
     "DEMAR_VPN_API_BASE",
     "DEMAR_ACCOUNT_API_BASE",
     "DEMAR_SUPPORT_API_BASE",
 ];
+/// Optional — Discord Application Client ID (Rich Presence). Empty → RPC stays off.
+const OPTIONAL: &[&str] = &["DISCORD_RPC_TOKEN"];
 
 fn main() {
     let root = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("../..");
@@ -36,12 +38,17 @@ fn main() {
         };
         let k = k.trim();
         let v = v.trim().trim_matches(|c| c == '"' || c == '\'');
-        if KEYS.contains(&k) && !v.is_empty() {
+        if v.is_empty() {
+            continue;
+        }
+        if REQUIRED.contains(&k) {
             println!("cargo::rustc-env={k}={v}");
             found += 1;
+        } else if OPTIONAL.contains(&k) {
+            println!("cargo::rustc-env={k}={v}");
         }
     }
-    if release && found < KEYS.len() {
-        panic!("release .env must define all of: {}", KEYS.join(", "));
+    if release && found < REQUIRED.len() {
+        panic!("release .env must define all of: {}", REQUIRED.join(", "));
     }
 }

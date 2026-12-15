@@ -5,6 +5,7 @@ pub mod app_update;
 pub mod auth;
 pub mod country;
 pub mod device;
+pub mod discord_rpc;
 pub mod domain;
 pub mod elevation;
 pub mod env;

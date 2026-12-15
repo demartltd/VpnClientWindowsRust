@@ -132,6 +132,7 @@ pub fn apply_account_ui(ui: &AppWindow) {
         ui.set_account_traffic_danger(false);
         ui.set_account_busy(false);
     }
+    crate::discord_bridge::apply_ui(ui);
     evaluate_subscription_alerts(ui);
 }
 

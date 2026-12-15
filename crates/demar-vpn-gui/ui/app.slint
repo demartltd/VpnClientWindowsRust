@@ -109,6 +109,8 @@ export component AppWindow inherits Window {
     in-out property <string> latest-version: "—";
     in-out property <bool> prefer-beta: false;
     in-out property <bool> startup-enabled: false;
+    in-out property <bool> discord-rpc-enabled: true;
+    in-out property <bool> discord-rpc-locked: false;
     in-out property <bool> journal-expanded: false;
     in-out property <int> journal-count: 0;
     in-out property <string> journal-text;
@@ -239,6 +241,7 @@ export component AppWindow inherits Window {
     callback journal-share;
     callback prefer-beta-toggled(bool);
     callback startup-toggled(bool);
+    callback discord-rpc-toggled(bool);
     callback update-fab-clicked;
     callback service-menu-back;
     callback service-refresh-egress;
@@ -398,6 +401,8 @@ export component AppWindow inherits Window {
                     language-display: root.language-display;
                     prefer-beta <=> root.prefer-beta;
                     startup-enabled <=> root.startup-enabled;
+                    discord-rpc-enabled <=> root.discord-rpc-enabled;
+                    discord-rpc-locked: root.discord-rpc-locked;
                     back-clicked => { root.app-settings-back(); }
                     language-clicked => { root.language-clicked(); }
                     journal-expand => { root.journal-expand(); }
@@ -406,6 +411,7 @@ export component AppWindow inherits Window {
                     routing-clicked => { root.routing-clicked(); }
                     prefer-beta-toggled(v) => { root.prefer-beta-toggled(v); }
                     startup-toggled(v) => { root.startup-toggled(v); }
+                    discord-rpc-toggled(v) => { root.discord-rpc-toggled(v); }
                     copy-fallback(t) => { root.clipboard-ensure(t); }
                 }
 

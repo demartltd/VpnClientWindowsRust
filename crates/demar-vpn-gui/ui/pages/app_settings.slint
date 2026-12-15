@@ -12,6 +12,8 @@ export component AppSettingsPage inherits Rectangle {
     in property <string> language-display;
     in-out property <bool> prefer-beta: false;
     in-out property <bool> startup-enabled: false;
+    in-out property <bool> discord-rpc-enabled: true;
+    in property <bool> discord-rpc-locked: false;
     callback back-clicked;
     callback language-clicked;
     callback journal-expand;
@@ -20,6 +22,7 @@ export component AppSettingsPage inherits Rectangle {
     callback routing-clicked;
     callback prefer-beta-toggled(bool);
     callback startup-toggled(bool);
+    callback discord-rpc-toggled(bool);
     callback copy-fallback(string);
 
     background: transparent;
@@ -69,6 +72,17 @@ export component AppSettingsPage inherits Rectangle {
                     subtitle: @tr("Open Demar VPN automatically after you sign in to Windows");
                     checked <=> root.startup-enabled;
                     toggled(v) => { root.startup-toggled(v); }
+                }
+                ActionRow {
+                    outlined: true;
+                    hoverable: false;
+                    trailing: 1;
+                    leading: DemarTheme.icon-forum;
+                    title: @tr("Discord Rich Presence");
+                    subtitle: @tr("Show Demar VPN status in Discord");
+                    toggle-enabled: !root.discord-rpc-locked;
+                    checked <=> root.discord-rpc-enabled;
+                    toggled(v) => { root.discord-rpc-toggled(v); }
                 }
                 ActionRow {
                     outlined: true;

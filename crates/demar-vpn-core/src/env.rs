@@ -5,12 +5,13 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const KEYS: &[&str] = &[
+const REQUIRED: &[&str] = &[
     "DEMAR_AUTH_API_BASE",
     "DEMAR_VPN_API_BASE",
     "DEMAR_ACCOUNT_API_BASE",
     "DEMAR_SUPPORT_API_BASE",
 ];
+const OPTIONAL: &[&str] = &["DISCORD_RPC_TOKEN"];
 
 #[derive(Debug, Clone)]
 pub struct DemarEnv {
@@ -18,10 +19,12 @@ pub struct DemarEnv {
     pub vpn_api_base: String,
     pub account_api_base: String,
     pub support_api_base: String,
+    /// Discord Application Client ID; `None` → Rich Presence stays off.
+    pub discord_rpc_client_id: Option<String>,
 }
 
 impl DemarEnv {
-    /// Process env → baked `option_env!` → walk-up `.env` (dev). Fail-fast on missing keys.
+    /// Process env → baked `option_env!` → walk-up `.env` (dev). Fail-fast on missing required keys.
     pub fn load() -> Result<Self, String> {
         let mut map = HashMap::new();
         for start in search_roots() {
@@ -30,12 +33,12 @@ impl DemarEnv {
                 break;
             }
         }
-        for &key in KEYS {
+        for &key in REQUIRED.iter().chain(OPTIONAL.iter()) {
             if let Some(v) = baked(key) {
                 map.insert(key.to_string(), v);
             }
         }
-        for &key in KEYS {
+        for &key in REQUIRED.iter().chain(OPTIONAL.iter()) {
             if let Ok(v) = env::var(key) {
                 if !v.trim().is_empty() {
                     map.insert(key.to_string(), v.trim().to_string());
@@ -47,6 +50,10 @@ impl DemarEnv {
             vpn_api_base: required(&map, "DEMAR_VPN_API_BASE")?,
             account_api_base: required(&map, "DEMAR_ACCOUNT_API_BASE")?,
             support_api_base: required(&map, "DEMAR_SUPPORT_API_BASE")?,
+            discord_rpc_client_id: map
+                .get("DISCORD_RPC_TOKEN")
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty()),
         })
     }
 }
@@ -57,6 +64,7 @@ fn baked(key: &str) -> Option<String> {
         "DEMAR_VPN_API_BASE" => option_env!("DEMAR_VPN_API_BASE"),
         "DEMAR_ACCOUNT_API_BASE" => option_env!("DEMAR_ACCOUNT_API_BASE"),
         "DEMAR_SUPPORT_API_BASE" => option_env!("DEMAR_SUPPORT_API_BASE"),
+        "DISCORD_RPC_TOKEN" => option_env!("DISCORD_RPC_TOKEN"),
         _ => None,
     }?;
     let t = v.trim();
@@ -86,7 +94,7 @@ fn merge_dotenv(map: &mut HashMap<String, String>, path: &Path) -> Result<(), St
         }
         if let Some((k, v)) = line.split_once('=') {
             let k = k.trim();
-            if KEYS.contains(&k) {
+            if REQUIRED.contains(&k) || OPTIONAL.contains(&k) {
                 map.insert(k.to_string(), strip_quotes(v.trim()));
             }
         }

@@ -37,6 +37,7 @@ demar_vpn_windows_rust/
 │   │       ├── windows_release.rs # GET /windows/version + prefer_beta
 │   │       ├── app_update.rs      # download Updater + SHA-256 + pending /silent apply
 │   │       ├── run_at_startup.rs  # logon Task Scheduler autostart (default ON)
+│   │       ├── discord_rpc.rs     # Discord Rich Presence prefs (default ON; free locked)
 │   │       ├── protocol.rs        # demarvpn:// auth|pay|account (+ open/)
 │   │       ├── app_log.rs         # 512-line journal
 │   │       ├── device.rs          # DeviceIdentity
@@ -64,6 +65,7 @@ demar_vpn_windows_rust/
 │       │   ├── docs_bridge.rs     # legal documents
 │       │   ├── journal_bridge.rs  # AppLog journal UI
 │       │   ├── settings_bridge.rs # language / service menu / beta / startup
+│       │   ├── discord_bridge.rs  # Discord Rich Presence IPC worker
 │       │   ├── update_bridge.rs   # Home FAB + Ready dialog + apply/defer
 │       │   ├── tun_bridge/        # Routing: chips wrap / picker / wire
 │       │   ├── session_ux.rs      # invalidate session + refresh signed-in UI

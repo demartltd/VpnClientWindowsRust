@@ -288,6 +288,13 @@ msgstr "Windows’ga kirishda ishga tushirish"
 msgid "Open Demar VPN automatically after you sign in to Windows"
 msgstr "Windows’ga kirgach Demar VPN’ni avtomatik ochish"
 
+msgid "Discord Rich Presence"
+msgstr "Discord Rich Presence"
+
+msgid "Show Demar VPN status in Discord"
+msgstr "Discord’da Demar VPN holatini ko‘rsatish"
+
+
 msgid "Install beta versions"
 msgstr "Beta versiyalarni o‘rnatish"
 
