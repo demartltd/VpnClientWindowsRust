@@ -61,7 +61,11 @@ pub fn get_clipboard_text() -> String {
 /// After Slint `StyledText.copy()`, push via Win32 (fallback to `plain` if selection empty).
 pub fn ensure_clipboard_text(plain: &str) {
     let got = get_clipboard_text();
-    let text = if got.trim().is_empty() { plain } else { got.as_str() };
+    let text = if got.trim().is_empty() {
+        plain
+    } else {
+        got.as_str()
+    };
     if !text.is_empty() {
         set_clipboard_text(text);
     }

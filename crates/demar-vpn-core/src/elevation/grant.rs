@@ -9,11 +9,9 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use windows::core::PWSTR;
 use windows::Win32::Foundation::{CloseHandle, LocalFree, HANDLE, HLOCAL};
-use windows::Win32::Security::{
-    GetTokenInformation, TokenUser, TOKEN_QUERY, TOKEN_USER,
-};
-use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 use windows::Win32::Security::Authorization::ConvertSidToStringSidW;
+use windows::Win32::Security::{GetTokenInformation, TokenUser, TOKEN_QUERY, TOKEN_USER};
+use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 
 use crate::app_log;
 use crate::paths;
@@ -133,7 +131,9 @@ pub fn install_grant_elevated() -> Result<(), String> {
         if let Ok(rd) = fs::read_dir(&rs_src) {
             for e in rd.flatten() {
                 let p = e.path();
-                if p.extension().and_then(|x| x.to_str()) == Some("srs") {
+                if p.extension()
+                    .is_some_and(|x| x.to_string_lossy().eq_ignore_ascii_case("srs"))
+                {
                     let _ = fs::copy(&p, rs_dst.join(e.file_name()));
                 }
             }
@@ -198,24 +198,21 @@ fn register_task(key: &str, daemon: &Path, sid: &str) -> Result<(), String> {
     let name = task_name(key);
     let xml_path = paths::journal_dir().join(format!("task-{key}.xml"));
     let _ = paths::ensure_parent(&xml_path);
-    let daemon_esc = daemon.to_string_lossy().replace('\'', "&apos;");
-    let work_esc = daemon
-        .parent()
-        .unwrap_or(Path::new("."))
-        .to_string_lossy()
-        .replace('\'', "&apos;");
+    let daemon_esc = win_cmd::xml_esc(&daemon.to_string_lossy());
+    let work_esc = win_cmd::xml_esc(&daemon.parent().unwrap_or(Path::new(".")).to_string_lossy());
+    let sid_esc = win_cmd::xml_esc(sid);
     let xml = format!(
         r#"<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <Principals>
     <Principal id="Author">
-      <UserId>{sid}</UserId>
+      <UserId>{sid_esc}</UserId>
       <LogonType>InteractiveToken</LogonType>
       <RunLevel>HighestAvailable</RunLevel>
     </Principal>
   </Principals>
   <Settings>
-    <MultipleInstancesPolicy>Parallel</MultipleInstancesPolicy>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
     <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
     <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
     <AllowHardTerminate>true</AllowHardTerminate>
@@ -233,12 +230,7 @@ fn register_task(key: &str, daemon: &Path, sid: &str) -> Result<(), String> {
   </Actions>
 </Task>"#
     );
-    // Write UTF-16 LE with BOM for schtasks
-    let mut bytes = vec![0xFFu8, 0xFE];
-    for u in xml.encode_utf16() {
-        bytes.extend_from_slice(&u.to_le_bytes());
-    }
-    fs::write(&xml_path, bytes).map_err(|e| e.to_string())?;
+    win_cmd::write_utf16_le(&xml_path, &xml).map_err(|e| e.to_string())?;
 
     let mut del = Command::new("schtasks");
     del.args(["/Delete", "/TN", &name, "/F"]);
@@ -284,12 +276,10 @@ pub fn ensure_grant() -> Result<(), String> {
 
 fn elevate_run(exe: &Path, args: &str) -> Result<(), String> {
     use std::os::windows::ffi::OsStrExt;
-    use windows::core::{PCWSTR, HSTRING};
-    use windows::Win32::UI::Shell::{
-        ShellExecuteExW, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW,
-    };
+    use windows::core::{HSTRING, PCWSTR};
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::Threading::{WaitForSingleObject, INFINITE};
+    use windows::Win32::UI::Shell::{ShellExecuteExW, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW};
 
     let mut verb: Vec<u16> = OsStrExt::encode_wide(std::ffi::OsStr::new("runas"))
         .chain(Some(0))

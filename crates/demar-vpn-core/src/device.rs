@@ -38,11 +38,14 @@ fn collect() -> BTreeMap<&'static str, String> {
         ("windows_display", or_dash(os_display)),
         ("windows_build", or_dash(os_build)),
         ("windows_arch", os_arch()),
-        ("windows_cpu", reg_str(
-            r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
-            "ProcessorNameString",
-        )
-        .unwrap_or_else(|| DASH.into())),
+        (
+            "windows_cpu",
+            reg_str(
+                r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
+                "ProcessorNameString",
+            )
+            .unwrap_or_else(|| DASH.into()),
+        ),
         ("windows_gpu", read_gpu().unwrap_or_else(|| DASH.into())),
         ("windows_board", board),
         ("windows_ram", format_ram_gb(total_phys_bytes())),
@@ -51,7 +54,8 @@ fn collect() -> BTreeMap<&'static str, String> {
         ("windows_timezone", timezone_id()),
         (
             "windows_machine_guid",
-            reg_str(r"SOFTWARE\Microsoft\Cryptography", "MachineGuid").unwrap_or_else(|| DASH.into()),
+            reg_str(r"SOFTWARE\Microsoft\Cryptography", "MachineGuid")
+                .unwrap_or_else(|| DASH.into()),
         ),
     ]);
     let fp = fingerprint(&m);
@@ -171,12 +175,21 @@ fn read_board() -> String {
 }
 
 fn read_gpu() -> Option<String> {
-    const ROOT: &str = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
+    const ROOT: &str =
+        r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
     let key = LOCAL_MACHINE.open(ROOT).ok()?;
     let mut names = Vec::new();
-    for sub in key.keys().ok()?.filter(|s| s.len() == 4 && s.chars().all(|c| c.is_ascii_digit())) {
-        let Ok(adapter) = key.open(&sub) else { continue };
-        let Ok(desc) = adapter.get_string("DriverDesc") else { continue };
+    for sub in key
+        .keys()
+        .ok()?
+        .filter(|s| s.len() == 4 && s.chars().all(|c| c.is_ascii_digit()))
+    {
+        let Ok(adapter) = key.open(&sub) else {
+            continue;
+        };
+        let Ok(desc) = adapter.get_string("DriverDesc") else {
+            continue;
+        };
         let desc = desc.trim();
         if desc.is_empty() {
             continue;
@@ -298,7 +311,8 @@ fn env_or(key: &str) -> String {
 }
 
 fn or_dash(v: Option<String>) -> String {
-    v.filter(|s| !s.trim().is_empty()).unwrap_or_else(|| DASH.into())
+    v.filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| DASH.into())
 }
 
 fn sha256_prefix32(input: &str) -> String {
@@ -307,11 +321,7 @@ fn sha256_prefix32(input: &str) -> String {
 }
 
 fn hex_lower(bytes: impl AsRef<[u8]>) -> String {
-    bytes
-        .as_ref()
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    bytes.as_ref().iter().map(|b| format!("{b:02x}")).collect()
 }
 
 #[cfg(test)]

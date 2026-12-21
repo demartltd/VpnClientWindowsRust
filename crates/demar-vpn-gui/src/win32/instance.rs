@@ -211,9 +211,8 @@ pub(super) fn bring_hwnd_to_front(hwnd: HWND) {
         let fg = GetForegroundWindow();
         let fg_thread = GetWindowThreadProcessId(fg, None);
         let cur = GetCurrentThreadId();
-        let attached = fg_thread != 0
-            && fg_thread != cur
-            && AttachThreadInput(cur, fg_thread, true).as_bool();
+        let attached =
+            fg_thread != 0 && fg_thread != cur && AttachThreadInput(cur, fg_thread, true).as_bool();
         let _ = SetWindowPos(
             hwnd,
             Some(HWND_TOPMOST),

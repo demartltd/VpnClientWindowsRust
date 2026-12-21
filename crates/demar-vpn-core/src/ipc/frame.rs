@@ -111,7 +111,10 @@ mod tests {
         write_req(&mut buf, 7, "Start", b"{\"a\":1}").unwrap();
         let mut c = Cursor::new(buf);
         let (id, m, body) = read_req(&mut c).unwrap();
-        assert_eq!((id, m.as_str(), body.as_slice()), (7, "Start", &b"{\"a\":1}"[..]));
+        assert_eq!(
+            (id, m.as_str(), body.as_slice()),
+            (7, "Start", &b"{\"a\":1}"[..])
+        );
 
         let mut buf = Vec::new();
         write_rsp(&mut buf, 7, true, b"{}").unwrap();

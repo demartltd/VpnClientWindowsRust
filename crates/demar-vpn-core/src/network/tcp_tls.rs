@@ -26,10 +26,7 @@ pub fn resolve_v4(host: &str, port: u16) -> Option<SocketAddr> {
     if let Ok(ip) = host.parse::<Ipv4Addr>() {
         return Some(SocketAddr::from((ip, port)));
     }
-    (host, port)
-        .to_socket_addrs()
-        .ok()?
-        .find(|a| a.is_ipv4())
+    (host, port).to_socket_addrs().ok()?.find(|a| a.is_ipv4())
 }
 
 /// TCP connect RTT. `count_refused`: ConnectionRefused counts as success (Service Menu / salamander).

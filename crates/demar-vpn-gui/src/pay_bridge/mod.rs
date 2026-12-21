@@ -331,23 +331,19 @@ pub fn maybe_open_pending(ui: &AppWindow) {
 }
 
 fn load_plans(ui_weak: Weak<AppWindow>) {
-    ui_spawn::spawn_bg(
-        ui_weak,
-        pay::fetch_plans,
-        |ui, result| match result {
-            Ok(_) => {
-                ui.set_checkout_plans_error(SharedString::default());
-                if ui.get_checkout_open() {
-                    refresh_checkout_ui(ui);
-                }
+    ui_spawn::spawn_bg(ui_weak, pay::fetch_plans, |ui, result| match result {
+        Ok(_) => {
+            ui.set_checkout_plans_error(SharedString::default());
+            if ui.get_checkout_open() {
+                refresh_checkout_ui(ui);
             }
-            Err(e) => {
-                ui.set_checkout_plans_error(i18n::t("Couldn’t load plans").into());
-                ui.set_checkout_pay_enabled(false);
-                snackbar::show(SnackKind::Error, e.to_string());
-            }
-        },
-    );
+        }
+        Err(e) => {
+            ui.set_checkout_plans_error(i18n::t("Couldn’t load plans").into());
+            ui.set_checkout_pay_enabled(false);
+            snackbar::show(SnackKind::Error, e.to_string());
+        }
+    });
 }
 
 fn show_checkout_promo_alert(ui: &AppWindow) {

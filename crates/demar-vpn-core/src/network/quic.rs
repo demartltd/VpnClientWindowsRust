@@ -27,7 +27,9 @@ pub fn grease_initial() -> [u8; 1200] {
 /// QUIC VN RTT (−1 if all attempts fail). Optional salamander wrap.
 pub fn quic_ms(host: &str, port: u16, salamander_password: Option<&str>) -> i32 {
     let label = format!("{host}:{port}");
-    tcp_tls::first_ok("quic", &label, || quic_once(host, port, salamander_password))
+    tcp_tls::first_ok("quic", &label, || {
+        quic_once(host, port, salamander_password)
+    })
 }
 
 fn quic_once(host: &str, port: u16, salamander_password: Option<&str>) -> i32 {

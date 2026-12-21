@@ -14,13 +14,7 @@ pub enum ServerTier {
 }
 
 impl ServerTier {
-    pub const ALL: [Self; 5] = [
-        Self::Free,
-        Self::Dev,
-        Self::Tester,
-        Self::Plus,
-        Self::Vip,
-    ];
+    pub const ALL: [Self; 5] = [Self::Free, Self::Dev, Self::Tester, Self::Plus, Self::Vip];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -300,12 +294,8 @@ impl ServerProfile {
     ) -> Self {
         let display_name = profile.display_name().to_string();
         let country_code = country::code_from_tag(&display_name);
-        let country_name = country_code
-            .as_deref()
-            .and_then(country::name_from_code);
-        let id = id.unwrap_or_else(|| {
-            format!("{}:{display_name}", profile.protocol().api_key())
-        });
+        let country_name = country_code.as_deref().and_then(country::name_from_code);
+        let id = id.unwrap_or_else(|| format!("{}:{display_name}", profile.protocol().api_key()));
         Self {
             id,
             display_name,

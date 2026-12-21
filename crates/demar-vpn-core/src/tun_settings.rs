@@ -57,12 +57,18 @@ pub fn init() {
 
 pub fn settings() -> TunSettings {
     init();
-    GATE.lock().unwrap_or_else(|e| e.into_inner()).settings.clone()
+    GATE.lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .settings
+        .clone()
 }
 
 pub fn catalog() -> TunCatalog {
     init();
-    GATE.lock().unwrap_or_else(|e| e.into_inner()).catalog.clone()
+    GATE.lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .catalog
+        .clone()
 }
 
 pub fn is_free() -> bool {
@@ -79,10 +85,7 @@ pub fn cache_groups(catalog: TunCatalog, raw_json: Option<&str>) {
         }
         save_to_disk(&g);
     }
-    if let (Some(raw), Some(uid)) = (
-        raw_json,
-        auth_session::current().map(|s| s.user_id),
-    ) {
+    if let (Some(raw), Some(uid)) = (raw_json, auth_session::current().map(|s| s.user_id)) {
         session_cache::save_tun(raw, &uid);
     }
 }
@@ -129,10 +132,7 @@ pub fn add_bypass_exe(raw: &str) {
         return;
     }
     mutate(|s| {
-        if s.bypass_exes
-            .iter()
-            .any(|e| e.eq_ignore_ascii_case(&id))
-        {
+        if s.bypass_exes.iter().any(|e| e.eq_ignore_ascii_case(&id)) {
             return false;
         }
         s.bypass_exes.push(id);
@@ -146,8 +146,7 @@ pub fn remove_bypass_exe(raw: &str) {
     let id = exe::normalize(raw);
     mutate(|s| {
         let n = s.bypass_exes.len();
-        s.bypass_exes
-            .retain(|e| !e.eq_ignore_ascii_case(&id));
+        s.bypass_exes.retain(|e| !e.eq_ignore_ascii_case(&id));
         s.bypass_exes.len() != n
     });
 }
@@ -162,8 +161,7 @@ pub fn add_bypass_hosts(raw: &str) {
         s.bypass_hosts.extend(added);
         s.bypass_hosts
             .sort_by(|a, b| a.to_lowercase().cmp(&b.to_lowercase()));
-        s.bypass_hosts
-            .dedup_by(|a, b| a.eq_ignore_ascii_case(b));
+        s.bypass_hosts.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
         s.bypass_hosts.len() != before
     });
 }
@@ -175,8 +173,7 @@ pub fn remove_bypass_host(raw: &str) {
     }
     mutate(|s| {
         let n = s.bypass_hosts.len();
-        s.bypass_hosts
-            .retain(|h| !h.eq_ignore_ascii_case(&id));
+        s.bypass_hosts.retain(|h| !h.eq_ignore_ascii_case(&id));
         s.bypass_hosts.len() != n
     });
 }

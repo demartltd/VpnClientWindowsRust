@@ -27,14 +27,10 @@ pub fn wire(ui: &AppWindow) {
 
     let ui_weak = ui.as_weak();
     let timer = Timer::default();
-    timer.start(
-        TimerMode::Repeated,
-        Duration::from_millis(400),
-        move || {
-            let Some(ui) = ui_weak.upgrade() else { return };
-            refresh_update_ui(&ui);
-        },
-    );
+    timer.start(TimerMode::Repeated, Duration::from_millis(400), move || {
+        let Some(ui) = ui_weak.upgrade() else { return };
+        refresh_update_ui(&ui);
+    });
     std::mem::forget(timer);
     sync_ui(ui);
 }
@@ -154,11 +150,7 @@ pub fn refresh_label_async(ui_weak: Weak<AppWindow>) {
 /// Channel change — clear pending + download; new Ready version may prompt once.
 pub fn recheck_async(ui_weak: Weak<AppWindow>) {
     app_update::clear_pending_update();
-    ui_spawn::spawn_bg(
-        ui_weak,
-        check_tick,
-        after_tick,
-    );
+    ui_spawn::spawn_bg(ui_weak, check_tick, after_tick);
 }
 
 pub fn check_tick() -> String {

@@ -3,9 +3,7 @@
 use serde_json::{Map, Value};
 
 use crate::app_log;
-use crate::domain::vpn::{
-    ApiBypassRuleSet, ProxyProfile, ServerProfile, ServerProtocol,
-};
+use crate::domain::vpn::{ApiBypassRuleSet, ProxyProfile, ServerProfile, ServerProtocol};
 use crate::http::{self, ApiError};
 
 #[derive(Debug, Clone)]
@@ -30,7 +28,9 @@ fn parse_servers_response(json: &Value, log_skip: bool) -> ServersListResult {
     let mut profiles = Vec::new();
     if let Some(Value::Array(arr)) = obj.get("servers") {
         for item in arr {
-            let Some(item) = item.as_object() else { continue };
+            let Some(item) = item.as_object() else {
+                continue;
+            };
             match parse_server_item(item) {
                 Some(p) => profiles.push(p),
                 None => app_log::append_ok(
@@ -64,7 +64,12 @@ fn parse_server_item(item: &Map<String, Value>) -> Option<ServerProfile> {
     let protocol = ServerProtocol::from_api(http::opt_str(item, "protocol")?.as_str())?;
     let city = http::opt_str(item, "city");
     let config_raw = http::opt_str(item, "clientConfigJson");
-    if config_raw.as_deref().map(str::trim).unwrap_or("").is_empty() {
+    if config_raw
+        .as_deref()
+        .map(str::trim)
+        .unwrap_or("")
+        .is_empty()
+    {
         return Some(preview(protocol, &id, &name, city));
     }
     let config: Value = serde_json::from_str(config_raw.as_deref()?).ok()?;
@@ -76,12 +81,7 @@ fn parse_server_item(item: &Map<String, Value>) -> Option<ServerProfile> {
     }
 }
 
-fn preview(
-    protocol: ServerProtocol,
-    id: &str,
-    name: &str,
-    city: Option<String>,
-) -> ServerProfile {
+fn preview(protocol: ServerProtocol, id: &str, name: &str, city: Option<String>) -> ServerProfile {
     ServerProfile::from_tag(
         ProxyProfile::empty_preview(protocol, name),
         city,
@@ -174,7 +174,9 @@ fn parse_vless(
     let (server, port) = dial_fields(vless)?;
     let uuid = http::opt_str(vless, "uuid").unwrap_or_default();
     let tls = vless.get("tls").and_then(|v| v.as_object());
-    let reality = tls.and_then(|t| t.get("reality")).and_then(|v| v.as_object());
+    let reality = tls
+        .and_then(|t| t.get("reality"))
+        .and_then(|v| v.as_object());
     let public_key = reality.and_then(|r| http::opt_str(r, "public_key"))?;
     let short_id = reality.and_then(|r| http::opt_str(r, "short_id"))?;
     if public_key.trim().is_empty() || short_id.trim().is_empty() {
@@ -235,7 +237,9 @@ fn parse_bypass(config: &Map<String, Value>) -> Vec<ApiBypassRuleSet> {
     let mut out = Vec::new();
     let mut seen = std::collections::HashSet::new();
     for node in arr {
-        let Some(item) = node.as_object() else { continue };
+        let Some(item) = node.as_object() else {
+            continue;
+        };
         let Some(tag) = http::opt_str(item, "tag").map(|s| s.trim().to_string()) else {
             continue;
         };
@@ -281,7 +285,9 @@ mod tests {
         assert_eq!(r.servers[1].protocol(), ServerProtocol::Trojan);
         assert_eq!(r.servers[2].protocol(), ServerProtocol::VlessReality);
         assert_eq!(
-            r.servers[2].bypass_rule_sets[0].geoip_country_code().as_deref(),
+            r.servers[2].bypass_rule_sets[0]
+                .geoip_country_code()
+                .as_deref(),
             Some("NL")
         );
     }

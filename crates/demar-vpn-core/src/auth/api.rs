@@ -47,8 +47,8 @@ pub fn confirm_email(email: &str, code: &str) -> Result<EmailConfirmResult, ApiE
             .ok_or_else(|| ApiError::missing("challengeToken"))?;
         return Ok(EmailConfirmResult::NeedsTotp { challenge_token });
     }
-    let exchange_code = http::opt_str(&json, "exchangeCode")
-        .ok_or_else(|| ApiError::missing("exchangeCode"))?;
+    let exchange_code =
+        http::opt_str(&json, "exchangeCode").ok_or_else(|| ApiError::missing("exchangeCode"))?;
     Ok(EmailConfirmResult::Ready { exchange_code })
 }
 
@@ -157,6 +157,9 @@ mod tests {
     fn confirm_needs_totp_shape() {
         let json = parse_object(r#"{"requiresTotp":true,"challengeToken":"ch"}"#);
         assert!(http::opt_bool(&json, "requiresTotp", false));
-        assert_eq!(http::opt_str(&json, "challengeToken").as_deref(), Some("ch"));
+        assert_eq!(
+            http::opt_str(&json, "challengeToken").as_deref(),
+            Some("ch")
+        );
     }
 }

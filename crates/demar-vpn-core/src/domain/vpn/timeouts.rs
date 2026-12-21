@@ -2,9 +2,9 @@
 pub struct ConnectTimeouts;
 
 impl ConnectTimeouts {
-    pub const CONNECT_MS: u32 = 35_000;
+    pub const CONNECT_MS: u32 = 70_000;
     pub const WATCHDOG_MS: u32 = Self::CONNECT_MS + 2_000;
-    pub const STARTUP_MS: u32 = 10_000;
+    pub const STARTUP_MS: u32 = 25_000;
     pub const STARTUP_POLL_MS: u32 = 100;
     pub const PROBE_MS: u32 = 3_000;
     pub const PROBE_ATTEMPT_MS: u32 = 900;
@@ -12,6 +12,14 @@ impl ConnectTimeouts {
     pub const HEALTH_FAIL_LIMIT: u32 = 2;
     pub const SWITCH_SETTLE_MS: u32 = 100;
     pub const DIAG_PORT_CLOSE_MS: u32 = 1_200;
+    /// netsh delete + wait until `DemarVPN` disappears.
+    pub const TUN_TEARDOWN_MS: u32 = 5_000;
+    /// One automatic Start retry after TUN stall / leftover adapter.
+    pub const TUN_START_RETRIES: u32 = 1;
+    pub const RPC_START_MS: u32 = 55_000;
+    /// Stop/Hello; must cover TUN teardown.
+    pub const RPC_SHORT_MS: u32 = 12_000;
+    pub const DAEMON_MS: u32 = 20_000;
     /// Throne CoreSupervisor: unexpected daemon exits before give-up.
     pub const CORE_GIVE_UP: u32 = 5;
     pub const CORE_BACKOFF_BASE_MS: u32 = 500;
@@ -37,8 +45,12 @@ mod tests {
 
     #[test]
     fn watchdog_is_connect_plus_2s() {
-        assert_eq!(ConnectTimeouts::WATCHDOG_MS, 37_000);
-        assert_eq!(ConnectTimeouts::STARTUP_MS, 10_000);
+        assert_eq!(ConnectTimeouts::WATCHDOG_MS, 72_000);
+        assert_eq!(ConnectTimeouts::STARTUP_MS, 25_000);
+        assert_eq!(ConnectTimeouts::RPC_START_MS, 55_000);
+        assert_eq!(ConnectTimeouts::CONNECT_MS, 70_000);
+        assert_eq!(ConnectTimeouts::TUN_TEARDOWN_MS, 5_000);
+        assert_eq!(ConnectTimeouts::TUN_START_RETRIES, 1);
         assert_eq!(ConnectTimeouts::HEALTH_INTERVAL_MS, 25_000);
         assert_eq!(ConnectTimeouts::CORE_GIVE_UP, 5);
         assert_eq!(ConnectTimeouts::CORE_BACKOFF_CAP_MS, 30_000);

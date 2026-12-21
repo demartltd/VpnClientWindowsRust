@@ -114,8 +114,12 @@ pub fn profile_changed(before: &VpnProfile) -> bool {
 
 /// Merge non-empty API fields into store + session (never clears with None).
 pub fn merge_vpn_profile(subscription: Option<String>, expires_at: Option<String>) -> bool {
-    let sub = subscription.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
-    let exp = expires_at.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+    let sub = subscription
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    let exp = expires_at
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
     if sub.is_none() && exp.is_none() {
         return false;
     }
@@ -290,8 +294,12 @@ pub fn parse_traffic(json: &Map<String, Value>) -> VpnTraffic {
     let mut servers = Vec::new();
     if let Some(Value::Array(arr)) = json.get("servers") {
         for item in arr {
-            let Some(obj) = item.as_object() else { continue };
-            let Some(name) = http::opt_str(obj, "name") else { continue };
+            let Some(obj) = item.as_object() else {
+                continue;
+            };
+            let Some(name) = http::opt_str(obj, "name") else {
+                continue;
+            };
             servers.push(VpnTrafficServer {
                 name,
                 bytes: http::opt_i64(obj, "bytes"),
@@ -358,8 +366,14 @@ pub fn format_expires(iso: Option<&str>, is_free: bool) -> Option<String> {
         local.minute()
     );
     Some(match days {
-        ..=0 => format!("{}, {formatted}", capitalize_first(&crate::i18n::t("today"))),
-        1 => format!("{}, {formatted}", capitalize_first(&crate::i18n::t("tomorrow"))),
+        ..=0 => format!(
+            "{}, {formatted}",
+            capitalize_first(&crate::i18n::t("today"))
+        ),
+        1 => format!(
+            "{}, {formatted}",
+            capitalize_first(&crate::i18n::t("tomorrow"))
+        ),
         2 => format!(
             "{}, {formatted}",
             capitalize_first(&crate::i18n::t("day after tomorrow"))
@@ -413,10 +427,7 @@ fn in_days(days: i32) -> String {
 /// Collapse to ≤6 slices: all if ≤6, else top-5 + Other — parity C# `PieSlices`.
 pub fn pie_slices(servers: &[VpnTrafficServer], other_label: &str) -> Vec<(String, i64)> {
     if servers.len() <= 6 {
-        return servers
-            .iter()
-            .map(|s| (s.name.clone(), s.bytes))
-            .collect();
+        return servers.iter().map(|s| (s.name.clone(), s.bytes)).collect();
     }
     let mut top: Vec<_> = servers
         .iter()

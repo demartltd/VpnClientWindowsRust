@@ -97,25 +97,23 @@ fn load_document_async(ui_weak: Weak<AppWindow>, doc: LegalDocument) {
         ui.set_document_title(document_title(doc));
         ui.set_document_open(true);
     }
-    std::thread::spawn(move || {
-        loop {
-            match demar_vpn_core::legal::load(doc) {
-                Ok(md) => {
-                    crate::ui_spawn::on_ui(ui_weak.clone(), move |ui| {
-                        if !ui.get_document_open() {
-                            return;
-                        }
-                        ui.set_document_blocks(document_blocks(&md));
-                        ui.set_document_state(1);
-                    });
-                    return;
-                }
-                Err(e) => {
-                    demar_vpn_core::app_log::append(&format!("[docs] load failed, retry: {e}"));
-                    std::thread::sleep(Duration::from_millis(1500));
-                    if !doc_still_open(&ui_weak) {
+    std::thread::spawn(move || loop {
+        match demar_vpn_core::legal::load(doc) {
+            Ok(md) => {
+                crate::ui_spawn::on_ui(ui_weak.clone(), move |ui| {
+                    if !ui.get_document_open() {
                         return;
                     }
+                    ui.set_document_blocks(document_blocks(&md));
+                    ui.set_document_state(1);
+                });
+                return;
+            }
+            Err(e) => {
+                demar_vpn_core::app_log::append(&format!("[docs] load failed, retry: {e}"));
+                std::thread::sleep(Duration::from_millis(1500));
+                if !doc_still_open(&ui_weak) {
+                    return;
                 }
             }
         }
@@ -142,7 +140,9 @@ pub fn wire(ui: &AppWindow) {
     {
         let ui_weak = ui.as_weak();
         ui.on_document_picked(move |i| {
-            let Some(doc) = LegalDocument::from_index(i) else { return };
+            let Some(doc) = LegalDocument::from_index(i) else {
+                return;
+            };
             if let Some(ui) = ui_weak.upgrade() {
                 ui.set_documents_open(false);
             }

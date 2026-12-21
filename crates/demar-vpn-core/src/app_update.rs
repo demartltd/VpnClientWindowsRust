@@ -374,10 +374,7 @@ fn cached_file(release: &WindowsRelease) -> Option<PathBuf> {
     if !target.is_file() || !stamp.is_file() {
         return None;
     }
-    let stamped = paths::read_text(&stamp)
-        .ok()?
-        .trim()
-        .to_ascii_lowercase();
+    let stamped = paths::read_text(&stamp).ok()?.trim().to_ascii_lowercase();
     if stamped == release.sha256 {
         Some(target)
     } else {
@@ -394,7 +391,10 @@ fn clear_cache(keep_asset: Option<&str>) {
         let name = e.file_name();
         let name = name.to_string_lossy();
         if let Some(keep) = keep_asset {
-            if name.to_ascii_lowercase().starts_with(&keep.to_ascii_lowercase()) {
+            if name
+                .to_ascii_lowercase()
+                .starts_with(&keep.to_ascii_lowercase())
+            {
                 continue;
             }
         }
@@ -436,10 +436,7 @@ pub fn schedule_next_launch() {
 pub fn apply_now() -> bool {
     let path = {
         let g = lock_recover(&INNER);
-        g.release
-            .as_ref()
-            .map(target_path)
-            .filter(|p| p.is_file())
+        g.release.as_ref().map(target_path).filter(|p| p.is_file())
     };
     let path = path.or_else(|| {
         let dir = paths::update_dir();
@@ -450,7 +447,9 @@ pub fn apply_now() -> bool {
         }
         fs::read_dir(dir).ok()?.flatten().find_map(|e| {
             let p = e.path();
-            (p.extension().and_then(|x| x.to_str()) == Some("exe")).then_some(p)
+            p.extension()
+                .is_some_and(|x| x.to_string_lossy().eq_ignore_ascii_case("exe"))
+                .then_some(p)
         })
     });
     match path {
@@ -496,16 +495,7 @@ fn shell_launch(exe: &Path, args: &str) -> Result<(), String> {
 
     let file = HSTRING::from(exe.as_os_str());
     let params = HSTRING::from(args);
-    let ret = unsafe {
-        ShellExecuteW(
-            None,
-            w!("open"),
-            &file,
-            &params,
-            None,
-            SW_SHOWNORMAL,
-        )
-    };
+    let ret = unsafe { ShellExecuteW(None, w!("open"), &file, &params, None, SW_SHOWNORMAL) };
     // > 32 = success (same as Win32 ShellExecute docs / C# UseShellExecute).
     if (ret.0 as isize) <= 32 {
         return Err(format!("ShellExecute failed: ret={ret:?}"));
@@ -522,11 +512,7 @@ fn try_delete(path: &Path) {
 }
 
 fn hex_lower(bytes: impl AsRef<[u8]>) -> String {
-    bytes
-        .as_ref()
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    bytes.as_ref().iter().map(|b| format!("{b:02x}")).collect()
 }
 
 fn io_err(e: impl std::fmt::Display) -> io::Error {
@@ -568,11 +554,17 @@ mod tests {
             download_url: "https://vpn.invalid/windows/download".into(),
         };
         // cached_file uses paths::update_dir — test stamp compare inline
-        let stamped = fs::read_to_string(&stamp).unwrap().trim().to_ascii_lowercase();
+        let stamped = fs::read_to_string(&stamp)
+            .unwrap()
+            .trim()
+            .to_ascii_lowercase();
         assert_eq!(stamped, release.sha256);
 
         fs::write(&stamp, "deadbeef").unwrap();
-        let stamped = fs::read_to_string(&stamp).unwrap().trim().to_ascii_lowercase();
+        let stamped = fs::read_to_string(&stamp)
+            .unwrap()
+            .trim()
+            .to_ascii_lowercase();
         assert_ne!(stamped, release.sha256);
         let _ = fs::remove_dir_all(&dir);
     }

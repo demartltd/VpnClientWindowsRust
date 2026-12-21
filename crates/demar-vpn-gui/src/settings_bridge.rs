@@ -98,8 +98,8 @@ fn load_egress_async(ui_weak: slint::Weak<AppWindow>) {
     let ui_geo = ui_weak.clone();
     std::thread::spawn(move || {
         use demar_vpn_core::network::{
-            censor_public_ipv4, fetch_geo, probe_all_hosts, probe_label, resolve_route, route_label,
-            should_use_tunnel, PROBE_HOSTS,
+            censor_public_ipv4, fetch_geo, probe_all_hosts, probe_label, resolve_route,
+            route_label, should_use_tunnel, PROBE_HOSTS,
         };
         use demar_vpn_core::vpn::{self as vpn, VpnStateKind};
 
@@ -145,10 +145,7 @@ fn load_egress_async(ui_weak: slint::Weak<AppWindow>) {
                     return;
                 }
                 let model = ui.get_egress_hosts();
-                if let Some(vec) = model
-                    .as_any()
-                    .downcast_ref::<VecModel<DeviceKv>>()
-                {
+                if let Some(vec) = model.as_any().downcast_ref::<VecModel<DeviceKv>>() {
                     if let Some(mut row) = vec.row_data(i) {
                         row.value = label.into();
                         if row.key.is_empty() {

@@ -366,7 +366,10 @@ mod tests {
         flush_for_test();
         let lines = snapshot();
         assert_eq!(lines.len(), MAX_LINES);
-        assert!(lines.last().unwrap().contains(&format!("line-{}", MAX_LINES + 39)));
+        assert!(lines
+            .last()
+            .unwrap()
+            .contains(&format!("line-{}", MAX_LINES + 39)));
         assert!(!lines.iter().any(|l| l.contains("line-0")));
         reset_for_test();
         let _ = fs::remove_file(path);
@@ -407,7 +410,10 @@ mod tests {
         bind_for_test(&path);
         let lines = snapshot();
         assert_eq!(lines.len(), MAX_LINES);
-        assert_eq!(fs::read_to_string(&path).unwrap().lines().count(), MAX_LINES);
+        assert_eq!(
+            fs::read_to_string(&path).unwrap().lines().count(),
+            MAX_LINES
+        );
         assert!(lines.last().unwrap().contains("seed-0600"));
         assert!(!lines.iter().any(|l| l.contains("seed-0001")));
         reset_for_test();

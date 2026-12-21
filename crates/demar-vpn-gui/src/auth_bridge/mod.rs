@@ -21,6 +21,8 @@ use crate::ui_spawn;
 use crate::win32;
 use crate::AppWindow;
 
+pub use crate::ui_alert::clear as clear_alert;
+pub use account::suppress_notify;
 pub use account::{
     apply_account_ui, bootstrap_async, check_version_async, evaluate_subscription_alerts,
     open_subscription_alert, start_background_refresh,
@@ -28,8 +30,6 @@ pub use account::{
 pub use handoff::{apply_uri, handle_auth_uri, poll_pending_handoff, start_handoff_poll};
 #[allow(unused_imports)]
 pub use login::{looks_like_email, open_login, reset_login, run_auth_bg, send_otp, AuthBg};
-pub use account::suppress_notify;
-pub use crate::ui_alert::clear as clear_alert;
 
 use account::{notify_suppressed, set_notify};
 use login::{looks_like_email as email_ok, CHALLENGE, REGISTERING};
@@ -219,10 +219,7 @@ pub fn wire(ui: &AppWindow) {
         ui.on_login_totp_submit(move || {
             let Some(ui) = ui_weak.upgrade() else { return };
             let code = ui.get_login_totp().trim().to_string();
-            let token = CHALLENGE
-                .lock()
-                .unwrap_or_else(|e| e.into_inner())
-                .clone();
+            let token = CHALLENGE.lock().unwrap_or_else(|e| e.into_inner()).clone();
             let Some(token) = token else { return };
             if code.len() < 6 {
                 return;
@@ -251,7 +248,7 @@ pub fn wire(ui: &AppWindow) {
             protocol::ensure_registered(
                 std::env::current_exe()
                     .ok()
-                    .and_then(|p| p.into_os_string().into_string().ok())
+                    .map(|p| p.to_string_lossy().into_owned())
                     .unwrap_or_default()
                     .as_str(),
             );

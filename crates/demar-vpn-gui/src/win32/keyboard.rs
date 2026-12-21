@@ -4,8 +4,8 @@ use windows::core::PCWSTR;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     ActivateKeyboardLayout, GetAsyncKeyState, GetKeyboardLayout, GetKeyboardState,
     LoadKeyboardLayoutW, MapVirtualKeyExW, ToUnicodeEx, ACTIVATE_KEYBOARD_LAYOUT_FLAGS, HKL,
-    KLF_ACTIVATE, KLF_NOTELLSHELL, MAPVK_VK_TO_VSC_EX, VK_CONTROL, VK_LCONTROL, VK_LMENU,
-    VK_MENU, VK_RCONTROL, VK_RMENU,
+    KLF_ACTIVATE, KLF_NOTELLSHELL, MAPVK_VK_TO_VSC_EX, VK_CONTROL, VK_LCONTROL, VK_LMENU, VK_MENU,
+    VK_RCONTROL, VK_RMENU,
 };
 
 const EN_US_KLID: PCWSTR = windows::core::w!("00000409");
@@ -33,7 +33,12 @@ pub fn ctrl_latin_letter() -> Option<char> {
         let mut state = [0u8; 256];
         let _ = GetKeyboardState(&mut state);
         for vk in [
-            VK_CONTROL.0, VK_LCONTROL.0, VK_RCONTROL.0, VK_MENU.0, VK_LMENU.0, VK_RMENU.0,
+            VK_CONTROL.0,
+            VK_LCONTROL.0,
+            VK_RCONTROL.0,
+            VK_MENU.0,
+            VK_LMENU.0,
+            VK_RMENU.0,
         ] {
             state[vk as usize] = 0;
         }
@@ -80,5 +85,6 @@ pub fn keyboard_restore() {
     let Some(raw) = prev.filter(|&h| h != 0) else {
         return;
     };
-    let _ = unsafe { ActivateKeyboardLayout(HKL(raw as *mut _), ACTIVATE_KEYBOARD_LAYOUT_FLAGS(0)) };
+    let _ =
+        unsafe { ActivateKeyboardLayout(HKL(raw as *mut _), ACTIVATE_KEYBOARD_LAYOUT_FLAGS(0)) };
 }

@@ -29,7 +29,11 @@ pub struct AlertSpec {
 }
 
 impl AlertSpec {
-    pub fn message(kind: i32, title: impl Into<SharedString>, body: impl Into<SharedString>) -> Self {
+    pub fn message(
+        kind: i32,
+        title: impl Into<SharedString>,
+        body: impl Into<SharedString>,
+    ) -> Self {
         Self {
             kind,
             title: title.into(),
@@ -117,5 +121,8 @@ pub fn present(ui: &AppWindow, spec: AlertSpec) {
 
 /// Message-only promo result — parity C# `DemarDialog.ShowMessageAsync`.
 pub fn present_promo_result(ui: &AppWindow, body: impl Into<SharedString>) {
-    present(ui, AlertSpec::message(ALERT_PROMO_RESULT, i18n::t("Promo code"), body));
+    present(
+        ui,
+        AlertSpec::message(ALERT_PROMO_RESULT, i18n::t("Promo code"), body),
+    );
 }

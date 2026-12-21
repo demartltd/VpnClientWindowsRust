@@ -3,9 +3,7 @@
 use serde_json::Value;
 
 use crate::app_log;
-use crate::domain::vpn::tun::{
-    exe, TunAppGroup, TunAppRef, TunCatalog, TunSiteGroup, TunSiteRef,
-};
+use crate::domain::vpn::tun::{exe, TunAppGroup, TunAppRef, TunCatalog, TunSiteGroup, TunSiteRef};
 use crate::http;
 
 const MAX_BYTES: usize = 2 * 1024 * 1024;
@@ -52,8 +50,12 @@ fn parse_app_groups(node: Option<&Value>) -> Vec<TunAppGroup> {
     };
     let mut list = Vec::new();
     for item in arr {
-        let Some(obj) = item.as_object() else { continue };
-        let Some(name) = http::opt_str(obj, "name") else { continue };
+        let Some(obj) = item.as_object() else {
+            continue;
+        };
+        let Some(name) = http::opt_str(obj, "name") else {
+            continue;
+        };
         list.push(TunAppGroup {
             id: TunAppGroup::id_for(&name),
             apps: parse_apps(obj.get("apps")),
@@ -71,8 +73,12 @@ fn parse_site_groups(node: Option<&Value>) -> Vec<TunSiteGroup> {
     };
     let mut list = Vec::new();
     for item in arr {
-        let Some(obj) = item.as_object() else { continue };
-        let Some(name) = http::opt_str(obj, "name") else { continue };
+        let Some(obj) = item.as_object() else {
+            continue;
+        };
+        let Some(name) = http::opt_str(obj, "name") else {
+            continue;
+        };
         list.push(TunSiteGroup {
             id: TunSiteGroup::id_for(&name),
             sites: parse_sites(obj.get("sites")),
@@ -90,7 +96,9 @@ fn parse_apps(node: Option<&Value>) -> Vec<TunAppRef> {
     };
     let mut list = Vec::new();
     for item in arr {
-        let Some(obj) = item.as_object() else { continue };
+        let Some(obj) = item.as_object() else {
+            continue;
+        };
         let id = exe::normalize(&http::opt_str(obj, "id").unwrap_or_default());
         if id.is_empty() {
             continue;
@@ -107,8 +115,12 @@ fn parse_sites(node: Option<&Value>) -> Vec<TunSiteRef> {
     };
     let mut list = Vec::new();
     for item in arr {
-        let Some(obj) = item.as_object() else { continue };
-        let Some(host) = http::opt_str(obj, "host") else { continue };
+        let Some(obj) = item.as_object() else {
+            continue;
+        };
+        let Some(host) = http::opt_str(obj, "host") else {
+            continue;
+        };
         let name = http::opt_str(obj, "name").unwrap_or_else(|| host.clone());
         list.push(TunSiteRef { host, name });
     }

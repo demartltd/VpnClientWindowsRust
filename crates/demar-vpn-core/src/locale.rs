@@ -18,9 +18,7 @@ pub const DE: &str = "de";
 pub const FR: &str = "fr";
 pub const HI: &str = "hi";
 
-pub const SUPPORTED: &[&str] = &[
-    EN, RU, UK, TR, UZ, ZH_HANS, ZH_HANT, KO, JA, ES, DE, FR, HI,
-];
+pub const SUPPORTED: &[&str] = &[EN, RU, UK, TR, UZ, ZH_HANS, ZH_HANT, KO, JA, ES, DE, FR, HI];
 
 struct Meta {
     tag: &'static str,
@@ -30,19 +28,71 @@ struct Meta {
 }
 
 const META: &[Meta] = &[
-    Meta { tag: EN, name: "English", flag_code: "us" },
-    Meta { tag: RU, name: "Русский", flag_code: "ru" },
-    Meta { tag: UK, name: "Українська", flag_code: "ua" },
-    Meta { tag: TR, name: "Türkçe", flag_code: "tr" },
-    Meta { tag: UZ, name: "Oʻzbekcha", flag_code: "uz" },
-    Meta { tag: ZH_HANS, name: "简体中文", flag_code: "cn" },
-    Meta { tag: ZH_HANT, name: "繁體中文", flag_code: "tw" },
-    Meta { tag: KO, name: "한국어", flag_code: "kr" },
-    Meta { tag: JA, name: "日本語", flag_code: "jp" },
-    Meta { tag: ES, name: "Español", flag_code: "es" },
-    Meta { tag: DE, name: "Deutsch", flag_code: "de" },
-    Meta { tag: FR, name: "Français", flag_code: "fr" },
-    Meta { tag: HI, name: "हिन्दी", flag_code: "in" },
+    Meta {
+        tag: EN,
+        name: "English",
+        flag_code: "us",
+    },
+    Meta {
+        tag: RU,
+        name: "Русский",
+        flag_code: "ru",
+    },
+    Meta {
+        tag: UK,
+        name: "Українська",
+        flag_code: "ua",
+    },
+    Meta {
+        tag: TR,
+        name: "Türkçe",
+        flag_code: "tr",
+    },
+    Meta {
+        tag: UZ,
+        name: "Oʻzbekcha",
+        flag_code: "uz",
+    },
+    Meta {
+        tag: ZH_HANS,
+        name: "简体中文",
+        flag_code: "cn",
+    },
+    Meta {
+        tag: ZH_HANT,
+        name: "繁體中文",
+        flag_code: "tw",
+    },
+    Meta {
+        tag: KO,
+        name: "한국어",
+        flag_code: "kr",
+    },
+    Meta {
+        tag: JA,
+        name: "日本語",
+        flag_code: "jp",
+    },
+    Meta {
+        tag: ES,
+        name: "Español",
+        flag_code: "es",
+    },
+    Meta {
+        tag: DE,
+        name: "Deutsch",
+        flag_code: "de",
+    },
+    Meta {
+        tag: FR,
+        name: "Français",
+        flag_code: "fr",
+    },
+    Meta {
+        tag: HI,
+        name: "हिन्दी",
+        flag_code: "in",
+    },
 ];
 
 static TAG: Mutex<String> = Mutex::new(String::new());
@@ -99,10 +149,7 @@ pub fn match_tag(raw: &str) -> Option<&'static str> {
             if tag.eq_ignore_ascii_case(cur) {
                 return Some(tag);
             }
-            if tag.len() == 2
-                && cur.len() >= 2
-                && tag.eq_ignore_ascii_case(&cur[..2])
-            {
+            if tag.len() == 2 && cur.len() >= 2 && tag.eq_ignore_ascii_case(&cur[..2]) {
                 return Some(tag);
             }
         }
@@ -163,7 +210,12 @@ pub fn uses_slavic_plurals() -> bool {
 }
 
 /// Pick one/few/many catalog key for count `n` (English: one vs many).
-pub fn plural_key(n: i32, one: &'static str, few: &'static str, many: &'static str) -> &'static str {
+pub fn plural_key(
+    n: i32,
+    one: &'static str,
+    few: &'static str,
+    many: &'static str,
+) -> &'static str {
     if !uses_slavic_plurals() {
         return if n == 1 { one } else { many };
     }
@@ -204,11 +256,7 @@ fn apply(next: &'static str, persist: bool) {
 fn read_saved() -> Result<Option<String>, std::io::Error> {
     match paths::read_text(&paths::locale_path()) {
         Ok(raw) => {
-            let s = raw
-                .trim()
-                .trim_start_matches('\u{feff}')
-                .trim()
-                .to_string();
+            let s = raw.trim().trim_start_matches('\u{feff}').trim().to_string();
             Ok((!s.is_empty()).then_some(s))
         }
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),

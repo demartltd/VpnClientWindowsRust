@@ -16,8 +16,8 @@ pub mod legal;
 pub mod locale;
 pub mod network;
 pub mod paths;
-mod persist;
 pub mod pay;
+mod persist;
 pub mod protocol;
 pub mod run_at_startup;
 pub mod servers;
@@ -31,6 +31,7 @@ pub mod vpn;
 pub mod vpn_account;
 pub mod win_cmd;
 pub mod windows_release;
+pub mod wintun;
 
 pub use auth::api as auth_api;
 pub use auth::repo as auth_repo;

@@ -72,10 +72,7 @@ fn fetch(url: &str) -> Result<String, String> {
         .call()
         .map_err(|e| e.to_string())?;
     let status = resp.status().as_u16();
-    let bytes = resp
-        .into_body()
-        .read_to_vec()
-        .map_err(|e| e.to_string())?;
+    let bytes = resp.into_body().read_to_vec().map_err(|e| e.to_string())?;
     decode(status, &bytes)
 }
 
@@ -90,7 +87,9 @@ pub fn load(doc: LegalDocument) -> Result<String, String> {
     }
     let md = fetch(doc.url())?;
     let mut guard = cache();
-    guard.get_or_insert_with(HashMap::new).insert(doc, md.clone());
+    guard
+        .get_or_insert_with(HashMap::new)
+        .insert(doc, md.clone());
     Ok(md)
 }
 
@@ -99,17 +98,23 @@ pub fn load(doc: LegalDocument) -> Result<String, String> {
 pub enum DocChunk {
     Text(String),
     /// AT1=1 … AT3=3 — rendered larger / semibold like WinUI.
-    Heading { level: u8, text: String },
+    Heading {
+        level: u8,
+        text: String,
+    },
     /// Thematic break `---` → 1px rule.
     Rule,
-    TableRow { header: bool, col0: String, col1: String },
+    TableRow {
+        header: bool,
+        col0: String,
+        col1: String,
+    },
 }
 
 fn is_table_sep(line: &str) -> bool {
     let t = line.trim();
     t.contains('|')
-        && t.chars()
-            .all(|c| matches!(c, '|' | ':' | '-' | ' '))
+        && t.chars().all(|c| matches!(c, '|' | ':' | '-' | ' '))
         && t.chars().filter(|&c| c == '-').count() >= 2
 }
 
@@ -119,10 +124,7 @@ fn is_rule(line: &str) -> bool {
         return false;
     }
     let marks: String = t.chars().filter(|c| !c.is_whitespace()).collect();
-    marks.len() >= 3
-        && marks
-            .chars()
-            .all(|c| c == '-' || c == '*' || c == '_')
+    marks.len() >= 3 && marks.chars().all(|c| c == '-' || c == '*' || c == '_')
 }
 
 fn heading_line(line: &str) -> Option<(u8, &str)> {

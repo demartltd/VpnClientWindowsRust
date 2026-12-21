@@ -76,11 +76,15 @@ impl Snackbar {
         ui.set_snack_open(true);
         let secs = if kind == Kind::Error { 6 } else { 3 };
         let ui_weak = self.ui.clone();
-        self.timer.start(TimerMode::SingleShot, Duration::from_secs(secs), move || {
-            if let Some(ui) = ui_weak.upgrade() {
-                ui.set_snack_open(false);
-            }
-        });
+        self.timer.start(
+            TimerMode::SingleShot,
+            Duration::from_secs(secs),
+            move || {
+                if let Some(ui) = ui_weak.upgrade() {
+                    ui.set_snack_open(false);
+                }
+            },
+        );
     }
 
     pub fn show_info(&mut self, text: impl Into<String>) {

@@ -6,8 +6,8 @@ use slint::ComponentHandle;
 use crate::AppWindow;
 
 use super::{
-    do_pay, open_checkout, open_compare, purchase_intent_for_account, refresh_checkout_ui,
-    set_str, show_checkout_promo_alert, CURRENCY, PERIOD, TIER,
+    do_pay, open_checkout, open_compare, purchase_intent_for_account, refresh_checkout_ui, set_str,
+    show_checkout_promo_alert, CURRENCY, PERIOD, TIER,
 };
 
 pub fn wire(ui: &AppWindow) {

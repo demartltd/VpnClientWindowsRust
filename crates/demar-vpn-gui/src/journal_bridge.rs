@@ -77,9 +77,9 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
             let body = demar_vpn_core::app_log::read_persisted_utf8();
             let trimmed = body.trim();
             if trimmed.is_empty() {
-                snacks
-                    .borrow_mut()
-                    .show_info(demar_vpn_core::i18n::t("Journal is empty — nothing to share."));
+                snacks.borrow_mut().show_info(demar_vpn_core::i18n::t(
+                    "Journal is empty — nothing to share.",
+                ));
                 return;
             }
             win32::set_clipboard_text(trimmed);

@@ -34,9 +34,19 @@ static FAILS: AtomicU32 = AtomicU32::new(0);
 static CLEAR_LIVE: AtomicBool = AtomicBool::new(false);
 static DIRTY: AtomicBool = AtomicBool::new(false);
 
-const RPC_START_MS: u64 = 20_000;
-const RPC_SHORT_MS: u64 = 5_000;
 const ACCEPT_POLL_MS: u64 = 50;
+
+fn rpc_start() -> Duration {
+    Duration::from_millis(ConnectTimeouts::RPC_START_MS as u64)
+}
+
+fn rpc_short() -> Duration {
+    Duration::from_millis(ConnectTimeouts::RPC_SHORT_MS as u64)
+}
+
+fn daemon_timeout() -> Duration {
+    Duration::from_millis(ConnectTimeouts::DAEMON_MS as u64)
+}
 
 fn live() -> std::sync::MutexGuard<'static, Option<Live>> {
     lock_recover(&LIVE)
@@ -89,7 +99,9 @@ pub fn warm_start(timeout: Duration) -> Result<(), String> {
 /// Intentional core restart (Throne `resetCore`): kill daemon, spawn fresh IPC.
 pub fn restart_daemon(timeout: Duration) -> Result<(), String> {
     teardown_daemon();
-    thread::sleep(Duration::from_millis(ConnectTimeouts::CORE_INTENT_DELAY_MS as u64));
+    thread::sleep(Duration::from_millis(
+        ConnectTimeouts::CORE_INTENT_DELAY_MS as u64,
+    ));
     elevation::ensure_grant()?;
     connect_daemon(timeout)
 }
@@ -117,7 +129,7 @@ fn teardown_daemon() {
             );
             let _ = tx.send(());
         });
-        if rx.recv_timeout(Duration::from_millis(RPC_SHORT_MS)).is_err() {
+        if rx.recv_timeout(rpc_short()).is_err() {
             // Worker still holds the stream; kill daemon so read unblocks and drops.
             elevation::stop_elevated_task();
             thread::spawn(move || {
@@ -169,7 +181,7 @@ fn connect_daemon(timeout: Duration) -> Result<(), String> {
         stream,
         proto::method::HELLO,
         proto::Empty {},
-        Duration::from_millis(RPC_SHORT_MS),
+        rpc_short(),
     )?;
     let gen = GEN.fetch_add(1, Ordering::SeqCst) + 1;
     app_log::append(&format!(
@@ -272,9 +284,7 @@ fn frame_broken(e: &FrameError) -> bool {
 fn io_broken(e: &io::Error) -> bool {
     matches!(
         e.kind(),
-        io::ErrorKind::BrokenPipe
-            | io::ErrorKind::ConnectionReset
-            | io::ErrorKind::UnexpectedEof
+        io::ErrorKind::BrokenPipe | io::ErrorKind::ConnectionReset | io::ErrorKind::UnexpectedEof
     ) || matches!(e.raw_os_error(), Some(232 | 109))
 }
 
@@ -294,7 +304,7 @@ fn schedule_rebind() {
             return;
         }
         app_log::append("[vpn] soft rebind after ipc loss");
-        if let Err(e) = ensure_connected(Duration::from_secs(20)) {
+        if let Err(e) = ensure_connected(daemon_timeout()) {
             app_log::append(&format!("[vpn] soft rebind failed: {e}"));
         }
     });
@@ -364,7 +374,9 @@ where
     R: Send + 'static,
     F: FnOnce(&mut Live) -> Result<R, String> + Send + 'static,
 {
-    let mut taken = live().take().ok_or_else(|| "daemon not connected".to_string())?;
+    let mut taken = live()
+        .take()
+        .ok_or_else(|| "daemon not connected".to_string())?;
     let (tx, rx) = std::sync::mpsc::channel();
     thread::spawn(move || {
         let result = f(&mut taken);
@@ -396,7 +408,7 @@ where
 
 pub fn start_config(config_json: &str) -> Result<proto::StartRsp, String> {
     let config_json = config_json.to_string();
-    with_live_timeout(Duration::from_millis(RPC_START_MS), move |l| {
+    with_live_timeout(rpc_start(), move |l| {
         call_sync(
             &mut l.stream,
             proto::method::START,
@@ -406,14 +418,14 @@ pub fn start_config(config_json: &str) -> Result<proto::StartRsp, String> {
 }
 
 pub fn stop_core() -> Result<(), String> {
-    with_live_timeout(Duration::from_millis(RPC_SHORT_MS), |l| {
+    with_live_timeout(rpc_short(), |l| {
         let _: proto::Empty = call_sync(&mut l.stream, proto::method::STOP, &proto::Empty {})?;
         Ok(())
     })
 }
 
 pub fn query_stats() -> Result<proto::StatsRsp, String> {
-    with_live_timeout(Duration::from_millis(RPC_SHORT_MS), |l| {
+    with_live_timeout(rpc_short(), |l| {
         call_sync(&mut l.stream, proto::method::QUERY_STATS, &proto::Empty {})
     })
 }

@@ -333,7 +333,13 @@ mod tests {
     fn default_tier() {
         assert_eq!(CheckoutIntent::Buy.default_tier(Some("free")), "plus");
         assert_eq!(CheckoutIntent::Renew.default_tier(Some("vip")), "vip");
-        assert_eq!(CheckoutIntent::UpgradeTraffic.default_tier(Some("plus")), "vip");
-        assert_eq!(CheckoutIntent::UpgradeTraffic.default_tier(Some("free")), "plus");
+        assert_eq!(
+            CheckoutIntent::UpgradeTraffic.default_tier(Some("plus")),
+            "vip"
+        );
+        assert_eq!(
+            CheckoutIntent::UpgradeTraffic.default_tier(Some("free")),
+            "plus"
+        );
     }
 }

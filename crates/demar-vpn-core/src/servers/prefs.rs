@@ -88,7 +88,13 @@ fn load_disabled_set<T: Copy + Eq + std::hash::Hash>(
 }
 
 fn load_disabled_tiers(root: &serde_json::Map<String, Value>) -> HashSet<ServerTier> {
-    load_disabled_set(root, "disabled_tiers", "tiers", "known_tiers", parse_tier_set)
+    load_disabled_set(
+        root,
+        "disabled_tiers",
+        "tiers",
+        "known_tiers",
+        parse_tier_set,
+    )
 }
 
 fn load_disabled_protocols(root: &serde_json::Map<String, Value>) -> HashSet<ServerProtocol> {
@@ -139,10 +145,7 @@ fn save(g: &State) {
 }
 
 fn enabled_tiers(g: &State) -> HashSet<ServerTier> {
-    all_tiers()
-        .difference(&g.disabled_tiers)
-        .copied()
-        .collect()
+    all_tiers().difference(&g.disabled_tiers).copied().collect()
 }
 
 fn enabled_protocols(g: &State) -> HashSet<ServerProtocol> {
@@ -231,10 +234,7 @@ pub fn reset_filters() {
 }
 
 /// §4 — true when any currently visible chip is off.
-pub fn filters_active(
-    visible_tiers: &[ServerTier],
-    visible_protocols: &[ServerProtocol],
-) -> bool {
+pub fn filters_active(visible_tiers: &[ServerTier], visible_protocols: &[ServerProtocol]) -> bool {
     let mut g = gate();
     ensure_loaded(&mut g);
     let on_t = enabled_tiers(&g);

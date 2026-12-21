@@ -66,7 +66,7 @@ fn main() -> Result<(), slint::PlatformError> {
     demar_vpn_core::protocol::ensure_registered(
         std::env::current_exe()
             .ok()
-            .and_then(|p| p.into_os_string().into_string().ok())
+            .map(|p| p.to_string_lossy().into_owned())
             .unwrap_or_default()
             .as_str(),
     );
@@ -77,9 +77,8 @@ fn main() -> Result<(), slint::PlatformError> {
             .map(|c| SharedString::from(c.to_string()))
             .unwrap_or_default()
     });
-    ui.global::<FieldLimits>().on_take(|s, n| {
-        s.chars().take(n.max(0) as usize).collect::<String>().into()
-    });
+    ui.global::<FieldLimits>()
+        .on_take(|s, n| s.chars().take(n.max(0) as usize).collect::<String>().into());
     ui.global::<FieldLimits>().on_digits(|s| {
         s.chars()
             .filter(|c| c.is_ascii_digit())
@@ -155,8 +154,7 @@ fn main() -> Result<(), slint::PlatformError> {
     win32::activate_window(ui.window());
     {
         let args: Vec<String> = std::env::args().skip(1).collect();
-        if let Some(uri) =
-            demar_vpn_core::protocol::find_demar_uri(args.iter().map(String::as_str))
+        if let Some(uri) = demar_vpn_core::protocol::find_demar_uri(args.iter().map(String::as_str))
         {
             let _ = auth_bridge::apply_uri(&ui, &uri);
         } else {

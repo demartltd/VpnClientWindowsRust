@@ -212,7 +212,9 @@ fn read_status_body(
     Ok((status, raw))
 }
 
-fn finish(result: Result<ureq::http::Response<ureq::Body>, ureq::Error>) -> Result<Map<String, Value>, ApiError> {
+fn finish(
+    result: Result<ureq::http::Response<ureq::Body>, ureq::Error>,
+) -> Result<Map<String, Value>, ApiError> {
     let (status, raw) = read_status_body(result)?;
     let json = parse_object(&raw);
     if !(200..300).contains(&status) {

@@ -82,7 +82,10 @@ pub(super) fn pack_rows(chips: Vec<TunChip>, can_remove: bool, max_w: f32) -> Mo
     ModelRc::new(VecModel::from(rows))
 }
 
-pub(super) fn pack_plain(labels: impl IntoIterator<Item = String>, max_w: f32) -> ModelRc<TunChipRow> {
+pub(super) fn pack_plain(
+    labels: impl IntoIterator<Item = String>,
+    max_w: f32,
+) -> ModelRc<TunChipRow> {
     pack_rows(labels.into_iter().map(plain_chip).collect(), true, max_w)
 }
 

@@ -107,7 +107,12 @@ impl SingBoxConnectPlan {
         if let Some(d) = down_mbps.filter(|&v| v > 0) {
             outbound.insert("down_mbps".into(), json!(d));
         }
-        of(server, outbound, bootstrap_domains(server, tls_server_name), bypass)
+        of(
+            server,
+            outbound,
+            bootstrap_domains(server, tls_server_name),
+            bypass,
+        )
     }
 
     fn trojan(profile: &ProxyProfile, bypass: &[ApiBypassRuleSet]) -> Self {
@@ -133,7 +138,12 @@ impl SingBoxConnectPlan {
         );
         outbound.insert("multiplex".into(), json!({"enabled": true}));
         outbound.insert("domain_resolver".into(), domain_resolver());
-        of(server, outbound, bootstrap_domains(server, tls_server_name), bypass)
+        of(
+            server,
+            outbound,
+            bootstrap_domains(server, tls_server_name),
+            bypass,
+        )
     }
 
     fn vless_reality(profile: &ProxyProfile, bypass: &[ApiBypassRuleSet]) -> Self {
@@ -277,11 +287,12 @@ mod tests {
             password: "pw".into(),
             tls_server_name: "sni".into(),
         };
-        let plan = SingBoxConnectPlan::from_profile(&p, &[])
-            .with_resolved_uplink("1.2.3.4");
+        let plan = SingBoxConnectPlan::from_profile(&p, &[]).with_resolved_uplink("1.2.3.4");
         assert_eq!(plan.uplink_host, "tr.example.com");
         assert_eq!(plan.proxy_outbound["server"], "1.2.3.4");
-        assert!(plan.proxy_outbound["multiplex"]["enabled"].as_bool().unwrap());
+        assert!(plan.proxy_outbound["multiplex"]["enabled"]
+            .as_bool()
+            .unwrap());
     }
 
     #[test]

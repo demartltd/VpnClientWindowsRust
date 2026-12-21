@@ -31,6 +31,8 @@ demar_vpn_windows_rust/
 │   │       ├── vpn/               # config_builder / rule_sets / controller / supervisor / state
 │   │       ├── ipc/               # named-pipe frames + protocol (GUI↔daemon)
 │   │       ├── elevation/         # grant + Scheduled Task (lean Throne)
+│   │       ├── wintun.rs          # netsh delete DemarVPN + wait gone
+│   │       ├── win_cmd.rs         # CREATE_NO_WINDOW + XML UTF-16 helpers
 │   │       ├── tun_settings.rs    # tun_settings.json (shared C#) + EffectiveBypass
 │   │       ├── tun_groups.rs      # GET /tun → windows[] + sites[]
 │   │       ├── subscription_alert.rs
@@ -50,9 +52,8 @@ demar_vpn_windows_rust/
 │   ├── demar-vpn-daemon/          # bin demar-vpn-daemon — supervises sing-box (Throne-style)
 │   │   └── src/
 │   │       ├── main.rs            # --elevated-helper grant | --elevated core
-│   │       ├── engine.rs          # sing-box JobObject + diag wait
-│   │       ├── rpc.rs             # named-pipe client + RPC
-│   │       └── wintun.rs          # netsh delete DemarVPN
+│   │       ├── engine.rs          # sing-box JobObject + diag wait + TUN prepare/retry
+│   │       └── rpc.rs             # named-pipe client + RPC
 │   └── demar-vpn-gui/             # cargo bin DemarVPN → DemarVPN.exe
 │       ├── build.rs               # Slint + winresource (AppIcon.ico)
 │       ├── assets/                # AppIcon.ico

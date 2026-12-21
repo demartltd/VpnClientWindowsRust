@@ -161,21 +161,19 @@ pub fn bootstrap_async(ui_weak: Weak<AppWindow>) {
 
 /// 10‑min loop: full `refresh_session_data` (updates + session) — parity C# `StartBackgroundRefresh`.
 pub fn start_background_refresh(ui_weak: Weak<AppWindow>) {
-    thread::spawn(move || {
-        loop {
-            let (result, latest) = demar_vpn_core::servers::vpn::refresh_session_data(false);
-            let ui_weak = ui_weak.clone();
-            let _ = slint::invoke_from_event_loop(move || {
-                let Some(ui) = ui_weak.upgrade() else { return };
-                update_bridge::after_tick(&ui, latest);
-                if matches!(&result, Err(e) if e.is_session_invalid()) {
-                    session_ux::invalidate_session(&ui);
-                } else {
-                    session_ux::refresh_signed_in_ui(&ui);
-                }
-            });
-            thread::sleep(demar_vpn_core::servers::SESSION_DATA_TTL);
-        }
+    thread::spawn(move || loop {
+        let (result, latest) = demar_vpn_core::servers::vpn::refresh_session_data(false);
+        let ui_weak = ui_weak.clone();
+        let _ = slint::invoke_from_event_loop(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            update_bridge::after_tick(&ui, latest);
+            if matches!(&result, Err(e) if e.is_session_invalid()) {
+                session_ux::invalidate_session(&ui);
+            } else {
+                session_ux::refresh_signed_in_ui(&ui);
+            }
+        });
+        thread::sleep(demar_vpn_core::servers::SESSION_DATA_TTL);
     });
 }
 

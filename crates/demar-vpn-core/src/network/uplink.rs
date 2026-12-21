@@ -41,10 +41,7 @@ pub fn resolve_detailed(host: &str) -> ResolveResult {
         .filter(|v| !v.is_empty())
         .cloned()
     {
-        return ResolveResult {
-            ips,
-            error: None,
-        };
+        return ResolveResult { ips, error: None };
     }
     let mut last_err = None;
     for attempt in 0..2 {
@@ -53,10 +50,7 @@ pub fn resolve_detailed(host: &str) -> ResolveResult {
                 cache()
                     .get_or_insert_with(HashMap::new)
                     .insert(key.clone(), ips.clone());
-                return ResolveResult {
-                    ips,
-                    error: None,
-                };
+                return ResolveResult { ips, error: None };
             }
             Ok(_) => last_err = Some("empty".into()),
             Err(e) => last_err = Some(e),
@@ -65,11 +59,7 @@ pub fn resolve_detailed(host: &str) -> ResolveResult {
             std::thread::sleep(Duration::from_millis(100));
         }
     }
-    if let Some(ips) = cache()
-        .get_or_insert_with(HashMap::new)
-        .get(&key)
-        .cloned()
-    {
+    if let Some(ips) = cache().get_or_insert_with(HashMap::new).get(&key).cloned() {
         return ResolveResult {
             ips,
             error: last_err,
@@ -123,11 +113,7 @@ pub fn tcp_open(host: &str, port: u16, timeout: Duration) -> bool {
 }
 
 pub fn diag_port_open(timeout: Duration) -> bool {
-    tcp_open(
-        SingBoxDiag::LISTEN_HOST,
-        SingBoxDiag::LISTEN_PORT,
-        timeout,
-    )
+    tcp_open(SingBoxDiag::LISTEN_HOST, SingBoxDiag::LISTEN_PORT, timeout)
 }
 
 pub fn wait_diag_closed(budget_ms: u32) {
@@ -184,14 +170,13 @@ fn connect_attempt(target_host: &str, timeout: Duration) -> Result<(), String> {
         .map_err(|e| e.to_string())?
         .next()
         .ok_or_else(|| "no addr".to_string())?;
-    let mut stream =
-        TcpStream::connect_timeout(&sa, timeout).map_err(|e| e.to_string())?;
+    let mut stream = TcpStream::connect_timeout(&sa, timeout).map_err(|e| e.to_string())?;
     let _ = stream.set_read_timeout(Some(timeout));
     let _ = stream.set_write_timeout(Some(timeout));
-    let req = format!(
-        "CONNECT {target_host}:443 HTTP/1.1\r\nHost: {target_host}:443\r\n\r\n"
-    );
-    stream.write_all(req.as_bytes()).map_err(|e| e.to_string())?;
+    let req = format!("CONNECT {target_host}:443 HTTP/1.1\r\nHost: {target_host}:443\r\n\r\n");
+    stream
+        .write_all(req.as_bytes())
+        .map_err(|e| e.to_string())?;
     let mut buf = [0u8; 256];
     let n = stream.read(&mut buf).map_err(|e| e.to_string())?;
     let _ = stream.shutdown(Shutdown::Both);

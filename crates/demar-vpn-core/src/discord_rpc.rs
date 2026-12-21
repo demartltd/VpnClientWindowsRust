@@ -29,8 +29,5 @@ pub fn init() {
 
 pub fn set(enabled: bool) {
     ENABLED.store(enabled, Ordering::SeqCst);
-    let _ = paths::write_text(
-        &paths::discord_rpc_path(),
-        if enabled { "1" } else { "0" },
-    );
+    let _ = paths::write_text(&paths::discord_rpc_path(), if enabled { "1" } else { "0" });
 }

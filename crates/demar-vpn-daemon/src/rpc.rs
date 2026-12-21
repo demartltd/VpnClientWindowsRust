@@ -129,8 +129,7 @@ fn connect_pipe(pipe_name: &str) -> Result<DuplexPipeStream<pipe_mode::Bytes>, S
 }
 
 fn wait_rebind(old_pipe: &str, old_gui: u32) -> Result<(String, u32), String> {
-    let deadline =
-        Instant::now() + Duration::from_millis(ConnectTimeouts::REBIND_MS as u64);
+    let deadline = Instant::now() + Duration::from_millis(ConnectTimeouts::REBIND_MS as u64);
     while Instant::now() < deadline {
         if SHUTDOWN.load(Ordering::SeqCst) {
             return Err("shutdown during rebind".into());
@@ -218,18 +217,16 @@ fn spawn_parent_watch(gui_pid: u32, gen: u32) {
 }
 
 fn spawn_traffic_loop() {
-    thread::spawn(|| {
-        loop {
-            if SHUTDOWN.load(Ordering::SeqCst) && engine::already_stopped() {
-                return;
-            }
-            if engine::is_running() {
-                if let Some((up, down)) = poll_clash_traffic() {
-                    engine::set_stats(up, down);
-                }
-            }
-            thread::sleep(Duration::from_millis(500));
+    thread::spawn(|| loop {
+        if SHUTDOWN.load(Ordering::SeqCst) && engine::already_stopped() {
+            return;
         }
+        if engine::is_running() {
+            if let Some((up, down)) = poll_clash_traffic() {
+                engine::set_stats(up, down);
+            }
+        }
+        thread::sleep(Duration::from_millis(500));
     });
 }
 

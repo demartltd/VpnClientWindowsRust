@@ -57,8 +57,7 @@ fn sync_server_rows(ui: &AppWindow, rows: Vec<ServerRowData>) {
     let model = ui.get_server_rows();
     if let Some(vm) = model.as_any().downcast_ref::<VecModel<ServerRowData>>() {
         let n = vm.row_count();
-        if n == rows.len()
-            && (0..n).all(|i| vm.row_data(i).is_some_and(|old| old.id == rows[i].id))
+        if n == rows.len() && (0..n).all(|i| vm.row_data(i).is_some_and(|old| old.id == rows[i].id))
         {
             for (i, row) in rows.into_iter().enumerate() {
                 let dirty = vm.row_data(i).is_none_or(|old| {
@@ -216,10 +215,7 @@ fn refresh_details_if_open(ui: &AppWindow) {
     if !ui.get_details_open() {
         return;
     }
-    let id = DETAILS_ID
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
-        .clone();
+    let id = DETAILS_ID.lock().unwrap_or_else(|e| e.into_inner()).clone();
     let Some(id) = id else { return };
     if let Some(p) = controller::servers().into_iter().find(|s| s.id == id) {
         fill_details(ui, &p);
@@ -308,7 +304,6 @@ pub fn refresh_async(ui_weak: Weak<AppWindow>, probe: bool) {
 }
 
 pub fn wire(ui: &AppWindow) {
-
     {
         let ui_weak = ui.as_weak();
         ui.on_tab_changed(move |tab| {
@@ -422,7 +417,9 @@ pub fn wire(ui: &AppWindow) {
             let id = id.as_str();
             let servers = controller::servers();
             if kind == "tier" {
-                let Some(t) = ServerTier::parse(id) else { return };
+                let Some(t) = ServerTier::parse(id) else {
+                    return;
+                };
                 let mut set = prefs::tiers();
                 if !set.remove(&t) {
                     set.insert(t);
@@ -433,7 +430,9 @@ pub fn wire(ui: &AppWindow) {
                 }
                 prefs::set_tiers(set);
             } else {
-                let Some(p) = ServerProtocol::parse(id) else { return };
+                let Some(p) = ServerProtocol::parse(id) else {
+                    return;
+                };
                 let mut set = prefs::protocols();
                 if !set.remove(&p) {
                     set.insert(p);
@@ -459,10 +458,7 @@ pub fn wire(ui: &AppWindow) {
         let ui_weak = ui.as_weak();
         ui.on_details_favorite_toggled(move || {
             let Some(ui) = ui_weak.upgrade() else { return };
-            let id = DETAILS_ID
-                .lock()
-                .unwrap_or_else(|e| e.into_inner())
-                .clone();
+            let id = DETAILS_ID.lock().unwrap_or_else(|e| e.into_inner()).clone();
             let Some(id) = id else { return };
             prefs::toggle_favorite(&id);
             apply_ui(&ui);
@@ -530,7 +526,11 @@ pub fn wire(ui: &AppWindow) {
                 }
             }
         }
-        if dirty || vpn_dirty || controller::loading() != ui.get_servers_loading() || tick.get() % 5 == 0 {
+        if dirty
+            || vpn_dirty
+            || controller::loading() != ui.get_servers_loading()
+            || tick.get() % 5 == 0
+        {
             apply_ui(&ui);
             apply_vpn_ui(&ui);
         }

@@ -34,5 +34,5 @@ pub fn open_url(url: &str) {
 
 pub fn open_folder(path: &Path) -> bool {
     let _ = std::fs::create_dir_all(path);
-    path.to_str().is_some_and(open_shell)
+    open_shell(&path.to_string_lossy())
 }

@@ -79,16 +79,23 @@ fn try_ensure_task(exe: &Path) -> bool {
   <Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><Enabled>true</Enabled></Settings>
   <Actions Context="Author"><Exec><Command>{cmd}</Command><WorkingDirectory>{wd}</WorkingDirectory></Exec></Actions>
 </Task>"#,
-        user = xml_esc(&user),
-        cmd = xml_esc(&exe.to_string_lossy()),
-        wd = xml_esc(&work_dir.to_string_lossy()),
+        user = win_cmd::xml_esc(&user),
+        cmd = win_cmd::xml_esc(&exe.to_string_lossy()),
+        wd = win_cmd::xml_esc(&work_dir.to_string_lossy()),
     );
 
     let path = std::env::temp_dir().join("demar-autostart.xml");
-    if write_utf16_le(&path, &xml).is_err() {
+    if win_cmd::write_utf16_le(&path, &xml).is_err() {
         return false;
     }
-    let ok = schtasks(&["/Create", "/TN", TASK_NAME, "/XML", &path.to_string_lossy(), "/F"]) == 0;
+    let ok = schtasks(&[
+        "/Create",
+        "/TN",
+        TASK_NAME,
+        "/XML",
+        &path.to_string_lossy(),
+        "/F",
+    ]) == 0;
     let _ = std::fs::remove_file(&path);
     if !ok {
         app_log::append("run-at-startup task register failed: schtasks exit");
@@ -145,21 +152,6 @@ fn current_user() -> String {
     } else {
         format!("{dom}\\{user}")
     }
-}
-
-fn write_utf16_le(path: &Path, xml: &str) -> std::io::Result<()> {
-    let mut bytes = vec![0xFFu8, 0xFE];
-    for u in xml.encode_utf16() {
-        bytes.extend_from_slice(&u.to_le_bytes());
-    }
-    std::fs::write(path, bytes)
-}
-
-fn xml_esc(s: &str) -> String {
-    s.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
 }
 
 /// Absolute path without `\\?\` (parity C# `Path.GetFullPath` for schtasks).

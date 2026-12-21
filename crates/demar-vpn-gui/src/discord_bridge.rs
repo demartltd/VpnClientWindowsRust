@@ -92,10 +92,7 @@ fn worker(rx: mpsc::Receiver<()>) {
             break;
         }
         want = demar_vpn_core::discord_rpc::effectively_enabled();
-        let Some(id) = demar_vpn_core::http::env()
-            .discord_rpc_client_id
-            .clone()
-        else {
+        let Some(id) = demar_vpn_core::http::env().discord_rpc_client_id.clone() else {
             clear(&mut client);
             want = false;
             continue;

@@ -2,13 +2,13 @@ use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, Ordering};
 
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use slint::{PhysicalPosition, PhysicalSize, Window, WindowPosition, WindowSize};
+use windows::core::HSTRING;
 use windows::Win32::Foundation::{HWND, RECT};
+use windows::Win32::Foundation::{LPARAM, WPARAM};
 use windows::Win32::Graphics::Dwm::{
     DwmExtendFrameIntoClientArea, DwmSetWindowAttribute, DWMNCRP_ENABLED, DWMWA_NCRENDERING_POLICY,
 };
 use windows::Win32::UI::Controls::MARGINS;
-use windows::core::HSTRING;
-use windows::Win32::Foundation::{LPARAM, WPARAM};
 use windows::Win32::UI::Shell::ExtractIconExW;
 use windows::Win32::UI::WindowsAndMessaging::{
     GetForegroundWindow, GetWindowLongPtrW, SendMessageW, SetWindowLongPtrW, SystemParametersInfoW,
@@ -79,7 +79,9 @@ pub fn activate_window(window: &Window) {
 /// Taskbar / Alt+Tab via ExtractIconExW → WM_SETICON (ICON_BIG + ICON_SMALL).
 pub fn apply_app_icon(window: &Window) {
     let Some(hwnd) = hwnd(window) else { return };
-    let Ok(exe) = std::env::current_exe() else { return };
+    let Ok(exe) = std::env::current_exe() else {
+        return;
+    };
     let path = HSTRING::from(exe.as_os_str());
     let mut large = HICON::default();
     let mut small = HICON::default();
@@ -211,8 +213,7 @@ fn baseline_size(w: u32, h: u32) {
 pub fn tick_persist_size(window: &Window) {
     let s = window.size();
     let (w, h) = (s.width, s.height);
-    let changed =
-        SEEN_W.swap(w, Ordering::Relaxed) != w || SEEN_H.swap(h, Ordering::Relaxed) != h;
+    let changed = SEEN_W.swap(w, Ordering::Relaxed) != w || SEEN_H.swap(h, Ordering::Relaxed) != h;
     if changed {
         SIZE_DIRTY.store(true, Ordering::Relaxed);
         SIZE_IDLE.store(0, Ordering::Relaxed);

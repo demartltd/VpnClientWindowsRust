@@ -8,9 +8,7 @@ mod timeouts;
 pub mod tun;
 
 pub use plan::{is_hostname, is_literal_ipv4, SingBoxConnectPlan, SingBoxTunOptions};
-pub use profile::{
-    ApiBypassRuleSet, ProxyProfile, ServerProfile, ServerProtocol, ServerTier,
-};
+pub use profile::{ApiBypassRuleSet, ProxyProfile, ServerProfile, ServerProtocol, ServerTier};
 pub use reach::{ServerReachState, ServerReachStatus};
 pub use tags::{SingBoxTags, TunInterface};
 pub use timeouts::{ConnectTimeouts, SingBoxDiag};

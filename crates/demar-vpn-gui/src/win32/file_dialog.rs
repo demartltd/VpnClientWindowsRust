@@ -7,9 +7,7 @@ use windows::Win32::UI::Controls::Dialogs::{
 pub fn pick_exe() -> Option<String> {
     let mut buf = vec![0u16; 520];
     // "Executable\0*.exe\0All\0*.*\0\0"
-    let filter: Vec<u16> = "Executable\0*.exe\0All\0*.*\0\0"
-        .encode_utf16()
-        .collect();
+    let filter: Vec<u16> = "Executable\0*.exe\0All\0*.*\0\0".encode_utf16().collect();
     let mut ofn = OPENFILENAMEW {
         lStructSize: std::mem::size_of::<OPENFILENAMEW>() as u32,
         lpstrFilter: PCWSTR(filter.as_ptr()),

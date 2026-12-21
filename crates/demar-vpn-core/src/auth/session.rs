@@ -34,9 +34,7 @@ pub fn load() {
     let mut g = gate();
     *g = match paths::read_text(&paths::auth_session_path()) {
         Ok(raw) => match serde_json::from_str::<AuthSessionData>(&raw) {
-            Ok(data)
-                if !data.user_id.trim().is_empty() && !data.login_at.trim().is_empty() =>
-            {
+            Ok(data) if !data.user_id.trim().is_empty() && !data.login_at.trim().is_empty() => {
                 let username = if data.username.trim().is_empty() {
                     data.user_id.clone()
                 } else {

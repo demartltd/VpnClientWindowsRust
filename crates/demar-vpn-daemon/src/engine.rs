@@ -14,20 +14,19 @@ use demar_vpn_core::network::uplink;
 use demar_vpn_core::paths;
 use demar_vpn_core::vpn::inject_runtime_paths;
 use demar_vpn_core::win_cmd;
+use demar_vpn_core::wintun;
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
 use windows::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
 };
 use windows::Win32::System::JobObjects::{
     AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
-    SetInformationJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+    SetInformationJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+    JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
 };
 use windows::Win32::System::Threading::{OpenProcess, TerminateProcess, PROCESS_TERMINATE};
 
-use crate::wintun;
-
 struct JobHandle(HANDLE);
-// HANDLE is a raw pointer; we only move it under Mutex and never share across threads unsafely.
 unsafe impl Send for JobHandle {}
 
 struct Eng {
@@ -52,18 +51,50 @@ fn eng() -> std::sync::MutexGuard<'static, Eng> {
 }
 
 pub fn start(config_json: &str) -> Result<(), String> {
-    // Invalidate prior babysit before stop_local so it cannot race a restart.
     let gen = BABYSIT_GEN.fetch_add(1, Ordering::SeqCst) + 1;
     if let Ok(mut g) = LAST_CONFIG.lock() {
         *g = Some(config_json.to_string());
     }
-    start_inner(config_json)?;
-    spawn_babysit(gen);
-    Ok(())
+    let mut last = String::new();
+    for n in 0..=ConnectTimeouts::TUN_START_RETRIES {
+        match start_inner(config_json) {
+            Ok(()) => {
+                spawn_babysit(gen);
+                return Ok(());
+            }
+            Err(e) => {
+                last = e;
+                if n == ConnectTimeouts::TUN_START_RETRIES || !retryable(&last) {
+                    break;
+                }
+                app_log::append(&format!("[daemon] tun start retry {}", n + 1));
+            }
+        }
+    }
+    Err(last)
+}
+
+fn retryable(err: &str) -> bool {
+    let low = err.to_ascii_lowercase();
+    if low.contains("fatal")
+        || low.contains("panic:")
+        || low.contains("access is denied")
+        || low.contains("wintun.dll")
+        || low.contains("libcronet")
+        || low.contains("sing-box missing")
+    {
+        return false;
+    }
+    low.contains("open interface take too much time")
+        || wintun::present()
+        || low.contains("diag port unreachable")
 }
 
 fn start_inner(config_json: &str) -> Result<(), String> {
     stop_local();
+    wait_singbox_gone();
+    wintun::prepare();
+    uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
 
     let work = paths::singbox_workdir();
     let _ = fs::create_dir_all(&work);
@@ -101,7 +132,6 @@ fn start_inner(config_json: &str) -> Result<(), String> {
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::from(stderr_file));
 
-    // Prepend sing-box dir to PATH for wintun.dll
     if let Some(dir) = exe.parent() {
         let path = std::env::var_os("PATH").unwrap_or_default();
         let mut new_path = dir.as_os_str().to_os_string();
@@ -112,66 +142,62 @@ fn start_inner(config_json: &str) -> Result<(), String> {
 
     let mut child = cmd.spawn().map_err(|e| e.to_string())?;
     let job = create_kill_job(&mut child);
+    {
+        let mut g = eng();
+        g.child = Some(child);
+        g.job = job;
+        g.up = 0;
+        g.down = 0;
+    }
     STOPPED.store(false, Ordering::SeqCst);
 
     wait_diag(&log_path, &startup_path)?;
-
-    let mut g = eng();
-    g.child = Some(child);
-    g.job = job;
-    g.up = 0;
-    g.down = 0;
     app_log::append("[daemon] sing-box started");
     Ok(())
 }
 
 fn spawn_babysit(gen: u32) {
-    thread::spawn(move || {
-        loop {
-            thread::sleep(Duration::from_millis(500));
+    thread::spawn(move || loop {
+        thread::sleep(Duration::from_millis(500));
+        if STOPPED.load(Ordering::SeqCst) || BABYSIT_GEN.load(Ordering::SeqCst) != gen {
+            return;
+        }
+        let exited = {
+            let mut g = eng();
+            match g.child.as_mut() {
+                Some(c) => matches!(c.try_wait(), Ok(Some(_))),
+                None => false,
+            }
+        };
+        if !exited {
+            continue;
+        }
+        app_log::append("[daemon] sing-box exited unexpectedly");
+        for n in 0..ConnectTimeouts::CORE_GIVE_UP {
             if STOPPED.load(Ordering::SeqCst) || BABYSIT_GEN.load(Ordering::SeqCst) != gen {
                 return;
             }
-            let exited = {
-                let mut g = eng();
-                match g.child.as_mut() {
-                    Some(c) => matches!(c.try_wait(), Ok(Some(_))),
-                    None => false,
-                }
-            };
-            if !exited {
-                continue;
-            }
-            app_log::append("[daemon] sing-box exited unexpectedly");
-            for n in 0..ConnectTimeouts::CORE_GIVE_UP {
-                if STOPPED.load(Ordering::SeqCst) || BABYSIT_GEN.load(Ordering::SeqCst) != gen {
-                    return;
-                }
-                let shift = n.min(6);
-                let ms = (u64::from(ConnectTimeouts::CORE_BACKOFF_BASE_MS) << shift)
-                    .min(u64::from(ConnectTimeouts::CORE_BACKOFF_CAP_MS));
-                thread::sleep(Duration::from_millis(ms));
-                let cfg = LAST_CONFIG
-                    .lock()
-                    .ok()
-                    .and_then(|g| g.clone())
-                    .unwrap_or_default();
-                if cfg.is_empty() {
-                    return;
-                }
-                app_log::append(&format!(
-                    "[daemon] sing-box restart {}",
-                    n + 1
-                ));
-                match start_inner(&cfg) {
-                    Ok(()) => break,
-                    Err(e) => app_log::append(&format!("[daemon] sing-box restart failed: {e}")),
-                }
-            }
-            if !is_running() {
-                app_log::append("[daemon] sing-box babysit gave up");
+            let shift = n.min(6);
+            let ms = (u64::from(ConnectTimeouts::CORE_BACKOFF_BASE_MS) << shift)
+                .min(u64::from(ConnectTimeouts::CORE_BACKOFF_CAP_MS));
+            thread::sleep(Duration::from_millis(ms));
+            let cfg = LAST_CONFIG
+                .lock()
+                .ok()
+                .and_then(|g| g.clone())
+                .unwrap_or_default();
+            if cfg.is_empty() {
                 return;
             }
+            app_log::append(&format!("[daemon] sing-box restart {}", n + 1));
+            match start_inner(&cfg) {
+                Ok(()) => break,
+                Err(e) => app_log::append(&format!("[daemon] sing-box restart failed: {e}")),
+            }
+        }
+        if !is_running() {
+            app_log::append("[daemon] sing-box babysit gave up");
+            return;
         }
     });
 }
@@ -209,11 +235,12 @@ pub fn stop() {
     if let Ok(mut g) = LAST_CONFIG.lock() {
         *g = None;
     }
-    if STOPPED.swap(true, Ordering::SeqCst) && !any_singbox() && !diag_up() {
+    if STOPPED.swap(true, Ordering::SeqCst) && !any_singbox() && !diag_up() && !wintun::present() {
         return;
     }
     stop_local();
-    wintun::remove_demar_adapter();
+    wait_singbox_gone();
+    wintun::prepare();
     uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
 }
 
@@ -270,19 +297,43 @@ fn create_kill_job(child: &mut Child) -> Option<JobHandle> {
     }
 }
 
-fn fail_start() {
+fn fail_start(log_path: &PathBuf, startup_path: &PathBuf, detail: &str) {
+    let tail = collect_startup_tail(log_path, startup_path);
+    app_log::append(&format!("[daemon] start failed: {detail}"));
+    if !tail.trim().is_empty() {
+        let snip: String = tail
+            .chars()
+            .rev()
+            .take(240)
+            .collect::<String>()
+            .chars()
+            .rev()
+            .collect();
+        app_log::append(&format!("[daemon] startup log: {snip}"));
+    }
     stop_local();
-    wintun::remove_demar_adapter();
+    wait_singbox_gone();
+    wintun::prepare();
     uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
 }
 
 fn wait_diag(log_path: &PathBuf, startup_path: &PathBuf) -> Result<(), String> {
-    let deadline =
-        Instant::now() + Duration::from_millis(ConnectTimeouts::STARTUP_MS as u64);
+    let deadline = Instant::now() + Duration::from_millis(ConnectTimeouts::STARTUP_MS as u64);
     while Instant::now() < deadline {
         if let Some(err) = startup_fatal(log_path, startup_path) {
-            fail_start();
+            fail_start(log_path, startup_path, &err);
             return Err(err);
+        }
+        if !is_running() && !any_singbox() {
+            let detail = format_startup_error(collect_startup_tail(log_path, startup_path))
+                .unwrap_or_else(|| {
+                    format!(
+                        "{}: sing-box exited",
+                        demar_vpn_core::i18n::t("Could not connect")
+                    )
+                });
+            fail_start(log_path, startup_path, &detail);
+            return Err(detail);
         }
         if uplink::diag_port_open(Duration::from_millis(500)) {
             return Ok(());
@@ -291,15 +342,14 @@ fn wait_diag(log_path: &PathBuf, startup_path: &PathBuf) -> Result<(), String> {
             ConnectTimeouts::STARTUP_POLL_MS as u64,
         ));
     }
-    let detail = format_startup_error(collect_startup_tail(log_path, startup_path)).unwrap_or_else(
-        || {
+    let detail =
+        format_startup_error(collect_startup_tail(log_path, startup_path)).unwrap_or_else(|| {
             format!(
                 "{}: diag port unreachable",
                 demar_vpn_core::i18n::t("Could not connect")
             )
-        },
-    );
-    fail_start();
+        });
+    fail_start(log_path, startup_path, &detail);
     Err(detail)
 }
 
@@ -351,12 +401,29 @@ fn format_startup_error(tail: String) -> Option<String> {
             "No permission for TUN. Confirm the UAC prompt when connecting.",
         ));
     }
-    let snip: String = tail.chars().rev().take(200).collect::<String>().chars().rev().collect();
+    let snip: String = tail
+        .chars()
+        .rev()
+        .take(200)
+        .collect::<String>()
+        .chars()
+        .rev()
+        .collect();
     Some(snip)
 }
 
 fn any_singbox() -> bool {
     singbox_pids().next().is_some()
+}
+
+fn wait_singbox_gone() {
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while Instant::now() < deadline && any_singbox() {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    if any_singbox() {
+        kill_singbox_by_name();
+    }
 }
 
 fn kill_singbox_by_name() {
@@ -371,6 +438,10 @@ fn kill_singbox_by_name() {
 }
 
 fn singbox_pids() -> impl Iterator<Item = u32> {
+    proc_pids("sing-box.exe")
+}
+
+fn proc_pids(want: &str) -> impl Iterator<Item = u32> {
     let mut pids = Vec::new();
     unsafe {
         let Ok(snap) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else {
@@ -383,9 +454,13 @@ fn singbox_pids() -> impl Iterator<Item = u32> {
         if Process32FirstW(snap, &mut pe).is_ok() {
             loop {
                 let name = String::from_utf16_lossy(
-                    &pe.szExeFile[..pe.szExeFile.iter().position(|&c| c == 0).unwrap_or(pe.szExeFile.len())],
+                    &pe.szExeFile[..pe
+                        .szExeFile
+                        .iter()
+                        .position(|&c| c == 0)
+                        .unwrap_or(pe.szExeFile.len())],
                 );
-                if name.eq_ignore_ascii_case("sing-box.exe") {
+                if name.eq_ignore_ascii_case(want) {
                     pids.push(pe.th32ProcessID);
                 }
                 if Process32NextW(snap, &mut pe).is_err() {

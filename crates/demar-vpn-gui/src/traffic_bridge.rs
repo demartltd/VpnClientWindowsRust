@@ -47,8 +47,8 @@ fn bind_traffic_sheet(ui: &AppWindow) {
     };
 
     let remaining = (traffic.limit_bytes - traffic.total).max(0);
-    let title = i18n::t("Traffic remaining: {0}")
-        .replace("{0}", &vpn_account::format_bytes(remaining));
+    let title =
+        i18n::t("Traffic remaining: {0}").replace("{0}", &vpn_account::format_bytes(remaining));
     let other = i18n::t("Other");
     let slices_src = vpn_account::pie_slices(&traffic.servers, &other);
     let sum: i64 = slices_src.iter().map(|(_, b)| *b).sum::<i64>().max(1);

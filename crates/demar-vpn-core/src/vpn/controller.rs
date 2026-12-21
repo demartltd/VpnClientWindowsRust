@@ -87,7 +87,9 @@ pub fn hard_restart() {
         ctrl().cancel.store(true, Ordering::SeqCst);
         set_state(VpnState::disconnecting());
         app_log::append("[vpn] hard_restart: reset daemon");
-        if let Err(e) = supervisor::restart_daemon(Duration::from_secs(20)) {
+        if let Err(e) =
+            supervisor::restart_daemon(Duration::from_millis(ConnectTimeouts::DAEMON_MS as u64))
+        {
             set_state(VpnState::error(e));
             return;
         }
@@ -135,7 +137,9 @@ pub fn ensure_stopped() {
         set_state(VpnState::disconnected());
         let _ = tx.send(());
     });
-    let _ = rx.recv_timeout(Duration::from_secs(8));
+    let _ = rx.recv_timeout(Duration::from_millis(
+        (ConnectTimeouts::RPC_SHORT_MS + 2_000) as u64,
+    ));
 }
 
 pub fn select_triggers_switch() {
@@ -331,7 +335,7 @@ fn connect_core(deadline: Instant) -> Result<(), String> {
         return Err("cancel".into());
     }
 
-    supervisor::ensure_connected(Duration::from_secs(20))?;
+    supervisor::ensure_connected(Duration::from_millis(ConnectTimeouts::DAEMON_MS as u64))?;
     if cancelled(deadline) {
         return Err("cancel".into());
     }
@@ -353,7 +357,11 @@ fn connect_core(deadline: Instant) -> Result<(), String> {
     let probe = uplink::tcp443_via_diag("1.1.1.1");
     if !probe.ok {
         let _ = supervisor::stop_core();
-        return Err(format!("{}: {}", i18n::t("Could not connect"), probe.detail));
+        return Err(format!(
+            "{}: {}",
+            i18n::t("Could not connect"),
+            probe.detail
+        ));
     }
     Ok(())
 }

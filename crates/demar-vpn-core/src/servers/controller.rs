@@ -231,9 +231,7 @@ pub fn refresh_session_data_if_stale() -> bool {
 }
 
 /// Retry session refresh until plan/expiry changes (pay/promo billing lag) or attempts end.
-pub fn refresh_until_profile_changes(
-    before: &vpn_account::VpnProfile,
-) -> Result<(), ApiError> {
+pub fn refresh_until_profile_changes(before: &vpn_account::VpnProfile) -> Result<(), ApiError> {
     const ATTEMPTS: u32 = 5;
     let mut last_err = None;
     for i in 0..ATTEMPTS {

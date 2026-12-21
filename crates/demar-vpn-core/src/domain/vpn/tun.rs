@@ -92,8 +92,8 @@ pub mod exe {
         }
         Path::new(t)
             .file_name()
-            .and_then(|s| s.to_str())
-            .unwrap_or(t)
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_else(|| t.to_string())
             .to_lowercase()
     }
 
@@ -109,8 +109,8 @@ pub mod exe {
         }
         // Whatever this process was launched as (debug/release rename)
         if let Ok(cur) = std::env::current_exe() {
-            if let Some(name) = cur.file_name().and_then(|s| s.to_str()) {
-                if n == name.to_ascii_lowercase() {
+            if let Some(name) = cur.file_name() {
+                if n == name.to_string_lossy().to_ascii_lowercase() {
                     return true;
                 }
             }
@@ -212,8 +212,7 @@ pub mod hosts {
             if !first.is_ascii_alphanumeric() || !last.is_ascii_alphanumeric() {
                 return false;
             }
-            b.iter()
-                .all(|&c| c.is_ascii_alphanumeric() || c == b'-')
+            b.iter().all(|&c| c.is_ascii_alphanumeric() || c == b'-')
         })
     }
 }
@@ -238,7 +237,12 @@ impl TunSettings {
     }
 
     pub fn is_app_group_enabled(&self, group: &TunAppGroup, is_free: bool) -> bool {
-        resolve_enabled(is_free, &self.app_group_overrides, &group.id, group.enabled_by_default)
+        resolve_enabled(
+            is_free,
+            &self.app_group_overrides,
+            &group.id,
+            group.enabled_by_default,
+        )
     }
 
     pub fn is_site_group_enabled(&self, group: &TunSiteGroup, is_free: bool) -> bool {

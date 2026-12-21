@@ -28,15 +28,15 @@ Demar VPN.exe / DemarVPN.exe (asInvoker; cargo bin DemarVPN)
 
 Стек lib: `SingBoxConnectPlan` → `SingBoxConfigBuilder` → supervisor IPC → daemon engine. Auth / servers / TUN prefs — в GUI-процессе.
 
-Connect pipeline: `UplinkIpv4` (attempts=2) → DNS resolve → config → daemon `Start` → diag `:10808` → `TunnelPathProbe` (CONNECT). Hysteria2 = QUIC/UDP — **без TCP preflight**; Trojan/VLESS — `preferResolvedDial` → `withResolvedUplink`.
+Connect pipeline: `UplinkIpv4` (attempts=2) → DNS resolve → config → daemon `Start` → diag `:10808` → `TunnelPathProbe` (CONNECT). Перед каждым Start: kill sing-box → `wintun::prepare` (снять `DemarVPN` и дождаться исчезновения) → ждать закрытия `:10808`. WARN sing-box `open interface take too much time` не рвёт старт; один внутренний retry. Hysteria2 = QUIC/UDP — **без TCP preflight**; Trojan/VLESS — `preferResolvedDial` → `withResolvedUplink`.
 
 ### Таймауты (`ConnectTimeouts`)
 
 | Константа | Значение | Назначение |
 |-----------|----------|------------|
-| `CONNECT_MS` | 35 000 | единый deadline pipeline |
-| `WATCHDOG_MS` | 37 000 | аварийный стоп при зависании в Connecting |
-| `STARTUP_MS` | 10 000 | старт sing-box + diag-port 10808 |
+| `CONNECT_MS` | 70 000 | единый deadline pipeline (worst-case TUN + retry) |
+| `WATCHDOG_MS` | 72 000 | аварийный стоп при зависании в Connecting |
+| `STARTUP_MS` | 25 000 | старт sing-box + diag-port 10808 (дольше WARN sing-box на 10 с) |
 | `STARTUP_POLL_MS` | 100 | poll diag |
 | `PROBE_MS` | 3 000 | budget CONNECT через diag после старта |
 | `PROBE_ATTEMPT_MS` | 900 | один attempt внутри ProbeMs |
@@ -44,6 +44,11 @@ Connect pipeline: `UplinkIpv4` (attempts=2) → DNS resolve → config → daemo
 | `HEALTH_FAIL_LIMIT` | 2 | подряд fail → auto Error |
 | `SWITCH_SETTLE_MS` | 100 | пауза stop→connect при смене сервера |
 | `DIAG_PORT_CLOSE_MS` | 1 200 | ожидание закрытия diag при stop |
+| `TUN_TEARDOWN_MS` | 5 000 | netsh delete + wait исчезновения адаптера `DemarVPN` |
+| `TUN_START_RETRIES` | 1 | внутренний повтор Start при stall TUN |
+| `RPC_START_MS` | 55 000 | IPC Start (два STARTUP + teardown) |
+| `RPC_SHORT_MS` | 12 000 | Hello / Stop / Stats (покрывает teardown) |
+| `DAEMON_MS` | 20 000 | grant + pipe connect |
 | `REBIND_MS` | 120 000 | park демона после потери IPC в ожидании нового launch |
 | `ACCEPT_PARK_MS` | 3 000 | GUI ждёт rebind parked-демона до `/End`+`/Run` |
 
@@ -91,7 +96,8 @@ Runtime в `native/bin/`: `sing-box.exe`, `wintun.dll`, `libcronet.dll`. Build s
 | `crates/demar-vpn-core/src/domain/vpn/` | timeouts, tags, plan, profiles, reach, tun |
 | `crates/demar-vpn-core/src/vpn/` | config_builder, rule_sets, controller, supervisor |
 | `crates/demar-vpn-core/src/ipc/` | named-pipe frames |
-| `crates/demar-vpn-core/src/elevation/` | grant + schtasks |
+| `crates/demar-vpn-core/src/elevation/` | grant + schtasks (`IgnoreNew`, wait after `/End`) |
+| `crates/demar-vpn-core/src/wintun.rs` | netsh delete `DemarVPN` + wait gone |
 | `crates/demar-vpn-daemon/` | elevated sing-box supervisor |
 | `crates/demar-vpn-gui/` | Slint shell |
 

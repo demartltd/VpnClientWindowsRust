@@ -34,10 +34,7 @@ pub fn init_channel() {
 
 pub fn set_prefer_beta(prefer: bool) {
     PREFER_BETA.store(prefer, Ordering::SeqCst);
-    let _ = paths::write_text(
-        &paths::prefer_beta_path(),
-        if prefer { "1" } else { "0" },
-    );
+    let _ = paths::write_text(&paths::prefer_beta_path(), if prefer { "1" } else { "0" });
 }
 
 fn asset_url(kind: &str) -> String {

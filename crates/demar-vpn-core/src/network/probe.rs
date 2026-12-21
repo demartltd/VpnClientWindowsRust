@@ -41,9 +41,8 @@ pub fn probe_host(host: &str) -> EgressHostProbe {
     let tcp_t = thread::spawn(move || {
         tcp_tls::first_ok("tcp", &h1, || tcp_tls::tcp_ms(&h1, 443, true, true))
     });
-    let tls_t = thread::spawn(move || {
-        tcp_tls::first_ok("tls", &h2, || tcp_tls::tls_ms(&h2, 443, true))
-    });
+    let tls_t =
+        thread::spawn(move || tcp_tls::first_ok("tls", &h2, || tcp_tls::tls_ms(&h2, 443, true)));
     let https_t = thread::spawn(move || tcp_tls::first_ok("https", &h3, || https_once(&h3)));
     EgressHostProbe {
         tcp_ms: tcp_t.join().unwrap_or(-1).max(0) as u32,

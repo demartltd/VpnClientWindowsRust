@@ -1,8 +1,8 @@
 //! Auth orchestration — parity C# `AuthRepository`.
 
-use crate::app_log;
 use super::api::{self as auth_api, EmailConfirmResult};
 use super::session::{self as auth_session, AuthSessionData};
+use crate::app_log;
 use crate::http::ApiError;
 
 pub fn session() -> Option<AuthSessionData> {
@@ -42,8 +42,7 @@ pub fn send_email(email: &str, purpose: &str) -> Result<(), ApiError> {
 }
 
 pub fn confirm_email(email: &str, code: &str) -> Result<EmailConfirmResult, ApiError> {
-    let result =
-        auth_api::confirm_email(&email.trim().to_ascii_lowercase(), code.trim())?;
+    let result = auth_api::confirm_email(&email.trim().to_ascii_lowercase(), code.trim())?;
     if let EmailConfirmResult::Ready { exchange_code } = &result {
         complete_exchange(exchange_code)?;
     }

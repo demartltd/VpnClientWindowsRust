@@ -94,10 +94,7 @@ pub fn run_auth_bg(
     ui_spawn::spawn_bg(ui_weak, work, |ui, result| {
         ui.set_login_busy(false);
         match result {
-            Ok(AuthBg::OtpSent {
-                email,
-                registering,
-            }) => {
+            Ok(AuthBg::OtpSent { email, registering }) => {
                 REGISTERING.store(registering, Ordering::SeqCst);
                 ui.set_login_email(email.into());
                 ui.set_login_step(2);
@@ -129,16 +126,20 @@ pub fn run_auth_bg(
 }
 
 pub fn send_otp(ui_weak: Weak<AppWindow>, email: String, purpose: String) {
-    run_auth_bg(ui_weak, move || match auth_repo::send_email(&email, &purpose) {
-        Ok(()) => Ok(AuthBg::OtpSent {
-            email,
-            registering: purpose == "register",
-        }),
-        Err(e)
-            if purpose == "login" && e.status == 404 && e.hint.as_deref() == Some("register") =>
-        {
-            Ok(AuthBg::NeedsRegister { email })
+    run_auth_bg(ui_weak, move || {
+        match auth_repo::send_email(&email, &purpose) {
+            Ok(()) => Ok(AuthBg::OtpSent {
+                email,
+                registering: purpose == "register",
+            }),
+            Err(e)
+                if purpose == "login"
+                    && e.status == 404
+                    && e.hint.as_deref() == Some("register") =>
+            {
+                Ok(AuthBg::NeedsRegister { email })
+            }
+            Err(e) => Err(e),
         }
-        Err(e) => Err(e),
     });
 }

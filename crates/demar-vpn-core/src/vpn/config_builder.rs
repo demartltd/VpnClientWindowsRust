@@ -72,7 +72,9 @@ pub fn inject_runtime_paths(config_json: &str, log_path: &str, cache_path: &str)
     }
     let exp = obj.entry("experimental").or_insert_with(|| json!({}));
     if let Some(m) = exp.as_object_mut() {
-        let cache = m.entry("cache_file").or_insert_with(|| json!({"enabled": true, "store_dns": true}));
+        let cache = m
+            .entry("cache_file")
+            .or_insert_with(|| json!({"enabled": true, "store_dns": true}));
         if let Some(c) = cache.as_object_mut() {
             c.insert("enabled".into(), json!(true));
             c.insert("store_dns".into(), json!(true));
@@ -141,35 +143,65 @@ fn make_route(
     ));
     // ::1 before global IPv6 reject — keep localhost; reject other v6 before any
     // direct/bypass so Happy Eyeballs cannot dial unreachable AAAA via direct.
-    rules.push(out_route("ip_cidr", &["::1/128".into()], SingBoxTags::DIRECT));
+    rules.push(out_route(
+        "ip_cidr",
+        &["::1/128".into()],
+        SingBoxTags::DIRECT,
+    ));
     rules.push(json!({"ip_version": 6, "action": "reject", "method": "default"}));
     if !bypass_exes.is_empty() {
         rules.push(out_route("process_name", bypass_exes, SingBoxTags::DIRECT));
     }
-    rules.push(out_route("ip_cidr", &["127.0.0.0/8".into()], SingBoxTags::DIRECT));
+    rules.push(out_route(
+        "ip_cidr",
+        &["127.0.0.0/8".into()],
+        SingBoxTags::DIRECT,
+    ));
     rules.push(json!({"ip_is_private": true, "action": "route", "outbound": SingBoxTags::DIRECT}));
     for rs in rule_sets.iter().filter(|r| !r.is_geosite()) {
-        rules.push(out_route("rule_set", &[rs.tag.clone()], SingBoxTags::DIRECT));
+        rules.push(out_route(
+            "rule_set",
+            &[rs.tag.clone()],
+            SingBoxTags::DIRECT,
+        ));
     }
     for ip in direct_ips {
-        rules.push(out_route("ip_cidr", &[format!("{ip}/32")], SingBoxTags::DIRECT));
+        rules.push(out_route(
+            "ip_cidr",
+            &[format!("{ip}/32")],
+            SingBoxTags::DIRECT,
+        ));
     }
-    rules.push(json!({"inbound": [SingBoxTags::TUN_INBOUND], "action": "sniff", "timeout": "300ms"}));
+    rules.push(
+        json!({"inbound": [SingBoxTags::TUN_INBOUND], "action": "sniff", "timeout": "300ms"}),
+    );
     rules.push(json!({"protocol": "dns", "action": "hijack-dns"}));
     rules.push(json!({"network": ["udp"], "port": [443], "action": "reject", "method": "default"}));
     if ads {
         rules.push(ads_reject());
     }
     for rs in rule_sets.iter().filter(|r| r.is_geosite()) {
-        rules.push(out_route("rule_set", &[rs.tag.clone()], SingBoxTags::DIRECT));
+        rules.push(out_route(
+            "rule_set",
+            &[rs.tag.clone()],
+            SingBoxTags::DIRECT,
+        ));
     }
     if !bypass_hosts.is_empty() {
-        rules.push(out_route("domain_suffix", bypass_hosts, SingBoxTags::DIRECT));
+        rules.push(out_route(
+            "domain_suffix",
+            bypass_hosts,
+            SingBoxTags::DIRECT,
+        ));
     }
     if !bootstrap.is_empty() {
         rules.push(out_route("domain", bootstrap, SingBoxTags::DIRECT));
     }
-    rules.push(out_route("inbound", &[SingBoxTags::TUN_INBOUND.into()], SingBoxTags::PROXY));
+    rules.push(out_route(
+        "inbound",
+        &[SingBoxTags::TUN_INBOUND.into()],
+        SingBoxTags::PROXY,
+    ));
 
     let mut route = Map::new();
     route.insert("auto_detect_interface".into(), json!(true));
@@ -352,7 +384,10 @@ mod tests {
             Some(SingBoxTags::DIAG_INBOUND),
             "first route rule must be diag-in → proxy"
         );
-        assert_eq!(first.get("outbound").and_then(|v| v.as_str()), Some(SingBoxTags::PROXY));
+        assert_eq!(
+            first.get("outbound").and_then(|v| v.as_str()),
+            Some(SingBoxTags::PROXY)
+        );
     }
 
     #[test]
@@ -392,5 +427,16 @@ mod tests {
     fn inject_paths() {
         let j = inject_runtime_paths("{}", r"C:\a\log.txt", r"C:\a\cache.db");
         assert!(j.contains("output") && j.contains("cache.db"));
+    }
+
+    #[test]
+    fn inject_unicode_paths() {
+        let j = inject_runtime_paths(
+            "{}",
+            r"D:\Инструменты\Demar VPN\sing-box.log",
+            r"D:\Инструменты\Demar VPN\cache.db",
+        );
+        assert!(j.contains("Инструменты"));
+        assert!(j.contains("Demar VPN"));
     }
 }

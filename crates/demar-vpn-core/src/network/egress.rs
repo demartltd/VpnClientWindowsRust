@@ -7,10 +7,10 @@ use std::time::{Duration, Instant};
 use serde_json::Value;
 use ureq::{config::IpFamily, Agent};
 
-use crate::country;
 use super::probe::{self, probe_host, EgressHostProbe};
 use super::route_snapshot::{self, EgressRouteSnapshot};
 use super::tunnel_diag::{self, TRACE_IP_URL};
+use crate::country;
 
 pub const PROBE_HOSTS: &[&str] = &[
     "github.com",
@@ -57,7 +57,10 @@ impl PublicEgressInfo {
     }
 }
 
-pub fn classify_route(demar_connected: bool, snapshot: Option<EgressRouteSnapshot>) -> EgressRouteKind {
+pub fn classify_route(
+    demar_connected: bool,
+    snapshot: Option<EgressRouteSnapshot>,
+) -> EgressRouteKind {
     let demar = demar_connected || snapshot.map(|s| s.demar_connected).unwrap_or(false);
     if demar {
         return EgressRouteKind::DemarVpn;
@@ -248,9 +251,8 @@ fn fetch_ipapi() -> Option<PublicEgressInfo> {
 fn fetch_ipify_then_whois() -> Option<PublicEgressInfo> {
     let ip = parse_ipify(&http_get("https://api.ipify.org?format=json")?)?;
     match http_get(&format!("https://ipwho.is/{ip}")) {
-        Some(body) => parse_ipwhois(&body).or_else(|| {
-            Some(PublicEgressInfo::with_ip_country(ip, "Unknown".into()))
-        }),
+        Some(body) => parse_ipwhois(&body)
+            .or_else(|| Some(PublicEgressInfo::with_ip_country(ip, "Unknown".into()))),
         None => Some(PublicEgressInfo::with_ip_country(ip, "Unknown".into())),
     }
 }
@@ -359,10 +361,7 @@ mod tests {
 
     #[test]
     fn classify_connected_is_demar() {
-        assert_eq!(
-            classify_route(true, None),
-            EgressRouteKind::DemarVpn
-        );
+        assert_eq!(classify_route(true, None), EgressRouteKind::DemarVpn);
     }
 
     #[test]

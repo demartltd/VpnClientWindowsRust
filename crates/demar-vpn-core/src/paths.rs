@@ -171,10 +171,7 @@ pub fn singbox_startup_log_path() -> PathBuf {
 pub fn rule_sets_dir() -> PathBuf {
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            for cand in [
-                dir.join("assets").join("rule-sets"),
-                dir.join("rule-sets"),
-            ] {
+            for cand in [dir.join("assets").join("rule-sets"), dir.join("rule-sets")] {
                 if cand.is_dir() {
                     return cand;
                 }
@@ -229,8 +226,7 @@ pub fn grant_root() -> PathBuf {
             if let Some(core) = dir.parent() {
                 if core
                     .file_name()
-                    .and_then(|s| s.to_str())
-                    .is_some_and(|s| s.eq_ignore_ascii_case("core"))
+                    .is_some_and(|s| s.to_string_lossy().eq_ignore_ascii_case("core"))
                 {
                     if let Some(install) = core.parent() {
                         return install.to_path_buf();
@@ -263,7 +259,11 @@ pub fn bundled_singbox_version() -> Option<String> {
     let mut candidates = Vec::new();
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            candidates.push(dir.join("assets").join("singbox").join("bundled_version.txt"));
+            candidates.push(
+                dir.join("assets")
+                    .join("singbox")
+                    .join("bundled_version.txt"),
+            );
         }
     }
     #[cfg(debug_assertions)]
@@ -288,10 +288,7 @@ pub fn bundled_singbox_version() -> Option<String> {
 }
 
 pub fn singbox_label() -> String {
-    match (
-        singbox_exe().is_file(),
-        bundled_singbox_version(),
-    ) {
+    match (singbox_exe().is_file(), bundled_singbox_version()) {
         (true, Some(v)) => format!("sing-box {v}"),
         (true, None) => "sing-box".into(),
         _ => "sing-box — not bundled".into(),
