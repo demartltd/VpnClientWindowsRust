@@ -79,6 +79,13 @@ pub fn append(line: &str) {
     push_rows([stamp(t)].into_iter().collect(), true);
 }
 
+/// Success journal line — silent background refresh stays quiet.
+pub fn append_ok(verbose: bool, line: &str) {
+    if verbose {
+        append(line);
+    }
+}
+
 pub fn append_crash(line: &str) {
     let t = line.trim();
     if t.is_empty() {

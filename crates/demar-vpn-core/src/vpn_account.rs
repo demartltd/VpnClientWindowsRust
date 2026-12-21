@@ -448,7 +448,7 @@ pub fn traffic_subtitle(traffic: Option<&VpnTraffic>) -> String {
 }
 
 /// Refresh account+traffic. Returns true if anything updated.
-pub fn refresh() -> bool {
+pub fn refresh(verbose: bool) -> bool {
     let Some(session) = auth_session::current() else {
         clear();
         return false;
@@ -510,7 +510,7 @@ pub fn refresh() -> bool {
         }
         app_log::append(&format!("account: refresh failed — {e}"));
     } else {
-        app_log::append("account: refreshed");
+        app_log::append_ok(verbose, "account: refreshed");
     }
 
     account_ok.is_some() || traffic_ok.is_some()

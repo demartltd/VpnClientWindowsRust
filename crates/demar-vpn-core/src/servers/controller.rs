@@ -193,11 +193,9 @@ pub fn refresh_session_data(probe: bool) -> (Result<(), ApiError>, String) {
         let mut g = gate();
         g.loading = true;
         g.error = None;
-    } else {
-        app_log::append("session: refresh begin");
     }
     let result = (|| {
-        let account_ok = vpn_account::refresh();
+        let account_ok = vpn_account::refresh(probe);
         if auth_session::current().is_none() {
             clear_session_local();
             return Err(ApiError {
@@ -216,8 +214,6 @@ pub fn refresh_session_data(probe: bool) -> (Result<(), ApiError>, String) {
     })();
     if probe {
         gate().loading = false;
-    } else {
-        app_log::append("session: refresh end");
     }
     (result, latest)
 }
@@ -261,7 +257,7 @@ fn refresh_servers_inner(probe: bool) -> Result<(), ApiError> {
         clear_session_local();
         return Ok(());
     };
-    let result = match super::api::fetch(&session.user_id, &session.login_at) {
+    let result = match super::api::fetch(&session.user_id, &session.login_at, probe) {
         Ok(r) => r,
         Err(e) => {
             if e.is_session_invalid() {
@@ -287,11 +283,14 @@ fn refresh_servers_inner(probe: bool) -> Result<(), ApiError> {
         result.vpn_expires_at.clone(),
     );
     session_cache::save_servers(&result.raw_json, &session.user_id);
-    app_log::append(&format!(
-        "servers: loaded {} (sub={})",
-        result.servers.len(),
-        result.vpn_subscription.as_deref().unwrap_or("-")
-    ));
+    app_log::append_ok(
+        probe,
+        &format!(
+            "servers: loaded {} (sub={})",
+            result.servers.len(),
+            result.vpn_subscription.as_deref().unwrap_or("-")
+        ),
+    );
     if probe {
         spawn_reachability();
     }

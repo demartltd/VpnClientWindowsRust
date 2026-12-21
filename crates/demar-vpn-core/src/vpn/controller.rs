@@ -364,7 +364,7 @@ fn cancelled(deadline: Instant) -> bool {
 
 fn ensure_prereqs() {
     if crate::auth_session::current().is_some() && crate::vpn_account::account().is_none() {
-        let _ = crate::vpn_account::refresh();
+        let _ = crate::vpn_account::refresh(false);
     }
     let cat = tun_settings::catalog();
     if cat.app_groups.is_empty() && cat.site_groups.is_empty() {

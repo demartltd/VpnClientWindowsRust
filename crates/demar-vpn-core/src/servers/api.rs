@@ -17,15 +17,15 @@ pub struct ServersListResult {
     pub raw_json: String,
 }
 
-pub fn fetch(user_id: &str, login_at: &str) -> Result<ServersListResult, ApiError> {
+pub fn fetch(user_id: &str, login_at: &str, log_skip: bool) -> Result<ServersListResult, ApiError> {
     let map = http::post_json(
         &http::url(http::vpn_base(), "/vpn/servers"),
         &http::session_body(user_id, login_at),
     )?;
-    Ok(parse_servers_response(&Value::Object(map)))
+    Ok(parse_servers_response(&Value::Object(map), log_skip))
 }
 
-fn parse_servers_response(json: &Value) -> ServersListResult {
+fn parse_servers_response(json: &Value, log_skip: bool) -> ServersListResult {
     let obj = json.as_object().cloned().unwrap_or_default();
     let mut profiles = Vec::new();
     if let Some(Value::Array(arr)) = obj.get("servers") {
@@ -33,11 +33,14 @@ fn parse_servers_response(json: &Value) -> ServersListResult {
             let Some(item) = item.as_object() else { continue };
             match parse_server_item(item) {
                 Some(p) => profiles.push(p),
-                None => app_log::append(&format!(
-                    "servers: skip unsupported protocol={} name={}",
-                    http::opt_str(item, "protocol").unwrap_or_default(),
-                    http::opt_str(item, "name").unwrap_or_default()
-                )),
+                None => app_log::append_ok(
+                    log_skip,
+                    &format!(
+                        "servers: skip unsupported protocol={} name={}",
+                        http::opt_str(item, "protocol").unwrap_or_default(),
+                        http::opt_str(item, "name").unwrap_or_default()
+                    ),
+                ),
             }
         }
     }
@@ -52,7 +55,7 @@ fn parse_servers_response(json: &Value) -> ServersListResult {
 
 pub fn parse_servers_raw(raw: &str) -> Option<ServersListResult> {
     let v: Value = serde_json::from_str(raw).ok()?;
-    Some(parse_servers_response(&v))
+    Some(parse_servers_response(&v, false))
 }
 
 fn parse_server_item(item: &Map<String, Value>) -> Option<ServerProfile> {
