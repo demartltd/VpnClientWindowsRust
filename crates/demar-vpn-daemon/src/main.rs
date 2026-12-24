@@ -7,7 +7,6 @@ mod rpc;
 
 use demar_vpn_core::app_log;
 use demar_vpn_core::elevation::grant;
-use demar_vpn_core::wintun;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -39,7 +38,7 @@ fn main() {
     };
 
     // Cold start only — rebind keeps the existing TUN/session inside serve().
-    wintun::prepare();
+    engine::cold_start();
     match rpc::serve(&launch.pipe, launch.gui_pid) {
         Ok(()) => {}
         Err(e) => {

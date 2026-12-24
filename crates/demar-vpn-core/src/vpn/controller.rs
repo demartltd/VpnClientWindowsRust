@@ -26,6 +26,7 @@ struct Ctrl {
 static CTRL: OnceLock<Mutex<Ctrl>> = OnceLock::new();
 static OPS: OnceLock<Mutex<()>> = OnceLock::new();
 static UI_DIRTY: AtomicBool = AtomicBool::new(false);
+static SWITCH_RUNNING: AtomicBool = AtomicBool::new(false);
 
 fn ctrl() -> std::sync::MutexGuard<'static, Ctrl> {
     lock_recover(CTRL.get_or_init(|| {
@@ -127,6 +128,7 @@ pub(crate) fn notify_daemon_died() {
 
 pub fn ensure_stopped() {
     ctrl().cancel.store(true, Ordering::SeqCst);
+    ctrl().switch_pending.store(0, Ordering::SeqCst);
     let (tx, rx) = std::sync::mpsc::channel();
     thread::spawn(move || {
         // SHUTDOWN stops core — no separate STOP (parity C# single StopAsync).
@@ -152,36 +154,71 @@ pub fn select_triggers_switch() {
     }
     ctrl().switch_pending.store(1, Ordering::SeqCst);
     ctrl().cancel.store(true, Ordering::SeqCst);
-    thread::spawn(drain_switch);
+    if SWITCH_RUNNING
+        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+        .is_ok()
+    {
+        thread::spawn(drain_switch);
+    }
 }
 
 fn drain_switch() {
     loop {
-        {
-            let _gate = ops();
-            if ctrl().switch_pending.swap(0, Ordering::SeqCst) != 1 {
-                return;
+        loop {
+            {
+                let _gate = ops();
+                if ctrl().switch_pending.swap(0, Ordering::SeqCst) != 1 {
+                    break;
+                }
+                // Cache uplink IPs while the tunnel still works — reconnect skips dirty DNS.
+                if let Some(sel) = servers::selected() {
+                    let plan = SingBoxConnectPlan::from_profile(&sel.profile, &sel.bypass_rule_sets);
+                    let _ = uplink::resolve_detailed(&plan.uplink_host);
+                }
+                let _ = stop_to_disconnected_unlocked();
+                uplink::flush_dns_cache();
+                uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
+                crate::network::wait_physical_uplink(ConnectTimeouts::TUN_TEARDOWN_MS);
+                thread::sleep(Duration::from_millis(
+                    ConnectTimeouts::SWITCH_SETTLE_MS as u64,
+                ));
+                if ctrl().switch_pending.load(Ordering::SeqCst) == 1 {
+                    continue;
+                }
+                ctrl().cancel.store(false, Ordering::SeqCst);
             }
-            // Cache uplink IPs while the tunnel still works — reconnect skips dirty DNS.
-            if let Some(sel) = servers::selected() {
-                let plan = SingBoxConnectPlan::from_profile(&sel.profile, &sel.bypass_rule_sets);
-                let _ = uplink::resolve_detailed(&plan.uplink_host);
-            }
-            let _ = stop_to_disconnected_unlocked();
-            uplink::flush_dns_cache();
-            uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
+            let _ = connect_blocking_switch();
             if ctrl().switch_pending.load(Ordering::SeqCst) == 1 {
                 continue;
             }
+            break;
         }
-        let _ = connect_blocking();
+        SWITCH_RUNNING.store(false, Ordering::SeqCst);
+        if ctrl().switch_pending.load(Ordering::SeqCst) == 1
+            && SWITCH_RUNNING
+                .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+                .is_ok()
+        {
+            continue;
+        }
         return;
     }
 }
 
 fn connect_blocking() -> Result<(), String> {
+    connect_inner(false)
+}
+
+fn connect_blocking_switch() -> Result<(), String> {
+    connect_inner(true)
+}
+
+fn connect_inner(for_switch: bool) -> Result<(), String> {
     // Show Connecting immediately so UI is busy before any HTTP / ops wait.
-    ctrl().cancel.store(false, Ordering::SeqCst);
+    // Switch drain owns cancel: a newer click must still abort this connect.
+    if !for_switch {
+        ctrl().cancel.store(false, Ordering::SeqCst);
+    }
     if state().kind != VpnStateKind::Connected {
         set_state(VpnState::connecting());
     }
@@ -200,10 +237,12 @@ fn connect_blocking() -> Result<(), String> {
     }
 
     let _gate = ops();
-    if state().kind == VpnStateKind::Connected {
+    if !for_switch && state().kind == VpnStateKind::Connected {
         return Ok(());
     }
-    if ctrl().cancel.load(Ordering::SeqCst) {
+    if ctrl().cancel.load(Ordering::SeqCst)
+        || (for_switch && ctrl().switch_pending.load(Ordering::SeqCst) == 1)
+    {
         set_state(VpnState::disconnected());
         return Err("cancel".into());
     }
@@ -217,7 +256,9 @@ fn connect_blocking() -> Result<(), String> {
 
     // Ensure Connecting under ops (may have been cleared by parallel disconnect).
     set_state(VpnState::connecting());
-    ctrl().cancel.store(false, Ordering::SeqCst);
+    if !for_switch {
+        ctrl().cancel.store(false, Ordering::SeqCst);
+    }
 
     let cancel = Arc::new(AtomicBool::new(false));
     let cancel_w = Arc::clone(&cancel);
@@ -236,12 +277,17 @@ fn connect_blocking() -> Result<(), String> {
     });
 
     let deadline = Instant::now() + Duration::from_millis(ConnectTimeouts::CONNECT_MS as u64);
+    let started = Instant::now();
     let result = connect_core(deadline);
     cancel.store(true, Ordering::SeqCst);
 
     match result {
         Ok(()) => {
             supervisor::reset_fails();
+            app_log::append(&format!(
+                "[vpn] connected in {}ms",
+                started.elapsed().as_millis()
+            ));
             set_state(VpnState::connected());
             thread::spawn(uplink::flush_dns_cache);
             spawn_health();
@@ -427,12 +473,19 @@ fn spawn_health() {
                 fails = 0;
                 continue;
             }
-            if uplink::diag_port_open(Duration::from_millis(500)) {
+            let probe_ok = uplink::tcp443_via_diag("1.1.1.1").ok;
+            if state().kind != VpnStateKind::Connected {
+                return;
+            }
+            if probe_ok {
                 fails = 0;
             } else {
                 fails += 1;
-                // No stop_core — daemon babysit may recover sing-box without tearing TUN.
                 if fails >= ConnectTimeouts::HEALTH_FAIL_LIMIT {
+                    app_log::append("[vpn] health: tunnel probe failed");
+                    if supervisor::stop_core().is_err() {
+                        supervisor::force_kill_daemon();
+                    }
                     set_state(VpnState::error(i18n::t("Connection lost")));
                     return;
                 }

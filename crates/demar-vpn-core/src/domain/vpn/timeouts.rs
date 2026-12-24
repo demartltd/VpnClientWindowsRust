@@ -27,7 +27,7 @@ impl ConnectTimeouts {
     pub const CORE_INTENT_DELAY_MS: u32 = 200;
     /// Parked daemon waits for a new `core_launch.json` pipe after unexpected IPC loss.
     pub const REBIND_MS: u32 = 120_000;
-    /// GUI accept window for parked daemon before `schtasks /End` + fresh `/Run`.
+    /// GUI accept window for a live parked daemon before `schtasks /End` + fresh `/Run`.
     pub const ACCEPT_PARK_MS: u32 = 3_000;
 }
 

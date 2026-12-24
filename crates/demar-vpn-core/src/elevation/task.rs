@@ -51,14 +51,15 @@ pub fn run_elevated_daemon() -> Result<(), String> {
 }
 
 pub fn stop_elevated_task() {
-    if grant::evaluate() != GrantStatus::Granted {
-        wait_daemon_gone();
+    if !daemon_running() {
         return;
     }
-    let name = grant::task_name(&grant::grant_key());
-    let mut cmd = Command::new("schtasks");
-    cmd.args(["/End", "/TN", &name]);
-    let _ = win_cmd::null_stdio(&mut cmd).status();
+    if grant::evaluate() == GrantStatus::Granted {
+        let name = grant::task_name(&grant::grant_key());
+        let mut cmd = Command::new("schtasks");
+        cmd.args(["/End", "/TN", &name]);
+        let _ = win_cmd::null_stdio(&mut cmd).status();
+    }
     wait_daemon_gone();
 }
 
@@ -72,7 +73,7 @@ fn wait_daemon_gone() {
     }
 }
 
-fn daemon_running() -> bool {
+pub fn daemon_running() -> bool {
     unsafe {
         let Ok(snap) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else {
             return false;

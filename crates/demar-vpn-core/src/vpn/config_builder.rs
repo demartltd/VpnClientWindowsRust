@@ -424,6 +424,28 @@ mod tests {
     }
 
     #[test]
+    fn auto_detect_and_uplink_exclude() {
+        let plan = hy2_plan().with_extra_direct_ips(["1.2.3.4"]);
+        let j: Value = serde_json::from_str(&build_tun_config_json(
+            &plan,
+            &TunBypassOptions::default(),
+            false,
+            TunInterface::NAME,
+            TunInterface::MTU,
+            "warning",
+        ))
+        .unwrap();
+        assert_eq!(j["route"]["auto_detect_interface"], true);
+        let exclude = j["inbounds"][0]["route_exclude_address"]
+            .as_array()
+            .expect("route_exclude_address");
+        assert!(
+            exclude.iter().any(|v| v.as_str() == Some("1.2.3.4/32")),
+            "uplink IP must stay off TUN: {exclude:?}"
+        );
+    }
+
+    #[test]
     fn inject_paths() {
         let j = inject_runtime_paths("{}", r"C:\a\log.txt", r"C:\a\cache.db");
         assert!(j.contains("output") && j.contains("cache.db"));

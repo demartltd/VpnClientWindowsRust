@@ -160,18 +160,23 @@ fn connect_daemon(timeout: Duration) -> Result<(), String> {
     // Publish launch only after listen — parked daemon must not race an absent pipe.
     elevation::grant::write_launch(&pipe_name, gui_pid)?;
 
-    // Prefer parked daemon rebind before killing the elevated task.
-    let park = Duration::from_millis(ConnectTimeouts::ACCEPT_PARK_MS as u64);
-    let stream = match accept_quiet(&listener, Instant::now() + park) {
-        Ok(s) => {
-            app_log::append("[vpn] accepted parked daemon");
-            s
+    // Park only when a daemon process exists; cold start runs the task immediately.
+    let stream = if elevation::daemon_running() {
+        let park = Duration::from_millis(ConnectTimeouts::ACCEPT_PARK_MS as u64);
+        match accept_quiet(&listener, Instant::now() + park) {
+            Ok(s) => {
+                app_log::append("[vpn] accepted parked daemon");
+                s
+            }
+            Err(_) => {
+                elevation::stop_elevated_task();
+                elevation::run_elevated_daemon()?;
+                accept_with_deadline(&listener, Instant::now() + timeout)?
+            }
         }
-        Err(_) => {
-            elevation::stop_elevated_task();
-            elevation::run_elevated_daemon()?;
-            accept_with_deadline(&listener, Instant::now() + timeout)?
-        }
+    } else {
+        elevation::run_elevated_daemon()?;
+        accept_with_deadline(&listener, Instant::now() + timeout)?
     };
     stream
         .set_nonblocking(false)

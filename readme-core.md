@@ -22,13 +22,13 @@ Demar VPN.exe / DemarVPN.exe (asInvoker; cargo bin DemarVPN)
 ```
 
 - Разовый UAC: `demar-vpn-daemon --elevated-helper grant` → copy to `<installDir>\core\<key>\` + task `HighestAvailable` (не отдельная папка `Program Files\Demar VPN Core`).
-- Каждый старт: GUI пишет `core_launch.json`, короткое accept для parked-демона, иначе `schtasks /Run` (без UAC), daemon подключается к pipe.
+- Каждый старт: GUI пишет `core_launch.json`. Park-accept только если `demar-vpn-daemon.exe` уже жив; иначе сразу `schtasks /Run` (без UAC). Daemon на cold start: settle leftover → Wintun preload (`CreateAdapter`/`CloseAdapter`, адаптер не остаётся) → pipe.
 - IPC методы: `Hello`, `Start{config_json}`, `Stop`, `QueryStats`, `IsPrivileged`, `Shutdown`.
 - Keep-alive: RPC timeout **не** делает `schtasks /End`; неожиданный обрыв pipe/GUI → daemon **park** (`REBIND_MS`) и rebind на новый launch; sing-box babysit при unexpected exit. Явный `Shutdown` / `ensure_stopped` — полный stop.
 
 Стек lib: `SingBoxConnectPlan` → `SingBoxConfigBuilder` → supervisor IPC → daemon engine. Auth / servers / TUN prefs — в GUI-процессе.
 
-Connect pipeline: `UplinkIpv4` (attempts=2) → DNS resolve → config → daemon `Start` → diag `:10808` → `TunnelPathProbe` (CONNECT). Перед каждым Start: kill sing-box → `wintun::prepare` (снять `DemarVPN` и дождаться исчезновения) → ждать закрытия `:10808`. WARN sing-box `open interface take too much time` не рвёт старт; один внутренний retry. Hysteria2 = QUIC/UDP — **без TCP preflight**; Trojan/VLESS — `preferResolvedDial` → `withResolvedUplink`.
+Connect pipeline: `UplinkIpv4` (attempts=2) → DNS resolve → config → daemon `Start` → diag `:10808` → `TunnelPathProbe` (CONNECT). Перед Start/Stop: `settle()` — kill sing-box / `netsh` delete `DemarVPN` / ждать `:10808` только если leftover реально есть. `wintun::prepare` no-op, если адаптера нет. Смена сервера — один switch-worker: stop → flush DNS → ждать `:10808` → ждать, что `DemarVPN` снят и default IPv4 снова на физическом NIC → `SWITCH_SETTLE_MS` → connect к актуальному selected. Повторные клики только ставят pending. Post-connect health — тот же CONNECT `1.1.1.1` через diag; после `HEALTH_FAIL_LIMIT` снимаем TUN и Error. WARN sing-box `open interface take too much time` не рвёт старт; один внутренний retry. Hysteria2 = QUIC/UDP — **без TCP preflight**; Trojan/VLESS — `preferResolvedDial` → `withResolvedUplink`.
 
 ### Таймауты (`ConnectTimeouts`)
 
@@ -40,17 +40,17 @@ Connect pipeline: `UplinkIpv4` (attempts=2) → DNS resolve → config → daemo
 | `STARTUP_POLL_MS` | 100 | poll diag |
 | `PROBE_MS` | 3 000 | budget CONNECT через diag после старта |
 | `PROBE_ATTEMPT_MS` | 900 | один attempt внутри ProbeMs |
-| `HEALTH_INTERVAL_MS` | 25 000 | post-connect health (diag TCP) |
-| `HEALTH_FAIL_LIMIT` | 2 | подряд fail → auto Error |
+| `HEALTH_INTERVAL_MS` | 25 000 | post-connect health (CONNECT `1.1.1.1` через diag) |
+| `HEALTH_FAIL_LIMIT` | 2 | подряд fail → stop TUN + auto Error |
 | `SWITCH_SETTLE_MS` | 100 | пауза stop→connect при смене сервера |
 | `DIAG_PORT_CLOSE_MS` | 1 200 | ожидание закрытия diag при stop |
-| `TUN_TEARDOWN_MS` | 5 000 | netsh delete + wait исчезновения адаптера `DemarVPN` |
+| `TUN_TEARDOWN_MS` | 5 000 | netsh delete + wait исчезновения `DemarVPN` и default IPv4 не на TUN |
 | `TUN_START_RETRIES` | 1 | внутренний повтор Start при stall TUN |
 | `RPC_START_MS` | 55 000 | IPC Start (два STARTUP + teardown) |
 | `RPC_SHORT_MS` | 12 000 | Hello / Stop / Stats (покрывает teardown) |
 | `DAEMON_MS` | 20 000 | grant + pipe connect |
 | `REBIND_MS` | 120 000 | park демона после потери IPC в ожидании нового launch |
-| `ACCEPT_PARK_MS` | 3 000 | GUI ждёт rebind parked-демона до `/End`+`/Run` |
+| `ACCEPT_PARK_MS` | 3 000 | GUI ждёт rebind parked-демона до `/End`+`/Run` (только если процесс daemon уже есть) |
 
 Реализация: `crates/demar-vpn-core/src/domain/vpn/timeouts.rs`.
 
@@ -97,7 +97,8 @@ Runtime в `native/bin/`: `sing-box.exe`, `wintun.dll`, `libcronet.dll`. Build s
 | `crates/demar-vpn-core/src/vpn/` | config_builder, rule_sets, controller, supervisor |
 | `crates/demar-vpn-core/src/ipc/` | named-pipe frames |
 | `crates/demar-vpn-core/src/elevation/` | grant + schtasks (`IgnoreNew`, wait after `/End`) |
-| `crates/demar-vpn-core/src/wintun.rs` | netsh delete `DemarVPN` + wait gone |
+| `crates/demar-vpn-core/src/wintun.rs` | skip-if-absent teardown `DemarVPN` + cold preload Wintun |
+| `crates/demar-vpn-core/src/network/route_snapshot.rs` | default IPv4 NIC + wait physical uplink after TUN teardown |
 | `crates/demar-vpn-daemon/` | elevated sing-box supervisor |
 | `crates/demar-vpn-gui/` | Slint shell |
 

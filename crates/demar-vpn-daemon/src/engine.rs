@@ -90,11 +90,31 @@ fn retryable(err: &str) -> bool {
         || low.contains("diag port unreachable")
 }
 
-fn start_inner(config_json: &str) -> Result<(), String> {
-    stop_local();
-    wait_singbox_gone();
+/// Cold daemon boot: drop leftovers, then preload Wintun before IPC.
+pub fn cold_start() {
+    settle();
+    match wintun::preload() {
+        Ok(()) => app_log::append("[daemon] wintun ready"),
+        Err(e) => app_log::append(&format!("[daemon] wintun preload: {e}")),
+    }
+}
+
+/// Kill leftovers and drop `DemarVPN` / diag only when they are still up.
+pub fn settle() {
+    if eng().child.is_some() || any_singbox() {
+        stop_local();
+        wait_singbox_gone();
+    } else {
+        STOPPED.store(true, Ordering::SeqCst);
+    }
     wintun::prepare();
-    uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
+    if diag_up() {
+        uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
+    }
+}
+
+fn start_inner(config_json: &str) -> Result<(), String> {
+    settle();
 
     let work = paths::singbox_workdir();
     let _ = fs::create_dir_all(&work);
@@ -238,10 +258,7 @@ pub fn stop() {
     if STOPPED.swap(true, Ordering::SeqCst) && !any_singbox() && !diag_up() && !wintun::present() {
         return;
     }
-    stop_local();
-    wait_singbox_gone();
-    wintun::prepare();
-    uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
+    settle();
 }
 
 pub fn already_stopped() -> bool {
@@ -311,10 +328,7 @@ fn fail_start(log_path: &PathBuf, startup_path: &PathBuf, detail: &str) {
             .collect();
         app_log::append(&format!("[daemon] startup log: {snip}"));
     }
-    stop_local();
-    wait_singbox_gone();
-    wintun::prepare();
-    uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
+    settle();
 }
 
 fn wait_diag(log_path: &PathBuf, startup_path: &PathBuf) -> Result<(), String> {
@@ -335,7 +349,7 @@ fn wait_diag(log_path: &PathBuf, startup_path: &PathBuf) -> Result<(), String> {
             fail_start(log_path, startup_path, &detail);
             return Err(detail);
         }
-        if uplink::diag_port_open(Duration::from_millis(500)) {
+        if uplink::diag_port_open(Duration::from_millis(100)) {
             return Ok(());
         }
         std::thread::sleep(Duration::from_millis(
