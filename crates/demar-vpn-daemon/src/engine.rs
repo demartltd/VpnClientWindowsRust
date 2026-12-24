@@ -86,6 +86,7 @@ fn retryable(err: &str) -> bool {
         return false;
     }
     low.contains("open interface take too much time")
+        || low.contains("uplink not ready")
         || wintun::present()
         || low.contains("diag port unreachable")
 }
@@ -108,13 +109,22 @@ pub fn settle() {
         STOPPED.store(true, Ordering::SeqCst);
     }
     wintun::prepare();
-    if diag_up() {
-        uplink::wait_diag_closed(ConnectTimeouts::DIAG_PORT_CLOSE_MS);
-    }
+    demar_vpn_core::network::wait_tun_clear(ConnectTimeouts::TUN_TEARDOWN_MS);
+}
+
+fn leftover() -> bool {
+    eng().child.is_some() || any_singbox() || diag_up() || wintun::present()
 }
 
 fn start_inner(config_json: &str) -> Result<(), String> {
-    settle();
+    if leftover() {
+        settle();
+    }
+    if !demar_vpn_core::network::tun_clear_ready()
+        && !demar_vpn_core::network::wait_tun_clear(ConnectTimeouts::TUN_TEARDOWN_MS)
+    {
+        return Err("uplink not ready".into());
+    }
 
     let work = paths::singbox_workdir();
     let _ = fs::create_dir_all(&work);
@@ -255,7 +265,10 @@ pub fn stop() {
     if let Ok(mut g) = LAST_CONFIG.lock() {
         *g = None;
     }
-    if STOPPED.swap(true, Ordering::SeqCst) && !any_singbox() && !diag_up() && !wintun::present() {
+    if STOPPED.swap(true, Ordering::SeqCst)
+        && !any_singbox()
+        && demar_vpn_core::network::tun_clear_ready()
+    {
         return;
     }
     settle();

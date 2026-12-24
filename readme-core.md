@@ -28,7 +28,7 @@ Demar VPN.exe / DemarVPN.exe (asInvoker; cargo bin DemarVPN)
 
 Стек lib: `SingBoxConnectPlan` → `SingBoxConfigBuilder` → supervisor IPC → daemon engine. Auth / servers / TUN prefs — в GUI-процессе.
 
-Connect pipeline: `UplinkIpv4` (attempts=2) → DNS resolve → config → daemon `Start` → diag `:10808` → `TunnelPathProbe` (CONNECT). Перед Start/Stop: `settle()` — kill sing-box / `netsh` delete `DemarVPN` / ждать `:10808` только если leftover реально есть. `wintun::prepare` no-op, если адаптера нет. Смена сервера — один switch-worker: stop → flush DNS → ждать `:10808` → ждать, что `DemarVPN` снят и default IPv4 снова на физическом NIC → `SWITCH_SETTLE_MS` → connect к актуальному selected. Повторные клики только ставят pending. Post-connect health — тот же CONNECT `1.1.1.1` через diag; после `HEALTH_FAIL_LIMIT` снимаем TUN и Error. WARN sing-box `open interface take too much time` не рвёт старт; один внутренний retry. Hysteria2 = QUIC/UDP — **без TCP preflight**; Trojan/VLESS — `preferResolvedDial` → `withResolvedUplink`.
+Connect pipeline: `UplinkIpv4` (attempts=2) → DNS resolve → config → daemon `Start` → diag `:10808` → `TunnelPathProbe` (CONNECT `1.1.1.1`). `settle()` на Stop — единственный teardown: kill sing-box / `wintun::prepare` / `wait_tun_clear` (diag закрыт, `DemarVPN` снят, default IPv4 не на TUN). `wait_tun_clear` сразу выходит, если uplink уже чистый. Start без leftover не ждёт полный teardown; если uplink не готов к концу `TUN_TEARDOWN_MS`, Start возвращает ошибку. `wintun::prepare` no-op, если адаптера нет. Hostname всех серверов prefetch в DNS-кэш при загрузке списка. Смена сервера — один switch-worker: Stop settle → `SWITCH_SETTLE_MS` → Start к актуальному selected; GUI `wait_tun_clear` только после `force_kill`. Повторные клики только ставят pending. После Connected один `tunnel_probe` через `POST_CONNECT_REPROBE_MS`; fail → один Stop+Start. Health — тот же CONNECT-probe; после `HEALTH_FAIL_LIMIT` снимаем TUN и Error. WARN sing-box `open interface take too much time` не рвёт старт; один внутренний retry. Hysteria2 = QUIC/UDP — **без TCP preflight**; Trojan/VLESS — `preferResolvedDial` → `withResolvedUplink`.
 
 ### Таймауты (`ConnectTimeouts`)
 
@@ -43,8 +43,9 @@ Connect pipeline: `UplinkIpv4` (attempts=2) → DNS resolve → config → daemo
 | `HEALTH_INTERVAL_MS` | 25 000 | post-connect health (CONNECT `1.1.1.1` через diag) |
 | `HEALTH_FAIL_LIMIT` | 2 | подряд fail → stop TUN + auto Error |
 | `SWITCH_SETTLE_MS` | 100 | пауза stop→connect при смене сервера |
+| `POST_CONNECT_REPROBE_MS` | 2 000 | повторный CONNECT probe после Connected |
 | `DIAG_PORT_CLOSE_MS` | 1 200 | ожидание закрытия diag при stop |
-| `TUN_TEARDOWN_MS` | 5 000 | netsh delete + wait исчезновения `DemarVPN` и default IPv4 не на TUN |
+| `TUN_TEARDOWN_MS` | 5 000 | `wait_tun_clear`: diag, `DemarVPN`, default IPv4 не на TUN |
 | `TUN_START_RETRIES` | 1 | внутренний повтор Start при stall TUN |
 | `RPC_START_MS` | 55 000 | IPC Start (два STARTUP + teardown) |
 | `RPC_SHORT_MS` | 12 000 | Hello / Stop / Stats (покрывает teardown) |
@@ -97,8 +98,9 @@ Runtime в `native/bin/`: `sing-box.exe`, `wintun.dll`, `libcronet.dll`. Build s
 | `crates/demar-vpn-core/src/vpn/` | config_builder, rule_sets, controller, supervisor |
 | `crates/demar-vpn-core/src/ipc/` | named-pipe frames |
 | `crates/demar-vpn-core/src/elevation/` | grant + schtasks (`IgnoreNew`, wait after `/End`) |
+| `crates/demar-vpn-core/src/adapters.rs` | общий `GetAdaptersAddresses` walk |
 | `crates/demar-vpn-core/src/wintun.rs` | skip-if-absent teardown `DemarVPN` + cold preload Wintun |
-| `crates/demar-vpn-core/src/network/route_snapshot.rs` | default IPv4 NIC + wait physical uplink after TUN teardown |
+| `crates/demar-vpn-core/src/network/route_snapshot.rs` | default IPv4 NIC + `wait_tun_clear` |
 | `crates/demar-vpn-daemon/` | elevated sing-box supervisor |
 | `crates/demar-vpn-gui/` | Slint shell |
 

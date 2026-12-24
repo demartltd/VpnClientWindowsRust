@@ -1,16 +1,14 @@
 //! OS egress route snapshot — parity C# `WindowsEgressRouteSnapshot`.
 
 use std::net::Ipv4Addr;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use windows::Win32::Foundation::NO_ERROR;
-use windows::Win32::NetworkManagement::IpHelper::{
-    GetAdaptersAddresses, GetBestInterface, GAA_FLAG_SKIP_ANYCAST, GAA_FLAG_SKIP_DNS_SERVER,
-    GAA_FLAG_SKIP_MULTICAST, GAA_FLAG_SKIP_UNICAST, IF_TYPE_PPP, IP_ADAPTER_ADDRESSES_LH,
-};
+use windows::Win32::NetworkManagement::IpHelper::{GetBestInterface, IF_TYPE_PPP, IP_ADAPTER_ADDRESSES_LH};
 use windows::Win32::NetworkManagement::Ndis::IfOperStatusUp;
-use windows::Win32::Networking::WinSock::AF_UNSPEC;
 
+use crate::adapters;
+use crate::sync_util::wait_until;
 use crate::wintun;
 use crate::TunInterface;
 
@@ -28,71 +26,41 @@ pub fn capture(demar_connected: bool) -> EgressRouteSnapshot {
 }
 
 fn os_vpn_active() -> bool {
-    let flags = GAA_FLAG_SKIP_UNICAST
-        | GAA_FLAG_SKIP_ANYCAST
-        | GAA_FLAG_SKIP_MULTICAST
-        | GAA_FLAG_SKIP_DNS_SERVER;
-    let mut size = 0u32;
-    let family = AF_UNSPEC.0 as u32;
-    unsafe {
-        let _ = GetAdaptersAddresses(family, flags, None, None, &mut size);
-    }
-    if size == 0 {
-        return false;
-    }
-    let mut buf = vec![0u8; size as usize];
-    let head = buf.as_mut_ptr() as *mut IP_ADAPTER_ADDRESSES_LH;
-    let err = unsafe { GetAdaptersAddresses(family, flags, None, Some(head), &mut size) };
-    if err != 0 {
-        return false;
-    }
-    let mut cur = head;
-    while !cur.is_null() {
-        let a = unsafe { &*cur };
-        if a.OperStatus == IfOperStatusUp && looks_like_vpn(a) {
-            return true;
+    let mut active = false;
+    adapters::for_each(|a| {
+        if !active && a.OperStatus == IfOperStatusUp && looks_like_vpn(a) {
+            active = true;
         }
-        cur = a.Next;
-    }
-    false
+    });
+    active
 }
 
 fn looks_like_vpn(a: &IP_ADAPTER_ADDRESSES_LH) -> bool {
     if a.IfType == IF_TYPE_PPP {
         return true;
     }
-    let name = pwstr(a.FriendlyName);
-    let desc = pwstr(a.Description);
+    let name = adapters::pwstr(a.FriendlyName);
+    let desc = adapters::pwstr(a.Description);
     let text = format!("{name} {desc}").to_ascii_uppercase();
     ["VPN", "WIREGUARD", "WINTUN", "TAP", "TUNNEL"]
         .iter()
         .any(|k| text.contains(k))
 }
 
-fn pwstr(p: windows::core::PWSTR) -> String {
-    if p.is_null() {
-        return String::new();
-    }
-    unsafe { p.to_string().unwrap_or_default() }
-}
-
-/// Friendly name of the IPv4 default-route NIC (`GetBestInterface` → `1.1.1.1`).
-pub fn default_ipv4_if_name() -> String {
-    let dest = u32::from_ne_bytes(Ipv4Addr::new(1, 1, 1, 1).octets());
+fn default_ipv4_if_name() -> String {
+    let ip: Ipv4Addr = crate::network::uplink::PROBE_HOST
+        .parse()
+        .expect("PROBE_HOST");
+    let dest = u32::from_ne_bytes(ip.octets());
     let mut idx = 0u32;
     let err = unsafe { GetBestInterface(dest, &mut idx) };
     if err != NO_ERROR.0 || idx == 0 {
         return String::new();
     }
-    adapter_name_by_index(idx)
+    adapters::name_by_index(idx)
 }
 
-/// TUN gone and default IPv4 is a physical NIC (not `DemarVPN` / Wintun).
-pub fn physical_uplink_ready() -> bool {
-    uplink_if_ready(&default_ipv4_if_name(), wintun::present())
-}
-
-pub fn uplink_if_ready(name: &str, tun_present: bool) -> bool {
+pub(crate) fn uplink_if_ready(name: &str, tun_present: bool) -> bool {
     if tun_present {
         return false;
     }
@@ -104,51 +72,32 @@ pub fn uplink_if_ready(name: &str, tun_present: bool) -> bool {
     u != TunInterface::NAME.to_ascii_uppercase() && !u.contains("WINTUN")
 }
 
-/// Wait until leftover TUN is gone and Windows default IPv4 is off DemarVPN.
-pub fn wait_physical_uplink(budget_ms: u32) {
-    let deadline = Instant::now() + Duration::from_millis(budget_ms as u64);
-    while Instant::now() < deadline {
-        if physical_uplink_ready() {
-            return;
-        }
-        std::thread::sleep(Duration::from_millis(50));
-    }
+/// Diag closed, `DemarVPN` gone, default IPv4 on a physical NIC.
+pub fn tun_clear_ready() -> bool {
+    tun_is_clear(
+        crate::network::uplink::diag_port_open(Duration::from_millis(150)),
+        wintun::present(),
+        &default_ipv4_if_name(),
+    )
 }
 
-fn adapter_name_by_index(want: u32) -> String {
-    let flags = GAA_FLAG_SKIP_UNICAST
-        | GAA_FLAG_SKIP_ANYCAST
-        | GAA_FLAG_SKIP_MULTICAST
-        | GAA_FLAG_SKIP_DNS_SERVER;
-    let mut size = 0u32;
-    let family = AF_UNSPEC.0 as u32;
-    unsafe {
-        let _ = GetAdaptersAddresses(family, flags, None, None, &mut size);
+pub(crate) fn tun_is_clear(diag_open: bool, tun_present: bool, if_name: &str) -> bool {
+    if diag_open || tun_present {
+        return false;
     }
-    if size == 0 {
-        return String::new();
-    }
-    let mut buf = vec![0u8; size as usize];
-    let head = buf.as_mut_ptr() as *mut IP_ADAPTER_ADDRESSES_LH;
-    let err = unsafe { GetAdaptersAddresses(family, flags, None, Some(head), &mut size) };
-    if err != 0 {
-        return String::new();
-    }
-    let mut cur = head;
-    while !cur.is_null() {
-        let a = unsafe { &*cur };
-        let idx = unsafe { a.Anonymous1.Anonymous.IfIndex };
-        if idx == want {
-            return pwstr(a.FriendlyName);
-        }
-        cur = a.Next;
-    }
-    String::new()
+    if_name.trim().is_empty() || uplink_if_ready(if_name, false)
+}
+
+/// Wait until leftover TUN is gone. Returns immediately when already clear.
+pub fn wait_tun_clear(budget_ms: u32) -> bool {
+    wait_until(budget_ms, tun_clear_ready);
+    tun_clear_ready()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::domain::vpn::ConnectTimeouts;
 
     #[test]
     fn empty_and_tun_are_not_ready() {
@@ -159,5 +108,23 @@ mod tests {
         assert!(!uplink_if_ready("Ethernet", true));
         assert!(uplink_if_ready("Ethernet", false));
         assert!(!uplink_if_ready("Wintun Userspace Tunnel", false));
+    }
+
+    #[test]
+    fn tun_clear_skips_when_already_gone() {
+        assert!(tun_is_clear(false, false, "Ethernet"));
+        assert!(tun_is_clear(false, false, ""));
+        assert!(!tun_is_clear(true, false, "Ethernet"));
+        assert!(!tun_is_clear(false, true, "Ethernet"));
+        assert!(!tun_is_clear(false, false, TunInterface::NAME));
+    }
+
+    #[test]
+    fn wait_skips_when_already_ready() {
+        let started = std::time::Instant::now();
+        crate::sync_util::wait_until(ConnectTimeouts::TUN_TEARDOWN_MS, || {
+            tun_is_clear(false, false, "Ethernet")
+        });
+        assert!(started.elapsed() < std::time::Duration::from_millis(50));
     }
 }

@@ -20,7 +20,8 @@ demar_vpn_windows_rust/
 │   │   └── src/
 │   │       ├── paths.rs           # %LOCALAPPDATA%\DemarVpn + <install>\core\<key> grant helpers
 │   │       ├── persist.rs         # JSON map read/write for app-data files
-│   │       ├── sync_util.rs       # Mutex poison recovery
+│   │       ├── adapters.rs        # GetAdaptersAddresses walk (Wintun + default route)
+│   │       ├── sync_util.rs       # Mutex poison recovery + wait_until
 │   │       ├── env.rs             # DemarEnv: process → baked → optional .env (dev)
 │   │       ├── http.rs            # DemarHttp (ureq) + ApiError
 │   │       ├── country.rs         # ISO2 → English name (Win32 locale)

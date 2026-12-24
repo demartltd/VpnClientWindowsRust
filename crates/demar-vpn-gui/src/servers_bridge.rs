@@ -348,15 +348,7 @@ pub fn wire(ui: &AppWindow) {
                 controller::select(&p);
             }
             demar_vpn_core::vpn::select_triggers_switch();
-            // Prefetch in drain_switch while tunnel is up; avoid DNS race through old TUN.
-            if !matches!(
-                vpn_kind,
-                demar_vpn_core::vpn::VpnStateKind::Connected
-                    | demar_vpn_core::vpn::VpnStateKind::Connecting
-                    | demar_vpn_core::vpn::VpnStateKind::Error
-            ) {
-                demar_vpn_core::network::uplink::warmup(p.profile.server());
-            }
+            demar_vpn_core::network::uplink::warmup(p.profile.server());
             apply_ui(&ui);
             if !same {
                 snackbar::show(

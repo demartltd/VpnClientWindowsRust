@@ -9,7 +9,7 @@ pub mod supervisor;
 pub use config_builder::{build_tun_config_json, inject_runtime_paths};
 pub use controller::{
     connect, disconnect, ensure_stopped, hard_restart, select_triggers_switch, state,
-    take_ui_dirty, throughput, VpnBusy,
+    take_ui_dirty, throughput,
 };
 
 /// Background-friendly warm of elevated daemon (skip if no grant).

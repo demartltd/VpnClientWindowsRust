@@ -11,6 +11,8 @@ impl ConnectTimeouts {
     pub const HEALTH_INTERVAL_MS: u32 = 25_000;
     pub const HEALTH_FAIL_LIMIT: u32 = 2;
     pub const SWITCH_SETTLE_MS: u32 = 100;
+    /// One delayed CONNECT re-probe after Connected; fail → single Stop+Start.
+    pub const POST_CONNECT_REPROBE_MS: u32 = 2_000;
     pub const DIAG_PORT_CLOSE_MS: u32 = 1_200;
     /// netsh delete + wait until `DemarVPN` disappears.
     pub const TUN_TEARDOWN_MS: u32 = 5_000;
@@ -50,6 +52,8 @@ mod tests {
         assert_eq!(ConnectTimeouts::RPC_START_MS, 55_000);
         assert_eq!(ConnectTimeouts::CONNECT_MS, 70_000);
         assert_eq!(ConnectTimeouts::TUN_TEARDOWN_MS, 5_000);
+        assert_eq!(ConnectTimeouts::SWITCH_SETTLE_MS, 100);
+        assert_eq!(ConnectTimeouts::POST_CONNECT_REPROBE_MS, 2_000);
         assert_eq!(ConnectTimeouts::TUN_START_RETRIES, 1);
         assert_eq!(ConnectTimeouts::HEALTH_INTERVAL_MS, 25_000);
         assert_eq!(ConnectTimeouts::CORE_GIVE_UP, 5);

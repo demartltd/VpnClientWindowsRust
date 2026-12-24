@@ -101,7 +101,20 @@ pub fn warmup(host: &str) {
     });
 }
 
-pub fn tcp_open(host: &str, port: u16, timeout: Duration) -> bool {
+pub fn warmup_hosts<'a>(hosts: impl IntoIterator<Item = &'a str>) {
+    let mut seen = std::collections::HashSet::new();
+    for host in hosts {
+        let key = host.trim().to_ascii_lowercase();
+        if !key.is_empty() && seen.insert(key) {
+            warmup(host);
+        }
+    }
+}
+
+/// Host used for TUN CONNECT probe and default-route lookup.
+pub const PROBE_HOST: &str = "1.1.1.1";
+
+fn tcp_open(host: &str, port: u16, timeout: Duration) -> bool {
     let addr = format!("{host}:{port}");
     let Ok(mut iter) = addr.to_socket_addrs() else {
         return false;
@@ -116,14 +129,8 @@ pub fn diag_port_open(timeout: Duration) -> bool {
     tcp_open(SingBoxDiag::LISTEN_HOST, SingBoxDiag::LISTEN_PORT, timeout)
 }
 
-pub fn wait_diag_closed(budget_ms: u32) {
-    let deadline = Instant::now() + Duration::from_millis(budget_ms as u64);
-    while Instant::now() < deadline {
-        if !diag_port_open(Duration::from_millis(200)) {
-            return;
-        }
-        std::thread::sleep(Duration::from_millis(100));
-    }
+pub fn tunnel_probe() -> ProbeResult {
+    tcp443_via_diag(PROBE_HOST)
 }
 
 pub struct ProbeResult {

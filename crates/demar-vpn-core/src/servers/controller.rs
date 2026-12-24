@@ -365,12 +365,18 @@ fn apply_server_list(servers: Vec<ServerProfile>) {
                 .cloned()
         })
         .or_else(|| g.servers.first().cloned());
-    if let Some(sel) = g.selected.clone() {
-        drop(g);
-        save_last_profile_id(&sel.id);
-        // Parity C# ApplyServerList — prefetch uplink IPs on hydrate/refresh.
-        crate::network::uplink::warmup(sel.profile.server());
+    let hosts: Vec<String> = g
+        .servers
+        .iter()
+        .map(|s| s.profile.server().to_string())
+        .collect();
+    let sel_id = g.selected.as_ref().map(|s| s.id.clone());
+    drop(g);
+    if let Some(id) = sel_id {
+        save_last_profile_id(&id);
     }
+    // Prefetch every uplink host so the first switch hits the resolve cache.
+    crate::network::uplink::warmup_hosts(hosts.iter().map(String::as_str));
 }
 
 fn load_last_profile_id() -> Option<String> {
