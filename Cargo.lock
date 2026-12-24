@@ -1032,7 +1032,7 @@ checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
 name = "demar-vpn-core"
-version = "1.0.48"
+version = "1.0.49"
 dependencies = [
  "blake2",
  "chrono",
@@ -1050,7 +1050,7 @@ dependencies = [
 
 [[package]]
 name = "demar-vpn-daemon"
-version = "1.0.48"
+version = "1.0.49"
 dependencies = [
  "demar-vpn-core",
  "interprocess",
@@ -1062,7 +1062,7 @@ dependencies = [
 
 [[package]]
 name = "demar-vpn-gui"
-version = "1.0.48"
+version = "1.0.49"
 dependencies = [
  "demar-vpn-core",
  "discord-rich-presence",
