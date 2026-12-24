@@ -413,7 +413,7 @@ pub fn wire(ui: &AppWindow, snacks: Rc<RefCell<Snackbar>>) {
     }
     {
         ui.on_startup_toggled(move |v| {
-            demar_vpn_core::run_at_startup::set(v);
+            std::thread::spawn(move || demar_vpn_core::run_at_startup::set(v));
         });
     }
 }

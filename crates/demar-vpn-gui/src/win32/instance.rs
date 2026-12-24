@@ -15,7 +15,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     AllowSetForegroundWindow, EnumWindows, GetForegroundWindow, GetWindow, GetWindowTextW,
     GetWindowThreadProcessId, IsHungAppWindow, IsIconic, IsWindowVisible, SendMessageTimeoutW,
     SetForegroundWindow, SetWindowPos, ShowWindow, GW_OWNER, HWND_NOTOPMOST, HWND_TOPMOST,
-    SMTO_ABORTIFHUNG, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_RESTORE, WM_NULL,
+    SMTO_ABORTIFHUNG, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_RESTORE, SW_SHOW, WM_NULL,
 };
 
 const MUTEX_NAME: PCWSTR = windows::core::w!("Local\\DemarVpn");
@@ -179,9 +179,7 @@ fn find_peer_hwnd() -> Option<HWND> {
         if pid == 0 || pid == self_pid {
             return BOOL(1);
         }
-        if !unsafe { IsWindowVisible(hwnd) }.as_bool() {
-            return BOOL(1);
-        }
+        // Close hides the window; still restore that instance instead of killing the PID.
         if unsafe { GetWindow(hwnd, GW_OWNER) }.unwrap_or_default() != HWND::default() {
             return BOOL(1);
         }
@@ -205,6 +203,9 @@ fn find_peer_hwnd() -> Option<HWND> {
 
 pub(super) fn bring_hwnd_to_front(hwnd: HWND) {
     unsafe {
+        if !IsWindowVisible(hwnd).as_bool() {
+            let _ = ShowWindow(hwnd, SW_SHOW);
+        }
         if IsIconic(hwnd).as_bool() {
             let _ = ShowWindow(hwnd, SW_RESTORE);
         }

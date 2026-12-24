@@ -46,12 +46,10 @@ fn mark_auto_shown(ver: &str) {
 
 fn sync_ui(ui: &AppWindow) {
     let (state, pct, _) = app_update::snapshot();
-    let show = matches!(
-        state,
-        State::Available | State::Downloading | State::Ready | State::Applying
-    );
+    let downloading = matches!(state, State::Available | State::Downloading);
+    let show = downloading || matches!(state, State::Ready | State::Applying);
     ui.set_update_visible(show);
-    ui.set_update_downloading(state == State::Downloading);
+    ui.set_update_downloading(downloading);
     ui.set_update_percent(pct as i32);
     ui.set_update_ready(state == State::Ready);
     ui.set_update_hint(i18n::t("Downloading").into());
@@ -150,11 +148,7 @@ pub fn refresh_label_async(ui_weak: Weak<AppWindow>) {
 /// Channel change — clear pending + download; new Ready version may prompt once.
 pub fn recheck_async(ui_weak: Weak<AppWindow>) {
     app_update::clear_pending_update();
-    ui_spawn::spawn_bg(ui_weak, check_tick, after_tick);
-}
-
-pub fn check_tick() -> String {
-    app_update::check_and_download()
+    ui_spawn::spawn_bg(ui_weak, app_update::check_and_download, after_tick);
 }
 
 pub fn after_tick(ui: &AppWindow, latest: String) {
